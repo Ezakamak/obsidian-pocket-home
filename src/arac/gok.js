@@ -34,20 +34,21 @@ const yildizli = (u) => /_sky_(acik|az)_gece/.test(u);
 const salla = (x) => { const u = ((x + 1) % 4 + 4) % 4, w = u < 2 ? u - 1 : 3 - u, a = Math.abs(w), k = .8; return Math.sign(w) * (a < k ? a : k + (1 - k) * (1 - ((1 - a) / (1 - k)) ** 2) / 2); };
 /** c: ekran, wrl: manzara kutusu, im: ad -> <img>, R: adresler, want(): görünen katmanlar, hava(): hava türü, acik(): ayar, dur(): panel, menü, taşıma ya da zar varken true. */
 export function gokKur({ c, wrl, im, R, want, hava, acik, dur, calm }) {
+	const doc = c.ownerDocument;
 	let k = null, raf = 0, son = 0, zaman = 0, bulut = 0, guc = 0, ruz = 1, gecis = 0, tek = false, olcu = true, bitti = false, bekle = 0;
 	/* yavaş telefonda önce çözünürlük, sonra kare sayısı düşer */
 	let kademe = 0, say = 0, olc = 0, yavas = 0, sahneK = '';
 	const oran = () => Math.min(devicePixelRatio || 1, kademe ? 1 : 1.5), ara = () => (kademe > 1 ? 48 : 31);
 	const kipir = () => want().some(([, u]) => u.includes('_sky_') && (akis(u) > 0 || yildizli(u)));
-	const gorunur = () => !document.hidden && c.clientWidth > 0 && !c.classList.contains('i3') && !c.classList.contains('i3z');
+	const gorunur = () => !doc.hidden && c.clientWidth > 0 && !c.classList.contains('i3') && !c.classList.contains('i3z');
 
 	const kur = () => {
-		const cv = document.createElement('canvas'); cv.className = 'gok-t'; cv.setAttribute('aria-hidden', 'true');
+		const cv = doc.createElement('canvas'); cv.className = 'gok-t'; cv.setAttribute('aria-hidden', 'true');
 		const gl = cv.getContext('webgl2', { alpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' });
 		if (!gl) { bitti = true; return; }
 		k = { cv, gl, doku: new Map(), prog: null, w: 0, h: 0, K: [0, 0, 1, 1] };
 		/* bağlam giderse tuval saydamlaşır, altta resimler görünür; geri gelirse baştan kurulur */
-		cv.addEventListener('webglcontextlost', (e) => { if (k?.cv !== cv) return; e.preventDefault(); cancelAnimationFrame(raf); raf = 0; cv.classList.remove('gok-hz'); k.doku.clear(); k.prog = null; k.kayip = true; });
+		cv.addEventListener('webglcontextlost', (e) => { if (k?.cv !== cv) return; e.preventDefault(); window.cancelAnimationFrame(raf); raf = 0; cv.classList.remove('gok-hz'); k.doku.clear(); k.prog = null; k.kayip = true; });
 		cv.addEventListener('webglcontextrestored', () => { if (k?.cv === cv) { k.kayip = false; bak(); } });
 		wrl.append(cv);
 	};
@@ -103,18 +104,18 @@ export function gokKur({ c, wrl, im, R, want, hava, acik, dur, calm }) {
 	};
 	const dongu = (n) => {
 		raf = 0; if (!k || k.kayip) return; const dr = dur(), gec = performance.now() < gecis; if (!gorunur() || (dr && !gec && !tek)) return; if (!gec && !kipir()) return sok();
-		raf = requestAnimationFrame(dongu); if (!dr) { say++; if (!olc) { olc = n; say = 0; } else if (n - olc > 3000) { yavas = say < 72 ? yavas + 1 : 0; if (yavas > 1 && kademe < 2) { kademe++; yavas = 0; olcu = true; } olc = n; say = 0; } }
+		raf = window.requestAnimationFrame(dongu); if (!dr) { say++; if (!olc) { olc = n; say = 0; } else if (n - olc > 3000) { yavas = say < 72 ? yavas + 1 : 0; if (yavas > 1 && kademe < 2) { kademe++; yavas = 0; olcu = true; } olc = n; say = 0; } }
 		if (n - son < ara()) return; const d = Math.min(.1, (n - son) / 1000); son = n;
 		/* panel açıkken yalnız hava ya da boy değişimi çizilir, bulut durur */
 		if (!dr && k.cv.classList.contains('gok-hz')) { const h = RUZGAR[hava()] ?? 1; guc = Math.min(1, guc + d / 2.4); ruz += (h - ruz) * Math.min(1, d / 2); zaman += d * (.75 + .25 * ruz); bulut += d * ruz / 82; }
 		let s; try { s = ciz(); } catch (e) { console.error('Pocket Home arka planı', e); sok(); bitti = true; return; }
-		if (s) { tek = false; if (!k.cv.classList.contains('gok-hz')) k.cv.classList.add('gok-hz'); } else if (s === null && ++bekle > 90) { cancelAnimationFrame(raf); raf = 0; bekle = 0; k.cv.classList.remove('gok-hz'); } else if (s === false) { cancelAnimationFrame(raf); raf = 0; }
+		if (s) { tek = false; if (!k.cv.classList.contains('gok-hz')) k.cv.classList.add('gok-hz'); } else if (s === null && ++bekle > 90) { window.cancelAnimationFrame(raf); raf = 0; bekle = 0; k.cv.classList.remove('gok-hz'); } else if (s === false) { window.cancelAnimationFrame(raf); raf = 0; }
 		if (s) bekle = 0;
 	};
 	/** Bağlamı ve dokuları bırakır; altta resimler kalır. */
-	const sok = () => { cancelAnimationFrame(raf); raf = 0; if (!k) return; const { cv, gl } = k; k = null; guc = 0; cv.remove(); gl.getExtension('WEBGL_lose_context')?.loseContext(); cv.width = cv.height = 1; };
-	const bak = () => { if (!acik() || calm.matches || (!kipir() && performance.now() >= gecis)) return sok(); if (bitti || !gorunur()) return; if (!k) kur(); if (k && !k.kayip && !raf) { olc = 0; son = performance.now() - 40; raf = requestAnimationFrame(dongu); } };
-	const S = new AbortController(), yeni = () => { tek = olcu = true; bak(); }; document.addEventListener('visibilitychange', yeni, { signal: S.signal }); calm.addEventListener?.('change', bak, { signal: S.signal });
+	const sok = () => { window.cancelAnimationFrame(raf); raf = 0; if (!k) return; const { cv, gl } = k; k = null; guc = 0; cv.remove(); gl.getExtension('WEBGL_lose_context')?.loseContext(); cv.width = cv.height = 1; };
+	const bak = () => { if (!acik() || calm.matches || (!kipir() && performance.now() >= gecis)) return sok(); if (bitti || !gorunur()) return; if (!k) kur(); if (k && !k.kayip && !raf) { olc = 0; son = performance.now() - 40; raf = window.requestAnimationFrame(dongu); } };
+	const S = new AbortController(), yeni = () => { tek = olcu = true; bak(); }; doc.addEventListener('visibilitychange', yeni, { signal: S.signal }); calm.addEventListener?.('change', bak, { signal: S.signal });
 	return {
 		/** Panel, menü ya da düzenleme açılıp kapanınca, ayar değişince. */ bak,
 		/** Boy değişince: duruyorsa da bir kare çizilir. */ boy: yeni,

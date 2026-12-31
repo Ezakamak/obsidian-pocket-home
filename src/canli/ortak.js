@@ -78,10 +78,10 @@ export function takim(m, x) {
 		/** Havanın şehri ({ad,en,boy}) ya da null. Yalnız ilk seçimi önermek içindir. */
 		havaYeri: () => N.yer(),
 		/** Telefonun konumu; yalnız kullanıcı dokununca çağrılır, hiçbir yere yazılmaz ve gönderilmez. null: izin yok ya da bulunamadı. */
-		konum: () => new Promise((ok) => { if (!navigator.geolocation) return ok(null); const z = setTimeout(() => ok(null), 15000); navigator.geolocation.getCurrentPosition((p) => { clearTimeout(z); ok({ en: p.coords.latitude, boy: p.coords.longitude, hata: p.coords.accuracy }); }, () => { clearTimeout(z); ok(null); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 }); }),
+		konum: () => new Promise((ok) => { if (!navigator.geolocation) return ok(null); const z = window.setTimeout(() => ok(null), 15000); navigator.geolocation.getCurrentPosition((p) => { window.clearTimeout(z); ok({ en: p.coords.latitude, boy: p.coords.longitude, hata: p.coords.accuracy }); }, () => { window.clearTimeout(z); ok(null); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 }); }),
 		km: (k) => (k < 1 ? _t('{0} m', Math.max(10, Math.round(k * 100) * 10)) : _t('{0} km', y.sayi(k, k < 10 ? 1 : 0))),
-		/** Harita bağlantısı: iPhone'da Apple Haritalar, diğerlerinde Google Haritalar. */
-		harita: ({ en, boy, ad = '' }) => { const q = Number.isFinite(en) && Number.isFinite(boy) ? `${en},${boy}` : ''; return /iPhone|iPad|Macintosh/.test(navigator.userAgent) ? `https://maps.apple.com/?${q ? `ll=${q}&` : ''}q=${encodeURIComponent(ad || q)}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q || ad)}`; },
+		/** Harita bağlantısı: iPhone, iPad ve Mac'te Apple Haritalar, diğerlerinde Google Haritalar. */
+		harita: ({ en, boy, ad = '' }) => { const q = Number.isFinite(en) && Number.isFinite(boy) ? `${en},${boy}` : ''; return N.elma ? `https://maps.apple.com/?${q ? `ll=${q}&` : ''}q=${encodeURIComponent(ad || q)}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q || ad)}`; },
 	};
 	return y;
 }

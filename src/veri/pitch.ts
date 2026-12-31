@@ -1,6 +1,6 @@
-// @ts-nocheck: kaynağıyla karşılaştırılabilsin diye değiştirilmeden duruyor.
+// @ts-nocheck: kaynağıyla karşılaştırılabilsin diye bir işaret dışında değiştirilmeden duruyor.
 /*!
- * Pitch detection from obsidian-chromatic-tuner, src/pitch.ts, unmodified.
+ * Pitch detection from obsidian-chromatic-tuner, src/pitch.ts, unmodified apart from one non-null assertion.
  * https://github.com/Damianeire/obsidian-chromatic-tuner
  *
  * MIT License
@@ -178,7 +178,7 @@ export class PitchDetector {
 		const { real, imag, fftSize, cosTable, sinTable, bitReversed } = this;
 
 		for (let i = 0; i < fftSize; i++) {
-			const j = bitReversed[i];
+			const j = bitReversed[i]!;
 			if (i < j) {
 				let t = real[i];
 				real[i] = real[j];

@@ -28,7 +28,7 @@ export const CALGILAR: Calgi[] = [
 ];
 const HARF = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'], HECE = ['Do', 'Do♯', 'Re', 'Re♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si'];
 /** "F#3" → 54 */
-export const midi = (ad: string): number => { const m = /^([A-G])(#?)(-?\d)$/.exec(ad)!; return { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1] as 'C']! + (m[2] ? 1 : 0) + (+m[3]! + 1) * 12; };
+export const midi = (ad: string): number => { const m = /^([A-G])(#?)(-?\d)$/.exec(ad)!; return { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1] as 'C'] + (m[2] ? 1 : 0) + (+m[3]! + 1) * 12; };
 export const notaAdi = (n: number, harf: boolean): { ad: string; oktav: number } => ({ ad: (harf ? HARF : HECE)[((n % 12) + 12) % 12]!, oktav: Math.floor(n / 12) - 1 });
 export const siklik = (n: number, la = 440): number => la * 2 ** ((n - 69) / 12);
 export const sent = (f: number, hedef: number): number => 1200 * Math.log2(f / hedef);

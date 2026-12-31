@@ -4,11 +4,12 @@ import { yer } from '../dil.ts';
 
 export interface Satir { satir: number; ham: string }
 const BIRIM: Record<string, string> = { tl: 'TL', '₺': 'TL', try: 'TL', '€': 'EUR', eur: 'EUR', $: 'USD', usd: 'USD', '£': 'GBP', gbp: 'GBP' };
-const TUTAR = /^(.*?)[\s:,–-]*(?:(?<![\d.,])([$€£₺])\s?(\d[\d.,]*)|(?<![\d.,])(\d[\d.,]*)\s*(tl|try|₺|eur|€|usd|\$|gbp|£))\s*$/i;
+const TUTAR = /^(.*?)([\s:,–-]*)(?:([$€£₺])\s?(\d[\d.,]*)|(\d[\d.,]*)\s*(tl|try|₺|eur|€|usd|\$|gbp|£))\s*$/i;
 /** "Yumurta 85 TL" → ad "Yumurta", tutar 85. Para birimi yazılmamış sayı tutar değildir: "Yumurta 15". */
 export function tutarAyir(t: string): { ad: string; n: number; b: string } {
-	const m = TUTAR.exec(t), n = m ? sayi((m[3] ?? m[4])!.replace(/[.,]$/, '')) : NaN;
-	return m && Number.isFinite(n) ? { ad: m[1]!.trim() || t, n, b: BIRIM[(m[2] ?? m[5])!.toLowerCase()]! } : { ad: t, n: 0, b: '' };
+	/* Tutar bir sayının ortasından başlamaz. Düzenli ifadede geriye bakılmaz: iOS 16.4 öncesinde eklenti hiç açılmaz. */
+	const m = TUTAR.exec(t), n = m && !/[\d.,]$/.test(m[1]! + m[2]!) ? sayi((m[4] ?? m[5])!.replace(/[.,]$/, '')) : NaN;
+	return m && Number.isFinite(n) ? { ad: m[1]!.trim() || t, n, b: BIRIM[(m[3] ?? m[6])!.toLowerCase()]! } : { ad: t, n: 0, b: '' };
 }
 export const fiyat = (n: number, b: string): string => { const k = Number.isInteger(+n.toFixed(2)) ? 0 : 2; return `${n.toLocaleString(yer(), { minimumFractionDigits: k, maximumFractionDigits: k })} ${b}`; };
 /** Aynı para birimindekiler toplanır; birimler birbirine karıştırılmaz. */

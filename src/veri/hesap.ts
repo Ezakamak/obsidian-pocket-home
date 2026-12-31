@@ -2,14 +2,16 @@
  * Hesap makinesi ve çeviricinin ekransız kısmı: işlem, tuşlar, sayının yazılışı, kur geçmişi.
  * İşlem yazısı: rakamlar, ondalık virgülü, + − × ÷ ve %. "−3" sayının önündeki eksi de aynı karakterdir.
  */
-const PARCA = /(?:(?<=^|[+−×÷])−)?\d+(?:,\d*)?%?|[+−×÷]/g, ISLEM = /^[+−×÷]$/, US = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+const PARCA = /−?\d+(?:,\d*)?%?|[+−×÷]/g, ISLEM = /^[+−×÷]$/, US = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+/* Rakamdan ya da yüzdeden sonraki − işlemdir, sayının eksisi değil. Düzenli ifadede geriye bakılmaz: iOS 16.4 öncesinde eklenti hiç açılmaz. */
+const parcala = (t: string): string[] => [...t.matchAll(PARCA)].flatMap(({ 0: x, index: i }) => (x.length > 1 && x.startsWith('−') && i && !ISLEM.test(t[i - 1]!) ? ['−', x.slice(1)] : [x]));
 const deger = (x: string): number => parseFloat(x.replace(',', '.').replace('−', '-')) / (x.endsWith('%') ? 100 : 1);
 /** İkili kayan nokta artığı (0,1 + 0,2) görünmesin diye yuvarlanır; tam sayılara dokunulmaz. */
 const duz = (n: number): string => ((Number.isSafeInteger(n) ? n : +n.toPrecision(Math.abs(n) < 1e6 ? 12 : 15)) + 0).toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 20 }).replace('.', ',').replace('-', '−');
 /** Çarpma ve bölme önce. Toplama ya da çıkarmada tek başına duran yüzde, o ana kadarki toplamın yüzdesidir: 100+10% = 110. Hesaplanamıyorsa null. */
 export function hesapla(t: string): string | null {
-	const a = t.match(PARCA);
-	if (!a || a.join('') !== t) return null;
+	const a = parcala(t);
+	if (!a.length || a.join('') !== t) return null;
 	if (ISLEM.test(a.at(-1)!)) a.pop();
 	if (!a.length || a.some((x, i) => ISLEM.test(x) !== (i % 2 === 1))) return null;
 	let top = 0;
@@ -23,7 +25,7 @@ export function hesapla(t: string): string | null {
 	return Number.isFinite(top) ? duz(top) : null;
 }
 /** Yazıda yapılmış bir işlem var mı: tek başına sayı değilse. */
-export const islemli = (t: string): boolean => (t.match(PARCA)?.length ?? 0) > 2 || /%$/.test(t);
+export const islemli = (t: string): boolean => parcala(t).length > 2 || /%$/.test(t);
 /** Bir tuşa basılınca yazı ne olur. taze: az önce = basıldı; rakam yeni hesap başlatır, işlem sonuçtan sürer. */
 export function tusla(x: string, k: string, taze = false): string {
 	if (k === 'C') return '';
@@ -39,11 +41,11 @@ export function tusla(x: string, k: string, taze = false): string {
 /** Ekrandaki yazılış: binlik ayraç, işlemlerin çevresinde ince boşluk, işlemden sonraki eksi sayı ayraç içinde, çok uzun sayı 10 üssüyle. */
 export function goster(t: string, tr = true): string {
 	const [bin, on] = tr ? ['.', ','] : [',', '.'];
-	return (t.match(PARCA) ?? []).map((x, i) => {
+	return parcala(t).map((x, i) => {
 		if (ISLEM.test(x)) return `\u2009${x}\u2009`;
 		const m = /^(−?)(\d+)(,?)(\d*)(%?)$/.exec(x)!;
-		let s = m[2]!.replace(/\B(?=(\d{3})+$)/g, bin!) + (m[3] ? on + m[4]! : '');
-		if (m[2]!.length > 18) { const [a, b] = Number(m[2]).toExponential(8).split('e+'); s = `${String(+a!).replace('.', on!)}\u2009×\u200910${[...b!].map((q) => US[+q]).join('')}`; }
+		let s = m[2]!.replace(/\B(?=(\d{3})+$)/g, bin) + (m[3] ? on + m[4]! : '');
+		if (m[2]!.length > 18) { const [a, b] = Number(m[2]).toExponential(8).split('e+'); s = `${String(+a!).replace('.', on)}\u2009×\u200910${[...b!].map((q) => US[+q]).join('')}`; }
 		s = m[1]! + s + m[5]!;
 		return i && m[1] ? `(${s})` : s;
 	}).join('').trimEnd();

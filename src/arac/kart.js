@@ -4,7 +4,7 @@ import { KUTU, matris, ozet, png, sade, sira, sonrakiKutu, turu, wifi, yanitla, 
 import { htmlYaz } from '../cizim.js';
 
 export function kart({ x, D, V, A, F, Q, val, after, inp, form }) {
-	const { c, $, $$, esc, I, paint, toast, key, calm } = x, ci = $('.ci', c);
+	const { c, $, $$, esc, I, paint, toast, key, calm } = x, ci = $('.ci', c), doc = c.ownerDocument;
 	const canlan = (e, k, s) => (e && !calm.matches ? e.animate(k, { easing: 'cubic-bezier(.2,.9,.3,1)', ...s }) : null);
 	if (!D.kd || typeof D.kd !== 'object') D.kd = {};
 
@@ -57,7 +57,7 @@ export function kart({ x, D, V, A, F, Q, val, after, inp, form }) {
 	const ust = () => $('.kart-deste>.kart-ust', ci);
 	A.kc = () => {
 		const u = ust(), l = siradaki(); if (!u || !l.length) return;
-		const odak = document.activeElement?.closest('.kart-dg');
+		const odak = doc.activeElement?.closest('.kart-dg');
 		D.kq = D.kq ? 0 : 1; u.classList.toggle('on', !!D.kq);
 		$$('.kart-yuz', u).forEach((e, i) => e.setAttribute('aria-hidden', !!D.kq !== !!i));
 		/* yeniden çizimde dönmekte olan kart yerinde kalsın diye imzası da yenilenir */
@@ -73,7 +73,7 @@ export function kart({ x, D, V, A, F, Q, val, after, inp, form }) {
 		const z = { duration: 340 }, u = ust();
 		if (u) {
 			canlan(u, nereden ? [{ transform: nereden }, { transform: 'none' }] : [{ transform: 'translateY(12px) scale(.95)' }, { transform: 'none' }], z);
-			if (!nereden) canlan($('.kart-yuz', u), [{ backgroundColor: '#c6cbd6' }, { backgroundColor: '#f4f5f8' }], z), canlan($('.kart-yuz>b', u), [{ opacity: .5 }, { opacity: 1 }], z);
+			if (!nereden) { canlan($('.kart-yuz', u), [{ backgroundColor: '#c6cbd6' }, { backgroundColor: '#f4f5f8' }], z); canlan($('.kart-yuz>b', u), [{ opacity: .5 }, { opacity: 1 }], z); }
 			canlan($('.kart-a1', ci), [{ transform: 'translateY(22px) scale(.9)' }, { transform: 'translateY(12px) scale(.95)' }], z);
 			canlan($('.kart-a2', ci), [{ opacity: 0 }, { opacity: 1 }], z);
 		} else canlan($('.kart-son', ci), [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 120, fill: 'backwards' });
@@ -125,7 +125,7 @@ export function kart({ x, D, V, A, F, Q, val, after, inp, form }) {
 	const bitir = (e) => {
 		if (!s || e.pointerId !== s.id) return;
 		const { el, dx, v } = s; if (!el) { s = null; return; }
-		yut = 1; setTimeout(() => { yut = 0; }, 350);
+		yut = 1; window.setTimeout(() => { yut = 0; }, 350);
 		if (e.type === 'pointerup' && (Math.abs(dx) > 90 || (Math.abs(dx) > 32 && Math.abs(v) > .45 && v * dx > 0))) { s = null; yanit(dx > 0 ? 2 : 0); x.N.aracVeri(D); } else birak();
 	};
 	ci.addEventListener('pointerup', bitir); ci.addEventListener('pointercancel', bitir);
@@ -181,9 +181,9 @@ export function kart({ x, D, V, A, F, Q, val, after, inp, form }) {
 		}
 		htmlYaz($('.kart-qn', ci), bilgi()); const b = $('.kart-qi', ci), h = isler(); const y = b.cloneNode(); htmlYaz(y, h); if (b.innerHTML !== y.innerHTML) b.replaceChildren(...y.childNodes);
 	};
-	const uza = () => { const e = $('textarea[data-fm="@qr"]', ci); if (e) { e.style.height = 'auto'; e.style.height = Math.min(132, Math.max(52, e.scrollHeight)) + 'px'; } };
+	const uza = () => { const e = $('textarea[data-fm="@qr"]', ci); if (e) { e.style.removeProperty('height'); e.style.height = Math.min(132, Math.max(52, e.scrollHeight)) + 'px'; } };
 	let bekle = 0;
-	Q.qr = () => { uza(); clearTimeout(bekle); if (D.qr.length > 300) bekle = setTimeout(tazele, 160); else tazele(); };
+	Q.qr = () => { uza(); window.clearTimeout(bekle); if (D.qr.length > 300) bekle = window.setTimeout(tazele, 160); else tazele(); };
 	/* parola olay zincirinden çıkmaz: üstteki dinleyiciler kutuları kaydeder */
 	ci.addEventListener('input', (e) => { const k = e.target.dataset?.qrf; if (k !== 'ad' && k !== 'p') return; e.stopPropagation(); W[k] = e.target.value; tazele(); });
 	after.qr = uza;
@@ -197,8 +197,8 @@ export function kart({ x, D, V, A, F, Q, val, after, inp, form }) {
 	A.qac = () => { if (W.yol) x.N.ac(W.yol); };
 	A.qbuyut = () => {
 		if (!W.son) { $('.kart-qg textarea,.kart-qg input', ci)?.focus(); return; }
-		if (W.tam) return; document.activeElement?.blur?.();
-		const e = W.tam = document.createElement('div'), t = kisalt(D.qt ? W.ad.trim() : icerik(), 90), k = $('.kart-qr', ci).getBoundingClientRect();
+		if (W.tam) return; doc.activeElement?.blur?.();
+		const e = W.tam = doc.createElement('div'), t = kisalt(D.qt ? W.ad.trim() : icerik(), 90), k = $('.kart-qr', ci).getBoundingClientRect();
 		e.className = 'kart-tam'; e.tabIndex = -1; e.setAttribute('role', 'dialog'); e.setAttribute('aria-label', _t('QR kod')); htmlYaz(e, `<div>${svg(W.son)}</div><p>${esc(t)}</p><button class="ib" aria-label="${_t('Kapat')}">${I('kapa')}</button>`); c.append(e);
 		const b = e.firstChild, r = b.getBoundingClientRect(), bas = { transform: `translate(${k.left + k.width / 2 - r.left - r.width / 2}px,${k.top + k.height / 2 - r.top - r.height / 2}px) scale(${k.width / r.width})` }, ac = (g) => { const z = { duration: g ? 240 : 380, fill: 'both', direction: g ? 'reverse' : 'normal' }; canlan(b, [bas, { transform: 'none' }], z); return canlan(e, [{ backgroundColor: '#ffffff00', color: '#1c213000' }, { backgroundColor: '#fff', color: '#1c2130' }], z); };
 		const kapat = () => { if (W.tam !== e) return; W.tam = null; const bit = () => e.remove(), a = ac(1); if (a) a.finished.then(bit, bit); else bit(); };

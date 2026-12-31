@@ -10,7 +10,7 @@ import { izYolu } from './veri/ritim.ts';
 import { htmlYaz } from './cizim.js';
 const IZ = 4500;
 export function akort({ x, D, V, A, after, val }) {
-	const { c, $, $$, I, paint, calm } = x;
+	const { c, $, $$, I, paint, calm } = x, doc = c.ownerDocument;
 	const K = D.ak = { c: 'baglama', d: {}, la: 440, k: 0, izin: false, ...D.ak };
 	let ses = null, aciliyor = false, hata = '', kilit = null, tamam = new Set(), giris = false;
 	/* çizim: son ölçümlerin izi, ibrenin yeri, her telin görünen genliği */
@@ -23,7 +23,7 @@ export function akort({ x, D, V, A, after, val }) {
 	const kapat = () => {
 		const s = ses; ses = null; aciliyor = false;
 		if (!s) return;
-		clearInterval(s.z); s.ac.onstatechange = null;
+		window.clearInterval(s.z); s.ac.onstatechange = null;
 		s.akis.getTracks().forEach((t) => { t.onended = null; t.stop(); });
 		try { s.kaynak.disconnect(); } catch { /* zaten kopmuş */ }
 		s.ac.close().catch(() => {});
@@ -48,7 +48,7 @@ export function akort({ x, D, V, A, after, val }) {
 		if (!aciliyor || !acik()) { aciliyor = false; return birak(); }
 		try {
 			const k = new (window.AudioContext || window.webkitAudioContext)();
-			if (k.state !== 'running') await Promise.race([k.resume(), new Promise((q) => setTimeout(q, 1500))]);
+			if (k.state !== 'running') await Promise.race([k.resume(), new Promise((q) => window.setTimeout(q, 1500))]);
 			if (!acik() || !aciliyor) { aciliyor = false; birak(); k.close(); return; }
 			const kaynak = k.createMediaStreamSource(akis), suz = k.createBiquadFilter(), olc = k.createAnalyser(), sus = k.createGain();
 			suz.type = 'highpass'; olc.fftSize = 4096; olc.smoothingTimeConstant = 0; sus.gain.value = 0;
@@ -58,7 +58,7 @@ export function akort({ x, D, V, A, after, val }) {
 			akis.getTracks().forEach((t) => { t.onended = () => dur(_t('Mikrofon kapandı.')); });
 			k.onstatechange = () => { if (ses?.ac === k && k.state !== 'running') dur(_t('Ses kesildi, yeniden başlat.')); };
 			if (k.state !== 'running') { kapat(); hata = _t('Başlatmak için bir kez daha dokun.'); return paint(); }
-			ayarla(); ses.z = setInterval(oku, 45);
+			ayarla(); ses.z = window.setInterval(oku, 45);
 			navigator.wakeLock?.request('screen').then((w) => { if (ses) ses.kilit = w; else w.release(); }, () => {});
 			aciliyor = false; K.izin = true; iz = []; son = null; x.N.aracVeri(D); paint();
 		} catch (e) { console.error('akort', e); aciliyor = false; if (ses) kapat(); else birak(); hata = _t('Mikrofon açılamadı.'); paint(); }
@@ -101,9 +101,9 @@ export function akort({ x, D, V, A, after, val }) {
 			if (g[i] || o) telCiz(q, g[i], t / 1e3, i);
 			if (g[i] || c0 < 0) canli = true;
 		});
-		if (canli) raf = requestAnimationFrame(ciz);
+		if (canli) raf = window.requestAnimationFrame(ciz);
 	};
-	const dondur = () => { if (!raf) { an0 = performance.now(); raf = requestAnimationFrame(ciz); } };
+	const dondur = () => { if (!raf) { an0 = performance.now(); raf = window.requestAnimationFrame(ciz); } };
 	const oku = () => {
 		const s = ses; if (!s) return;
 		s.olc.getFloatTimeDomainData(s.veri);
@@ -160,7 +160,7 @@ export function akort({ x, D, V, A, after, val }) {
 		dondur();
 	};
 	val.akort = () => _t(calgi().ad);
-	const gizle = () => { if (document.hidden) dur(_t('Durduruldu.')); };
-	document.addEventListener('visibilitychange', gizle);
-	return { leave() { kapat(); giris = false; kilit = null; hata = ''; tamam.clear(); iz = []; son = null; sahne = ''; hedef = ib = 0; cancelAnimationFrame(raf); raf = 0; }, kapat() { kapat(); document.removeEventListener('visibilitychange', gizle); } };
+	const gizle = () => { if (doc.hidden) dur(_t('Durduruldu.')); };
+	doc.addEventListener('visibilitychange', gizle);
+	return { leave() { kapat(); giris = false; kilit = null; hata = ''; tamam.clear(); iz = []; son = null; sahne = ''; hedef = ib = 0; window.cancelAnimationFrame(raf); raf = 0; }, kapat() { kapat(); doc.removeEventListener('visibilitychange', gizle); } };
 }

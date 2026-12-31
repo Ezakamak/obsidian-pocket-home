@@ -9,8 +9,8 @@ const YAY = 'cubic-bezier(.2,.9,.25,1)', sy = (n) => String(n).replace('-', '−
 const yuvarla = (e, eski, yeni, yon, az) => {
 	e.textContent = yeni;
 	if (az || eski === yeni) return;
-	const o = [...eski], y = [...yeni];
-	e.replaceChildren(...y.map((h, i) => { const k = document.createElement('i'), p = o[o.length - y.length + i] ?? ''; if (p === h) k.textContent = h; else { const b = document.createElement('b'); b.dataset.e = p; b.textContent = h; b.style.setProperty('--y', yon > 0 ? '-100%' : '100%'); k.append(b); } return k; }));
+	const o = [...eski], y = [...yeni], doc = e.ownerDocument;
+	e.replaceChildren(...y.map((h, i) => { const k = doc.createElement('i'), p = o[o.length - y.length + i] ?? ''; if (p === h) k.textContent = h; else { const b = doc.createElement('b'); b.dataset.e = p; b.textContent = h; b.style.setProperty('--y', yon > 0 ? '-100%' : '100%'); k.append(b); } return k; }));
 	const l = [...e.querySelectorAll('b')], son = l.map((b) => b.animate([{ transform: `translateY(${yon > 0 ? 100 : -100}%)` }, { transform: 'none' }], { duration: 340, easing: YAY })).at(-1);
 	if (son) son.onfinish = () => { if (l[0].isConnected) e.textContent = yeni; };
 };
@@ -52,17 +52,17 @@ export const pomoGun = (h, t = Date.now()) => {
 
 /* ---- araçlar: listeler ve skor ---- */
 export function liste({ x, D, V, A, F, Q, val, after, inp, go2, form }) {
-	const { c, $, $$, esc, I, paint, toast, calm } = x, ci = $('.ci', c), bol = bolum(esc);
+	const { c, $, $$, esc, I, paint, toast, calm } = x, ci = $('.ci', c), doc = c.ownerDocument, bol = bolum(esc);
 	const parcaEl = (id) => $(`[data-p=${id}]`, ci), anahtar = (id, k) => { const e = parcaEl(id); if (e) e.dataset.sabit = id + k; };
 	/* yazarken kutu yerinde kalsın: yalnız değişen bölüm yenilenir */
 	const taz = (l) => { for (const [id, k, h] of l) { const e = parcaEl(id); if (e && e.dataset.sabit !== id + k) { htmlYaz(e, h); e.dataset.sabit = id + k; } } };
-	const yaziyor = () => ci.contains(document.activeElement) && document.activeElement.tagName === 'INPUT';
+	const yaziyor = () => ci.contains(doc.activeElement) && doc.activeElement.tagName === 'INPUT';
 	/* silme ve sıfırlama hemen olur; geri alma 5 sn elde durur */
 	const bildir = (yazi, geri) => {
 		$('.ts', c)?.remove();
-		const e = document.createElement('div'); e.className = 'ts liste-bil'; e.setAttribute('role', 'status'); htmlYaz(e, `<span>${esc(yazi)}</span><button>${_t('Geri al')}</button>`);
+		const e = doc.createElement('div'); e.className = 'ts liste-bil'; e.setAttribute('role', 'status'); htmlYaz(e, `<span>${esc(yazi)}</span><button>${_t('Geri al')}</button>`);
 		e.lastChild.addEventListener('click', (o) => { o.stopPropagation(); e.remove(); geri(); x.N.aracVeri(D); });
-		c.append(e); setTimeout(() => e.remove(), 5000);
+		c.append(e); window.setTimeout(() => e.remove(), 5000);
 	};
 
 	/* -------- listeler: her liste kasada bir not -------- */
@@ -109,8 +109,8 @@ export function liste({ x, D, V, A, F, Q, val, after, inp, go2, form }) {
 	};
 	after.liste = oynat;
 	val.liste = () => { const s = LS(); return s ? s.m.filter((q) => !q.ok).length + ' ' + s.ad : _t('Liste aç'); };
-	const birak = () => { clearTimeout(bz); for (const b of bek.values()) b.bitti = true; };
-	const yerles = () => { birak(); ciz(); /* not yazılamadıysa satır eski hâline döner */setTimeout(() => { if ([...bek].filter(([k, b]) => b.bitti && bek.delete(k)).length && x.tool() === 'liste') ciz(); }, 2500); };
+	const birak = () => { window.clearTimeout(bz); for (const b of bek.values()) b.bitti = true; };
+	const yerles = () => { birak(); ciz(); /* not yazılamadıysa satır eski hâline döner */window.setTimeout(() => { if ([...bek].filter(([k, b]) => b.bitti && bek.delete(k)).length && x.tool() === 'liste') ciz(); }, 2500); };
 	const isle = (s, q, ok) => {
 		const b = bek.get(q.k) ?? { ham: q.ham, alt: q.alt, is: Promise.resolve() }; Object.assign(b, { ok, bitti: false }); bek.set(q.k, b);
 		b.is = b.is.then(() => x.N.listeIsaret(s.yol, { ...q, ham: b.ham }, ok)).then(() => { b.ham = b.ham.replace(/^(\s*[-*+] \[).(\])/, `$1${ok ? 'x' : ' '}$2`); }, () => toast(_t('Kaydedilemedi')));
@@ -118,7 +118,7 @@ export function liste({ x, D, V, A, F, Q, val, after, inp, go2, form }) {
 	const bul = (k) => { const s = LS(); return s ? [s, maddeler(s).find((q) => q.k === k)] : []; };
 	A.lt = (k) => {
 		const [s, q] = bul(k); if (!q) return;
-		isle(s, q, !q.ok); clearTimeout(bz);
+		isle(s, q, !q.ok); window.clearTimeout(bz);
 		if (calm.matches) return yerles();
 		const e = $$('.liste-st', ci).find((z) => z.dataset.k === k), m = maddeler(s);
 		if (e) {
@@ -127,7 +127,7 @@ export function liste({ x, D, V, A, F, Q, val, after, inp, go2, form }) {
 			anahtar('ac', akey(m.filter((z) => !z.alt))); anahtar('al', akey(m.filter((z) => z.alt)) + hepsi);
 		}
 		/* art arda işaretlerken satırlar parmağın altından kaymasın */
-		bz = setTimeout(yerles, 900); ciz();
+		bz = window.setTimeout(yerles, 900); ciz();
 	};
 	const kaldir = (s, l) => {
 		if (!l.length) return;
@@ -135,7 +135,7 @@ export function liste({ x, D, V, A, F, Q, val, after, inp, go2, form }) {
 		let g = [];
 		/* not yazılamadıysa geri konacak satır da yoktur */
 		const is = Promise.all(l.map((q) => bek.get(q.k)?.is)).then(async () => { const h = l.map((q) => ({ satir: q.satir, ham: bek.get(q.k)?.ham ?? q.ham })).sort((a, b) => a.satir - b.satir); for (const q of l) bek.delete(q.k); if (await x.N.listeTemizle(s.yol, h)) g = h; else { $('.liste-bil', c)?.remove(); gizli.clear(); ciz(); } }).catch(() => { gizli.clear(); toast(_t('Kaydedilemedi')); ciz(); });
-		ciz(); setTimeout(() => { if (l.filter((q) => gizli.delete(q.k)).length) ciz(); }, 3000);
+		ciz(); window.setTimeout(() => { if (l.filter((q) => gizli.delete(q.k)).length) ciz(); }, 3000);
 		bildir(l.length > 1 ? _t('{0} madde silindi', l.length) : _t('{0} silindi', tutarAyir(l[0].t).ad), () => is.then(() => g.length && x.N.listeGeri(s.yol, g)).then(() => { gizli.clear(); ciz(); }, () => toast(_t('Kaydedilemedi'))));
 	};
 	A.lx = (k) => { const [s, q] = bul(k); if (q) kaldir(s, [q]); };
@@ -208,14 +208,14 @@ export function liste({ x, D, V, A, F, Q, val, after, inp, go2, form }) {
 	V.skor = () => { const l = $$('.liste-oy .liste-y', ci); onS = l.length === D.sk.length ? l.map((e) => [e, e.textContent]) : null; const p = skParca(); return `<div class="liste-sk">${bol(p.sy)}<div>${bol(p.eg)}${bol(p.dg)}${bol(p.ay)}${bol(p.so)}</div></div>`; };
 	/* eğri yeni adıma yumuşak geçer: eski noktalar yeni yerlerine kayar */
 	const egriOynat = () => {
-		const e = $('.liste-eg', ci), p = e && noktalar(D.sk, D.skg, D.skh), o = sonN; cancelAnimationFrame(cizim); sonN = p || null;
+		const e = $('.liste-eg', ci), p = e && noktalar(D.sk, D.skg, D.skh), o = sonN; window.cancelAnimationFrame(cizim); sonN = p || null;
 		if (!e || !o || calm.matches || o.y.length !== p.y.length || (o.x.length === p.x.length && JSON.stringify(o.y) === JSON.stringify(p.y))) return;
 		const t0 = performance.now(), M = o.x.length - 1, L = p.y.map((_, i) => $$(`[data-e="${i}"]`, e)), et = L.map((l) => parseFloat(l[2].style.top)), et0 = ayir(o.y.map((y) => y.at(-1)), .2);
 		const kare = (t) => {
 			if (!e.isConnected) return;
 			const f = Math.min(1, (t - t0) / 320), k = 1 - (1 - f) ** 3, ar = (a, b) => a + (b - a) * k, X = p.x.map((v, j) => ar(o.x[Math.min(j, M)], v));
 			p.y.forEach((y, i) => { const Y = y.map((v, j) => ar(o.y[i][Math.min(j, M)], v)); L[i][0].setAttribute('d', yol(X, Y)); L[i][1].style.top = Y.at(-1) * 100 + '%'; L[i][2].style.top = ar(et0[i] * 100, et[i]) + '%'; });
-			if (f < 1) cizim = requestAnimationFrame(kare);
+			if (f < 1) cizim = window.requestAnimationFrame(kare);
 		};
 		kare(t0);
 	};

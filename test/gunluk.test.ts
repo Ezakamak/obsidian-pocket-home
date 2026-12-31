@@ -1,6 +1,6 @@
 import test from 'node:test';
 import eq from 'node:assert/strict';
-import { TR, ekle, gorevSatiri, harcamaSatiri, isaretle, kartlar, oku, sayi, sil } from '../src/veri/gunluk.ts';
+import { TR, ekle, gorevSatiri, harcamaSatiri, isaretle, kartlar, notOzeti, oku, sayi, sil } from '../src/veri/gunluk.ts';
 
 const NOT = `---\nmood: 4\n# yorum: başlık değil\n---\n# Bugün\n\nSerbest yazı.\n\n## Plan\n- [ ] 9:05 Ekmek al\n- [x] Fizik testi\n- [-] iptal\n\n### Alt\n- [ ] alt iş\n\n## Harcama\n- Market: 1.250,50 TL\n- Not: yarın öde\n\n\`\`\`\n- [ ] kod\n## Plan\n\`\`\`\n`;
 test('günü okur', () => {
@@ -45,4 +45,7 @@ test('harcama gidiş dönüş', () => {
 });
 test('kartlar', () => {
 	eq.deepEqual(kartlar('a :: b\n- soru iki :: cevap\nstd::vector\n```\nx :: y\n```'), [{ soru: 'a', cevap: 'b' }, { soru: 'soru iki', cevap: 'cevap' }]);
+});
+test('özet: işaretler silinir, iki yanı boş tek işaret yazıdır', () => {
+	for (const [a, b] of [['**kalın** ve _eğik_', 'kalın ve eğik'], ['3 * 4 = 12', '3 * 4 = 12'], ['3* 4', '3 4'], ['3 *4', '3 4'], ['a ** b', 'a  b'], ['a *** b', 'a  b'], ['a ***** b', 'a  b'], ['a * * b', 'a * * b'], ['a =', 'a ='], ['a=', 'a'], ['= a', '= a'], ['~~x~~ `kod`', 'x kod'], ['2*3*4', '234']]) eq.equal(notOzeti(a!), b, a);
 });

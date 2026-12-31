@@ -4,6 +4,7 @@
  * Normal fiyat gelmezse: GamerPower (yalnız fiyat, kaynağı ekranda bağlantıyla gösterilir).
  */
 import { duz, varlik } from './html.ts';
+import { alan, dizi, hataya, jsonOku as js, tamSayi, yaziya } from './json.ts';
 
 type Al = (url: string) => Promise<string>;
 export interface Oyun {
@@ -24,8 +25,6 @@ export interface Donem { bas: number; bit: number; l: FabOge[] }
 export interface Fab { konu: number; donem: Donem[] }
 
 export const SAAT = 36e5, GUN = 864e5;
-const js = (m: string): any => { try { return JSON.parse(m); } catch { return undefined; } };
-const dizi = (x: unknown): any[] => (Array.isArray(x) ? x : []);
 const yaz = (x: unknown, n = 200): string => (typeof x === 'string' ? varlik(x).replace(/\s+/g, ' ').trim().slice(0, n) : '');
 const zaman = (x: unknown): number => { const t = typeof x === 'string' && /^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(x) ? Date.parse(x) : NaN; return Number.isFinite(t) ? t : 0; };
 
@@ -34,12 +33,12 @@ export const epicUrl = (dil: 'tr' | 'en-US', ulke: string): string => `https://s
 export const magaza = (yol: string, dil: string): string => `https://store.epicgames.com/${yol || 'free-games'}?lang=${dil}`;
 const SLUG = /^[a-z0-9][a-z0-9._-]*(?:\/[a-z0-9][a-z0-9._-]*)*$/i;
 /** urlSlug kullanılmaz: tatil hediyelerinde "holidaysale-mysterygame…" gibi açılmayan bir addır. catalogNs en sondadır, ek içerikte ana oyunu gösterir. */
-export function yol(e: any): string {
-	const l = [...dizi(e?.offerMappings).map((m) => m?.pageSlug), e?.productSlug, ...dizi(e?.catalogNs?.mappings).filter((m) => m?.pageType === 'productHome').map((m) => m?.pageSlug)];
+export function yol(e: unknown): string {
+	const l = [...dizi(alan(e, 'offerMappings')).map((m) => alan(m, 'pageSlug')), alan(e, 'productSlug'), ...dizi(alan(e, 'catalogNs', 'mappings')).filter((m) => alan(m, 'pageType') === 'productHome').map((m) => alan(m, 'pageSlug'))];
 	const s = l.map((x) => (typeof x === 'string' ? x.replace(/\/home$/, '') : '')).find((x) => SLUG.test(x));
-	return s ? `${e.offerType === 'BUNDLE' || dizi(e.categories).some((k) => k?.path === 'bundles') ? 'bundles' : 'p'}/${s}` : '';
+	return s ? `${alan(e, 'offerType') === 'BUNDLE' || dizi(alan(e, 'categories')).some((k) => alan(k, 'path') === 'bundles') ? 'bundles' : 'p'}/${s}` : '';
 }
-const resim = (e: any, tur: string[]): string => { for (const t of tur) { const u = dizi(e?.keyImages).find((k) => k?.type === t && /^https:\/\/[a-z0-9-]+\.epicgames\.com\/[^\s"'<>?]+$/i.test(k?.url))?.url; if (u) return u; } return ''; };
+const resim = (e: unknown, tur: string[]): string => { for (const t of tur) { const u = dizi(alan(e, 'keyImages')).filter((k) => alan(k, 'type') === t).map((k) => yaziya(alan(k, 'url'))).find((q) => /^https:\/\/[a-z0-9-]+\.epicgames\.com\/[^\s"'<>?]+$/i.test(q)); if (u) return u; } return ''; };
 /** Kaynak resim 300-700 KB'tır; resim sunucusu istenen genişliğe indirir. */
 export const kucuk = (u: string, w: number): string => (u ? `${u}?quality=medium&resize=1&w=${w}` : '');
 const ayni = (a: string, b: string): boolean => { const s = (x: string): string => x.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ''); return s(a) === s(b); };
@@ -47,24 +46,24 @@ const ayni = (a: string, b: string): boolean => { const s = (x: string): string 
 /** Süresi geçmemiş ücretsiz oyunlar, başlangıcına göre sıralı. null: yanıt güvenilir değil. */
 export function epicOku(metin: string, simdi = Date.now()): Oyun[] | null {
 	/* geçerli yanıtta da errors[] olabilir; ölçü listenin gelmiş olmasıdır */
-	const el = js(metin)?.data?.Catalog?.searchStore?.elements;
+	const el = alan(js(metin), 'data', 'Catalog', 'searchStore', 'elements');
 	if (!Array.isArray(el)) return null;
 	const l: Oyun[] = [];
-	for (const e of el) {
-		const ad = yaz(e?.title), p = e?.price?.totalPrice, p10 = p?.currencyInfo?.decimals, gorulen = new Set<string>();
+	for (const e of dizi(el)) {
+		const ad = yaz(alan(e, 'title')), p = alan(e, 'price', 'totalPrice'), p10 = alan(p, 'currencyInfo', 'decimals'), tam = alan(p, 'originalPrice'), para = alan(p, 'currencyCode'), gorulen = new Set<string>();
 		if (!ad) continue;
 		/* discountPercentage ödenecek yüzdedir: yalnız 0 ücretsizdir. Aynı teklif iki listede ve birkaç kez gelebilir. */
-		for (const o of [...dizi(e.promotions?.promotionalOffers), ...dizi(e.promotions?.upcomingPromotionalOffers)].flatMap((q) => dizi(q?.promotionalOffers))) {
-			const bas = zaman(o?.startDate), bit = zaman(o?.endDate), k = `${bas}-${bit}`;
-			if (o?.discountSetting?.discountPercentage !== 0 || !bas || bit <= bas || bit <= simdi || gorulen.has(k)) continue;
+		for (const o of [...dizi(alan(e, 'promotions', 'promotionalOffers')), ...dizi(alan(e, 'promotions', 'upcomingPromotionalOffers'))].flatMap((q) => dizi(alan(q, 'promotionalOffers')))) {
+			const bas = zaman(alan(o, 'startDate')), bit = zaman(alan(o, 'endDate')), k = `${bas}-${bit}`;
+			if (alan(o, 'discountSetting', 'discountPercentage') !== 0 || !bas || bit <= bas || bit <= simdi || gorulen.has(k)) continue;
 			gorulen.add(k);
-			const surpriz = /^mystery\s+game/i.test(ad), aciklama = yaz(e.description, 400), satici = yaz(e.seller?.name, 60), y = yol(e);
+			const surpriz = /^mystery\s+game/i.test(ad), aciklama = yaz(alan(e, 'description'), 400), satici = yaz(alan(e, 'seller', 'name'), 60), y = yol(e);
 			l.push({
-				id: String(e.id ?? ad).slice(0, 60) + (gorulen.size > 1 ? '-' + gorulen.size : ''), ad, bas, bit, surpriz,
+				id: yaziya(alan(e, 'id') ?? ad).slice(0, 60) + (gorulen.size > 1 ? '-' + gorulen.size : ''), ad, bas, bit, surpriz,
 				aciklama: surpriz || aciklama.length < 24 || ayni(aciklama, ad) ? '' : aciklama,
 				yapimci: surpriz || /^epic\b/i.test(satici) ? '' : satici,
-				fiyat: !surpriz && Number.isInteger(p?.originalPrice) && p.originalPrice > 0 && /^[A-Z]{3}$/.test(p.currencyCode) ? p.originalPrice / 10 ** (Number.isInteger(p10) && p10 >= 0 && p10 < 5 ? p10 : 2) : 0, para: yaz(p?.currencyCode, 3),
-				yol: surpriz ? '' : y, tur: /^(DLC|ADD_?ON)$/i.test(e.offerType) ? 'ek' : y.startsWith('bundles/') ? 'paket' : '',
+				fiyat: !surpriz && tamSayi(tam) && tam > 0 && /^[A-Z]{3}$/.test(yaziya(para)) ? tam / 10 ** (tamSayi(p10) && p10 >= 0 && p10 < 5 ? p10 : 2) : 0, para: yaz(para, 3),
+				yol: surpriz ? '' : y, tur: /^(DLC|ADD_?ON)$/i.test(yaziya(alan(e, 'offerType'))) ? 'ek' : y.startsWith('bundles/') ? 'paket' : '',
 				yatay: surpriz ? '' : resim(e, ['OfferImageWide', 'DieselStoreFrontWide', 'featuredMedia']), dikey: surpriz ? '' : resim(e, ['OfferImageTall', 'DieselStoreFrontTall', 'Thumbnail', 'CodeRedemption_340x440']),
 			});
 		}
@@ -90,10 +89,10 @@ const anahtar = (s: string): string => s.toLowerCase().replace(/\(epic games(?: 
 /** Oyun adı → ABD doları fiyatı. Ad birebir tutmazsa fiyat yoktur. */
 export function fiyatOku(metin: string, adlar: string[]): Record<string, number> | null {
 	const d = js(metin);
-	if (!Array.isArray(d) || (d.length && typeof d[0]?.title !== 'string')) return null;
+	if (!Array.isArray(d) || (d.length && typeof alan(d, 0, 'title') !== 'string')) return null;
 	const s: Record<string, number> = {};
 	for (const ad of adlar) {
-		const f = d.filter((g) => typeof g?.title === 'string' && !/\(mobile\)/i.test(g.title) && anahtar(g.title) === anahtar(ad)).map((g) => /^\$(\d{1,4}\.\d\d)$/.exec(g.worth)?.[1]).find(Boolean);
+		const f = dizi(d).filter((g) => { const b = alan(g, 'title'); return typeof b === 'string' && !/\(mobile\)/i.test(b) && anahtar(b) === anahtar(ad); }).map((g) => /^\$(\d{1,4}\.\d\d)$/.exec(yaziya(alan(g, 'worth')))?.[1]).find(Boolean);
 		if (f && +f > 0) s[ad] = +f;
 	}
 	return s;
@@ -137,16 +136,16 @@ export function fabOgeler(cooked: string): FabOge[] {
 }
 /** Konudaki son duyurular. Tarihi okunamayan duyuru yok sayılır, tahmin yapılmaz. */
 export function fabOku(metin: string): Fab | null {
-	const d = js(metin), g = d?.post_stream?.posts;
-	if (!Array.isArray(g) || !Number.isInteger(d.id)) return null;
+	const d = js(metin), g = alan(d, 'post_stream', 'posts'), konu = alan(d, 'id');
+	if (!Array.isArray(g) || !tamSayi(konu)) return null;
 	/* konu cevaplara açıksa yalnız konuyu açanın ve Epic çalışanlarının yazdıkları duyurudur */
-	const p = g.filter((x) => typeof x?.cooked === 'string' && (d.closed === true || x.staff === true || x.user_id === d.user_id) && /fab\.com\/(?:[a-z-]{2,6}\/)?listings\//.test(x.cooked)).sort((a, b) => b.post_number - a.post_number).slice(0, 2);
-	return { konu: d.id, donem: p.flatMap((x) => { const s = fabSure(x.cooked, zaman(x.created_at)), l = s ? fabOgeler(x.cooked) : []; return s && l.length ? [{ bas: s[0], bit: s[1], l }] : []; }) };
+	const p = dizi(g).flatMap((x) => { const c = alan(x, 'cooked'); return typeof c === 'string' && (alan(d, 'closed') === true || alan(x, 'staff') === true || alan(x, 'user_id') === alan(d, 'user_id')) && /fab\.com\/(?:[a-z-]{2,6}\/)?listings\//.test(c) ? [{ c, no: Number(alan(x, 'post_number')), z: zaman(alan(x, 'created_at')) }] : []; }).sort((a, b) => b.no - a.no).slice(0, 2);
+	return { konu, donem: p.flatMap((x) => { const s = fabSure(x.c, x.z), l = s ? fabOgeler(x.c) : []; return s && l.length ? [{ bas: s[0], bit: s[1], l }] : []; }) };
 }
 /** Konu değişirse duyurular bölümünde sabitlenmiş yenisi bulunur. */
 export function konuBul(metin: string): number {
-	const t = js(metin)?.topic_list?.topics;
-	return Math.max(0, ...dizi(t).filter((k) => Number.isInteger(k?.id) && k.id >= KONU && /limited[- ]time free/i.test(yaz(k.title))).map((k) => k.id));
+	const t = alan(js(metin), 'topic_list', 'topics');
+	return Math.max(0, ...dizi(t).flatMap((k) => { const id = alan(k, 'id'); return tamSayi(id) && id >= KONU && /limited[- ]time free/i.test(yaz(alan(k, 'title'))) ? [id] : []; }));
 }
 const fabSon = (f: Fab): number => Math.max(0, ...f.donem.map((d) => d.bit));
 /** Günde bir okuma; duyuru üç günden eskiyse konunun yenisi açılmış mı diye bir istek daha. */
@@ -156,7 +155,7 @@ export async function fabCek(al: Al, bilinen = KONU, n = Date.now()): Promise<Fa
 	const d = await oku(bilinen);
 	if (d && fabSon(d) > n - 3 * GUN) return d;
 	const y = await al(DUYURU_URL).then(konuBul).catch(() => 0), d2 = y && y !== bilinen ? await oku(y) : null;
-	if (!d && !d2 && neden) throw neden;
+	if (!d && !d2 && neden) throw hataya(neden);
 	return d2 && (!d || fabSon(d2) >= fabSon(d)) ? d2 : d;
 }
 /** Şu an geçerli dönem, yoksa başlayacak olan, yoksa null. */

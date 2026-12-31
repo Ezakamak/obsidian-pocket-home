@@ -58,6 +58,8 @@ export class Kopru {
 	constructor(private s: Sahip, private ciz: () => void) {}
 
 	/** d kopya değildir: bütün görünümler aynı nesneyi kullanır, biri ötekinin verisini eski hâline döndüremez. */
+	/** iPhone, iPad ya da Mac: harita bağlantısı Apple Haritalar'a gider. */
+	get elma(): boolean { return Platform.isIosApp || Platform.isMacOS; }
 	ilk(): Record<string, unknown> { const a = this.s.ayar; return { lay: a.yerlesim.map((x) => [...x]), tl: [...a.araclar], lg: [...a.ligler], walk: a.otobus.yurume, d: a.veri }; }
 	konum(): string { return this.s.ayar.konum?.ad.split(',')[0] ?? ''; }
 	/** Havanın şehri, varsa. Canlı kartlar ilk seçimi önermek için okur. */

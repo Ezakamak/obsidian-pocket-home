@@ -228,7 +228,7 @@ export const namaz = {
 				async konum() { const k = await y.konum(); if (k) T.kon = k; else y.toast(_t('Konum alınamadı')); y.paint(); },
 				pusula() {
 					/* iOS izni yalnız dokunuşun içinde sorar */
-					const O = globalThis.DeviceOrientationEvent, z = hal(), k = z && yerNok(z);
+					const O = window.DeviceOrientationEvent, z = hal(), k = z && yerNok(z);
 					if (!O || !k) { T.pus = 'yok'; return; }
 					/* süre izin penceresi kapanınca başlar */
 					T.pus = 'bekle'; T.pz = Infinity;

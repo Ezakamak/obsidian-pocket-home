@@ -12,6 +12,12 @@ test('yuvarlama, büyük ve bozuk giriş', () => {
 	for (const [a, b] of [['0,1+0,2', '0,3'], ['4,35×100', '435'], ['1÷3', '0,333333333333'], ['123456789012345+1', '123456789012346'], ['1÷10000000000000', '0,0000000000001'], ['5−5', '0'], ['0×−5', '0']]) assert.equal(hesapla(a!), b, a);
 	for (const a of ['', '+', '5÷0', '0÷0', '50%7', 'abc', '5+x', '×5']) assert.equal(hesapla(a), null, a);
 });
+test('eksi: başta ve işlemden sonra sayının, rakamdan ve yüzdeden sonra işlemindir', () => {
+	const d = (s: string): string => goster(s).replace(/\u2009/g, '_');
+	for (const [a, b, c] of [['−5', '−5', '−5'], ['8−5', '3', '8_−_5'], ['8−−5', '13', '8_−_(−5)'], ['−8−−5', '−3', '−8_−_(−5)'], ['50%−1', '−0,5', '50%_−_1'], ['5,−3', '2', '5,_−_3'], ['1,5−2,5', '−1', '1,5_−_2,5'], ['2×−3−−4', '−2', '2_×_(−3)_−_(−4)']]) { assert.equal(hesapla(a!), b, a); assert.equal(d(a!), c, a); }
+	assert.equal(hesapla('5−−−3'), null); assert.equal(hesapla('x−3'), null);
+	assert.deepEqual(['−5', '−5−', '5−3', '−−5', '−50%'].map(islemli), [false, false, true, false, true]);
+});
 test('tuşlar', () => {
 	for (const [a, b] of [['007', '7'], [',5', '0,5'], ['1,2,3', '1,23'], ['5+×3', '5×3'], ['5,+3', '5+3'], ['50%7', '50%×7'], ['5%%', '5%'], ['%', ''], ['+5', '5'], ['−5', '−5'], ['−+', ''], ['5−3±', '5−−3'], ['5−3±±', '5−3'], ['5−3±⌫', '5−'], ['12⌫⌫⌫', ''], ['12+3C', ''], ['5+,5', '5+0,5'], ['1234567890123456', '123456789012345']]) assert.equal(bas(a!), b, a);
 	assert.equal(tusla('56', '7', true), '7'); assert.equal(tusla('56', '+', true), '56+'); assert.equal(tusla('56', ',', true), '0,'); assert.equal(tusla('56', '%', true), '56%');

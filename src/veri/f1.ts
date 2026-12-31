@@ -48,7 +48,7 @@ const yazi = (x: unknown): string => (typeof x === 'string' ? x.trim().slice(0, 
 const sayi = (x: unknown): number | null => { const n = typeof x === 'number' ? x : typeof x === 'string' && x.trim() ? Number(x) : NaN; return Number.isFinite(n) ? n : null; };
 
 /* ---- takvim ---- */
-export function takvimOku(metin: string | unknown, yil: number): Hafta[] | null {
+export function takvimOku(metin: unknown, yil: number): Hafta[] | null {
 	const l: Hafta[] = [];
 	for (const r of dizi(nesne(typeof metin === 'string' ? JSON.parse(metin) : metin).races)) {
 		const o = Object.entries(nesne(r.sessions)).flatMap(([k, v]): Seans[] => { const t = typeof v === 'string' ? Date.parse(v) : NaN, s = SURE[k as Kod]; return s && Number.isFinite(t) ? [{ k: k as Kod, t, b: t + s * DK }] : []; }).sort((a, b) => a.t - b.t);

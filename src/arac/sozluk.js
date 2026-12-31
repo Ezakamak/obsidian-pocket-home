@@ -31,7 +31,7 @@ export function sozluk({ x, D, V, A, F, val, after, addCard }) {
 		const e = son(), s = e?.k === k ? e : { k, y: 0, no: 0, ac: {} }, v = N.sozlukVar(k);
 		if (e && e !== s) e.y = ci()?.scrollTop ?? 0;
 		if (e !== s) yigin = [...yigin.slice(-30), s];
-		c.contains(document.activeElement) && document.activeElement.blur?.();
+		const o = c.ownerDocument.activeElement; if (c.contains(o)) o.blur?.();
 		if (v) geldi(s, v); else void sor(s);
 		goster(s, e === s ? 0 : 1);
 	};

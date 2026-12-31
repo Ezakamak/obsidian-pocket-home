@@ -49,7 +49,7 @@ export function ayarOku(ham: unknown): Ayar {
 	/* 0.2.0'da birleşen ve kalkan araçlar */
 	const cev = (k: string): string[] => ESKI[k] ?? [k];
 	o.araclar = [...new Set(o.araclar.flatMap(cev))];
-	if (Array.isArray(h.yerlesim)) { const g = new Set<string>(); o.yerlesim = h.yerlesim.filter((x): x is [string, 's' | 'w' | 'b'] => Array.isArray(x) && typeof x[0] === 'string' && ['s', 'w', 'b'].includes(x[1]) && !g.has(x[0]) && !!g.add(x[0])); }
+	if (Array.isArray(h.yerlesim)) { const g = new Set<string>(); o.yerlesim = h.yerlesim.filter((x): x is [string, 's' | 'w' | 'b'] => Array.isArray(x) && typeof x[0] === 'string' && (['s', 'w', 'b'] as unknown[]).includes(x[1]) && !g.has(x[0]) && !!g.add(x[0])); }
 	{ const g = new Set<string>(); o.yerlesim = o.yerlesim.flatMap(([k, z]): Ayar['yerlesim'] => cev(k).map((y) => [y, z])).filter((x) => !g.has(x[0]) && !!g.add(x[0])); }
 	if (nesne(h.otobus)) o.otobus = { durak: typeof h.otobus.durak === 'string' ? h.otobus.durak : '', hatlar: m(h.otobus.hatlar), yurume: typeof h.otobus.yurume === 'number' ? Math.max(0, Math.min(60, h.otobus.yurume)) : 5 };
 	if (Array.isArray(h.haber)) o.haber = h.haber.filter((x): x is { ad: string; url: string } => nesne(x) && typeof x.ad === 'string' && typeof x.url === 'string' && /^https:\/\//.test(x.url));

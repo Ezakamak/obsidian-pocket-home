@@ -25,7 +25,7 @@ export function metronom({ x, D, V, A, after, val, bar, sesCal, sesHazir }) {
 		raf = 0; const k = kok(); if (!k || x.tool() !== 'metro') return;
 		const dt = Math.min(0.05, Math.max(0.001, (an - an0) / 1e3)); an0 = an;
 		if (M.on) {
-			raf = requestAnimationFrame(ciz); if (!tm) return;
+			raf = window.requestAnimationFrame(ciz); if (!tm) return;
 			/* ses saati öbek öbek ilerler; ekran saatine olan farkı yumuşatılır. Kulaklığa giden gecikme de düşülür. */
 			const s = performance.now() / 1e3, f0 = ac.currentTime - s; if (kay === null || Math.abs(f0 - kay) > 0.15) { kay = f0; ok = 1; } else kay += (f0 - kay) * Math.max(0.05, 1 / ++ok);
 			const p = faz(l, nx, s + kay - (ac.outputLatency || ac.baseLatency || 0)); if (!p) return;
@@ -34,11 +34,11 @@ export function metronom({ x, D, V, A, after, val, bar, sesCal, sesHazir }) {
 		} else {
 			/* durunca bir iki küçük salınımla ortaya oturur */
 			hiz += (-120 * a - 11 * hiz) * dt; a += hiz * dt;
-			if (calm.matches || (Math.abs(a) < 0.05 && Math.abs(hiz) < 1)) a = hiz = 0; else raf = requestAnimationFrame(ciz);
+			if (calm.matches || (Math.abs(a) < 0.05 && Math.abs(hiz) < 1)) a = hiz = 0; else raf = window.requestAnimationFrame(ciz);
 		}
 		$('.ritim-c', k).style.transform = `rotate(${a.toFixed(3)}deg)`;
 	};
-	const dondur = () => { if (!raf) { an0 = performance.now(); raf = requestAnimationFrame(ciz); } };
+	const dondur = () => { if (!raf) { an0 = performance.now(); raf = window.requestAnimationFrame(ciz); } };
 
 	/* ekrandaki her şeyi M'ye uydurur, öğeleri değiştirmeden */
 	const vurus = () => [...vur()].map((g, i) => `<button data-t2="mtv" data-a2="${i}" aria-pressed="${g === '1'}" aria-label="${_t('{0}. vuruşu vurgula',i + 1)}"><i></i></button>`).join('');
@@ -56,7 +56,7 @@ export function metronom({ x, D, V, A, after, val, bar, sesCal, sesHazir }) {
 		if (v.length !== g.length) htmlYaz($('.ritim-v', k), vurus()); else v.forEach((e, i) => e.setAttribute('aria-pressed', g[i] === '1'));
 	};
 	const dur = () => {
-		clearInterval(tm); tm = 0; if (!M.on) return;
+		window.clearInterval(tm); tm = 0; if (!M.on) return;
 		M.on = false; sonV = -1; tazele(); yak(-1);
 		if (x.tool() === 'metro') dondur(); else { a = hiz = 0; const e = $('.ritim-c', c); if (e) e.style.transform = ''; }
 	};
@@ -80,7 +80,7 @@ export function metronom({ x, D, V, A, after, val, bar, sesCal, sesHazir }) {
 			if (!ac) throw Error('ses');
 			await sesHazir(ac, 'metro');
 			if (!M.on || tm) return;
-			nx = ac.currentTime + 0.06; bt = vr = 0; l = []; kay = null; sonV = -1; tm = setInterval(diz, 25); diz(); dondur();
+			nx = ac.currentTime + 0.06; bt = vr = 0; l = []; kay = null; sonV = -1; tm = window.setInterval(diz, 25); diz(); dondur();
 		} catch { dur(); toast(_t('Ses açılamadı')); }
 	};
 	A.mbp = (n) => ayarHiz(M.b + +n);
@@ -89,7 +89,7 @@ export function metronom({ x, D, V, A, after, val, bar, sesCal, sesHazir }) {
 	A.mtt = () => {
 		const n = performance.now(); if (n - (taps.at(-1) ?? 0) > 2500) { taps = []; tap = 0; }
 		taps = [...taps, n].slice(-8); const b = dokunTempo(taps); if (b) ayarHiz(b);
-		if (!M.on) { yak(tap++ % vur().length); clearTimeout(sonuk); sonuk = setTimeout(() => M.on || yak(-1), 160); }
+		if (!M.on) { yak(tap++ % vur().length); window.clearTimeout(sonuk); sonuk = window.setTimeout(() => M.on || yak(-1), 160); }
 		navigator.vibrate?.(7);
 	};
 

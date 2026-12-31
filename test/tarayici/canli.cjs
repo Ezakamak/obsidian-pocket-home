@@ -72,6 +72,16 @@ require('./ortak.cjs')(async ({ ac, iyi }) => {
 	iyi('ikinci görünüm araçları ezmez', (await p.ayar()).araclar, ['eczane', 'skor', 'zar', 'zaman']);
 	await p.close();
 
+	/* ---- ayrı pencere: görünüm taşınınca dinleyiciler, odak ve görünürlük yeni belgeden ---- */
+	p = await ac({ en: 1280, boy: 800, araclar: ['skor'] });
+	await p.evaluate(async () => { const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;inset:0;width:900px;height:700px;z-index:9'; document.body.append(f); await new Promise((q) => { f.onload = q; f.src = 'about:blank'; setTimeout(q, 0); }); const d = f.contentDocument, l = globalThis.DINLE = []; for (const [ad, b] of [['ana', document], ['ayri', d]]) for (const is of ['addEventListener', 'removeEventListener']) { const e = b[is].bind(b); b[is] = (t, g, o) => { if (t === 'visibilitychange') { l.push(ad + (is[0] === 'a' ? '+' : '-')); if (is[0] === 'a') o?.signal?.addEventListener('abort', () => l.push(ad + '-')); } e(t, g, o); }; } globalThis.AYRI = d; d.body.append(document.querySelector('#yaprak')); });
+	await p.ilerlet(1500);
+	{ const l = await p.evaluate(() => DINLE), say = (q) => l.filter((x) => x === q).length; iyi('ayrı pencerede ekran yeniden kurulur', [await p.evaluate(() => [AYRI.querySelectorAll('.c').length, !!AYRI.querySelector('.c .orb'), AYRI.querySelector('.c .orb').ownerDocument === AYRI]), say('ayri+') > 0, say('ana+')], [[1, true, true], true, 0]); }
+	await p.git('arac:skor'); iyi('ayrı pencerede bölüm açılır', await p.evaluate(() => !!AYRI.querySelector('.c.s .ci [data-t2]')), true);
+	await p.evaluate(() => O.app.workspace.yaprak.view.onClose());
+	{ const l = await p.evaluate(() => DINLE), say = (q) => l.filter((x) => x === q).length; iyi('kapanınca o belgenin dinleyicisi kalmaz', say('ayri+') - say('ayri-'), 0); }
+	await p.close();
+
 	/* ---- kaldırılan aracın süren isteği ---- */
 	p = await ac({ zaman: '2027-03-14T21:00:00+03:00', araclar: ['namaz', 'liste'], veri: { namaz: { yer: YER } }, cevap: '(u) => /diyanet|imsakiyem|emushaf/.test(u) ? new Promise(() => {}) : undefined' });
 	await p.ilerlet(2000); await p.git('arac'); await p.bas('[data-t2=ared]'); await p.bas('[data-ins=namaz]');

@@ -1,5 +1,5 @@
 import {sesCal,sesHazir} from './ses.js';
-import { _t, yer } from './dil.ts';
+import { _t } from './dil.ts';
 import { satranc } from './satranc.js';
 import { akort } from './akort.js';
 import { sozluk } from './arac/sozluk.js';
@@ -22,14 +22,14 @@ metro:[_t('Metronom'),_t('Dokunarak hız bul'),'metro',0,'hesap'],
 qr:[_t('QR kod'),_t('Yazıdan veya bağlantıdan'),'qr',0,'hesap']});
 const IC={akort:'<path d="M8 3v6.500a4 4 0 008 0V3M12 13.500V21"/>',mik:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0013 0M12 18v3"/>',durdur:'<rect x="7" y="7" width="10" height="10" rx="1.500"/>',liste:'<path d="M9.500 6.500H20M9.500 12H20M9.500 17.500H20"/><path d="M3.800 6.500l1.200 1.200 2-2.400M3.800 12l1.200 1.200 2-2.400M4.200 17.500h1.600"/>',kart:'<rect x="3.500" y="7" width="13" height="13" rx="2.500"/><path d="M7.500 7V5.500a2 2 0 012-2H18a2.500 2.500 0 012.500 2.500v8.500a2 2 0 01-2 2h-2"/>',sozluk:'<path d="M4 17.500L8.500 6 13 17.500M5.500 14h6M20 12v5.500M20 14.800a2.700 2.700 0 11-5.400 0 2.700 2.700 0 015.400 0z"/>',doviz:'<path d="M4 9h14l-3.500-3.500M20 15H6l3.500 3.500"/>',skor:'<rect x="3.500" y="6" width="17" height="12" rx="2.500"/><path d="M12 6v12M7.500 9.500v5M15.500 9.500h2v2.500h-2v2.500h2"/>',metro:'<path d="M9 3.500h6l3.500 17h-13zM7 15h10M12 15l6-9"/>',qr:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.500v2.500H14zM17.500 17.500H20V20h-2.500zM20 14v.1M14 20v.1"/>'};
 export const PHM={get tools(){return T()},icons:IC,get groups(){return G()},make(x){
-const {S,c,$,$$,esc,I,btn,paint,toast,two,tl,dn,key,iso,calm}=x,ci=()=>$('.ci',c);
+const {S,esc,paint,toast}=x;
 const sayi=v=>{let t=String(v??'').replace(/\s/g,'').replace('−','-');const a=t.lastIndexOf(','),b=t.lastIndexOf('.');if(a>=0&&b>=0)t=a>b?t.replace(/\./g,'').replace(',','.'):t.replace(/,/g,'');else if(a>=0)t=t.replace(',','.');else if(/^-?\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,'');return /^-?(\d+\.?\d*|\.\d+)$/.test(t)?Number(t):NaN};
 const num=sayi;
 const D=S.d??={};const def={fm:{},
  kd:{},hd:{},hq:0,
  sk:[[_t('Biz'),0],[_t('Onlar'),0]],z3:1,mt:{b:100,on:false},qr:'',sz:''};
 for(const k in def)D[k]??=def[k];
-const inp=(k,ph,a='')=>`<input data-fm="${k}" aria-label="${ph}" placeholder="${ph}" value="${esc(D.fm[k]??'')}" autocomplete="off" ${a}>`,go2=(t,a,l,p,q='')=>`<button data-t2="${t}" ${a!==undefined?`data-a2="${esc(a)}"`:''} ${p!==undefined?`aria-pressed="${!!p}"`:''} ${q}>${l}</button>`,bar=(...b)=>`<div class="tb">${b.map(([t,l,p,a])=>`<button data-t2="${t}" ${a!==undefined?`data-a2="${esc(a)}"`:''} class="${p?'p':''}">${l}</button>`).join('')}</div>`,del=(t,i,l)=>`<button class="ib" data-t2="${t}" data-a2="${i}" aria-label="${_t('{0} sil',esc(l))}">${I('minus')}</button>`,form=(id,h,l=_t('Ekle'))=>`<form data-form="${id}" class="fr">${h}<button class="sv">${l}</button></form>`;
+const inp=(k,ph,a='')=>`<input data-fm="${k}" aria-label="${ph}" placeholder="${ph}" value="${esc(D.fm[k]??'')}" autocomplete="off" ${a}>`,go2=(t,a,l,p,q='')=>`<button data-t2="${t}" ${a!==undefined?`data-a2="${esc(a)}"`:''} ${p!==undefined?`aria-pressed="${!!p}"`:''} ${q}>${l}</button>`,bar=(...b)=>`<div class="tb">${b.map(([t,l,p,a])=>`<button data-t2="${t}" ${a!==undefined?`data-a2="${esc(a)}"`:''} class="${p?'p':''}">${l}</button>`).join('')}</div>`,form=(id,h,l=_t('Ekle'))=>`<form data-form="${id}" class="fr">${h}<button class="sv">${l}</button></form>`;
 const V={},A={},Q={},F={},after={},val={};
 
 /* ---------------------------------------------------------------- tekrar kartları ve QR: arac/kart.js */
@@ -50,7 +50,7 @@ const mtr=metronom({x,D,V,A,after,val,bar,sesCal,sesHazir});
 
 /* ---------------------------------------------------------------- bağlantı */
 const gnl=gunluk(x);Object.assign(V,gnl.gorunum);Object.assign(A,gnl.eylem);Object.assign(F,gnl.form);A.ared=()=>{S.ared=S.ared?0:1;paint()};
-A.hky=()=>{S.hky=S.hky?0:1;paint()};A.hks=q=>{const [ad,url]=q.split('\n');S.hky=1;x.N.kaynak(ad,url,!x.N.kaynaklar().some(k=>k.url===url));paint()};F.rss=()=>{let u;try{u=new URL((D.fm.rs||'').trim())}catch{}if(!u||u.protocol!=='https:')return toast(_t('https ile başlayan bir adres yaz'));D.fm.rs='';x.N.kaynak(u.hostname.replace(/^www\./,''),u.href,true);S.hky=1;paint()};
+A.hky=()=>{S.hky=S.hky?0:1;paint()};A.hks=q=>{const [ad,url]=q.split('\n');S.hky=1;x.N.kaynak(ad,url,!x.N.kaynaklar().some(k=>k.url===url));paint()};F.rss=()=>{let u;try{u=new URL((D.fm.rs||'').trim())}catch{u=null}if(!u||u.protocol!=='https:')return toast(_t('https ile başlayan bir adres yaz'));D.fm.rs='';x.N.kaynak(u.hostname.replace(/^www\./,''),u.href,true);S.hky=1;paint()};
 A.bde=()=>{S.bde=S.bde?0:1;if(S.bde&&!x.N.durakHat&&x.v().durak)x.N.durakAra(x.v().durak).then(paint);paint()};F.durak=()=>{const n=(D.fm.du||'').trim();if(!/^\d{3,7}$/.test(n))return toast(_t('Durak numarasını yaz'));S.bde=1;x.N.durakAra(n).then(o=>{delete D.fm.du;paint();if(!o)toast(_t('Durak bulunamadı'))})};A.hat=k=>{x.N.hat(k);paint()};
 A.sac=()=>{S.sac=S.sac?0:1;paint()};F.sehir=()=>{const q=(D.fm.sh||'').trim();if(q)x.N.yerAra(q).then(n=>{paint();if(n<1)toast(n<0?_t('Servise ulaşılamadı'):_t('Şehir bulunamadı'))})};A.ysec=i=>{D.fm.sh='';S.sac=0;x.N.yerSec(+i);paint()};
 const sat=satranc({x,D,V,A,val,after,inp,go2,bar}),akr=akort({x,D,V,A,val,after});

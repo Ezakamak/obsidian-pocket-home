@@ -31,7 +31,7 @@ export class Kasa {
 	}
 	/** Günün notundaki "mood" özelliği, 1-5; yoksa 0. Dosya açılmaz, Obsidian'ın önbelleğinden okunur. */
 	ruh(gun: Date): number {
-		const f = this.app.vault.getFileByPath(this.yol(gun)), n: unknown = f && (this.app.metadataCache.getFileCache(f)?.frontmatter as Record<string, unknown> | undefined)?.mood;
+		const f = this.app.vault.getFileByPath(this.yol(gun)), n: unknown = f && this.app.metadataCache.getFileCache(f)?.frontmatter?.mood;
 		return typeof n === 'number' && n >= 1 && n <= 5 ? Math.round(n) : 0;
 	}
 	private async klasor(yol: string): Promise<void> {

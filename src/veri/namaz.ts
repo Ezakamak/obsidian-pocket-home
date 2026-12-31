@@ -3,6 +3,7 @@
  * Vakitler yerin kendi duvar saatidir. Tablo gün başına 24 rakamlık tek metindir, bir yıl yaklaşık 9 KB tutar.
  */
 import { varlik } from './html.ts';
+import { yaziya } from './json.ts';
 import yer from './namaz_yer.json' with { type: 'json' };
 
 export type Al = (url: string, i?: { sure?: number; tekrar?: boolean }) => Promise<string>;
@@ -98,7 +99,7 @@ export async function vakitCek(al: Al, id: string, gun: string, merkez?: string)
 	const m = +id < 1e5 ? id : (merkez ?? (await dene(async () => merkezOku(await al(`${IMSAKIYEM}/times?district=${id}&date=${gun}`))))), ay = gun.slice(0, 8) + '01';
 	const d = m ? dene(async () => diyanetOku(await al(DIYANET + m, { sure: 30000, tekrar: false }), m)) : Promise.resolve(null);
 	/* sayfa 370 KB: yavaş bağlantıda gecikirse beklerken küçük yedek de sorulur */
-	const sabir = new Promise<null>((r) => { const z = setTimeout(r, 9000, null); void d.then(() => { clearTimeout(z); }); });
+	const sabir = new Promise<null>((r) => { const z = window.setTimeout(r, 9000, null); void d.then(() => { window.clearTimeout(z); }); });
 	return (await Promise.race([d, sabir])) ?? (await dene(async () => imsakiyemOku(await al(`${IMSAKIYEM}/times?district=${id}&from=${ay}&to=${gunEkle(ay, 365)}`), id))) ?? (await d) ?? (m ? await dene(async () => ezanvaktiOku(await al(EZANVAKTI + m, { sure: 20000, tekrar: false }), m)) : null);
 }
 
@@ -216,7 +217,7 @@ export function yerlerOku(m: string): Yer[] | null {
 	return d.data.flatMap((x) => {
 		const id = String(x.district_id), c = x.coordinates, tz = dilimVar(x.timezone) && dilimUyar(x.timezone, ulke(String(x.country?.id))?.[1] ?? '') ? x.timezone : '', iyi = tz && c && c.confidence !== 'low' && c.confidence !== 'fuzzy' && Number.isFinite(c.lat) && Number.isFinite(c.lon);
 		const di = (a: unknown, b: unknown): string | undefined => (String(x.country?.id) !== TURKIYE && typeof a === 'string' && a !== b ? a : undefined), adEn = di(x.names?.en, x.name), ilEn = di(x.state?.names?.en, x.state?.name);
-		return /^\d{1,6}$/.test(id) && typeof x.name === 'string' ? [{ id, ad: x.name, ...(adEn && { adEn }), ...(ilEn && { ilEn }), il: typeof x.state?.name === 'string' ? x.state.name : '', ilNo: String(x.state?.id ?? ''), ulke: String(x.country?.id ?? ''), en: iyi ? (c.lat as number) : null, boy: iyi ? (c.lon as number) : null, tz }] : [];
+		return /^\d{1,6}$/.test(id) && typeof x.name === 'string' ? [{ id, ad: x.name, ...(adEn && { adEn }), ...(ilEn && { ilEn }), il: typeof x.state?.name === 'string' ? x.state.name : '', ilNo: yaziya(x.state?.id), ulke: yaziya(x.country?.id), en: iyi ? (c.lat as number) : null, boy: iyi ? (c.lon as number) : null, tz }] : [];
 	});
 }
 /** [numara, ad] listesi: bir ülkenin eyaletleri. */

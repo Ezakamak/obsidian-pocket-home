@@ -10,6 +10,12 @@ test('tutar satırın sonundan ayrılır, birimi olmayan sayı tutar değildir',
 	assert.deepEqual(t('Milk $3.50'), ['Milk', 3.5, 'USD']); assert.deepEqual(t('Bread 12.50 eur'), ['Bread', 12.5, 'EUR']);
 	assert.deepEqual(t('Yumurta 15'), ['Yumurta 15', 0, '']); assert.deepEqual(t('Blade Runner 2049'), ['Blade Runner 2049', 0, '']); assert.deepEqual(t('Atl'), ['Atl', 0, '']); assert.deepEqual(t('85 TL'), ['85 TL', 85, 'TL']);
 });
+test('tutar bir sayının ortasından başlamaz', () => {
+	const t = (s: string): unknown[] => Object.values(tutarAyir(s)), yok = (s: string): unknown[] => [s, 0, ''];
+	for (const s of ['.5 TL', ',5 TL', 'Ekmek,85 TL', 'Ekmek.85 TL', '5$3', '5,$3', 'Süt 1.$3']) assert.deepEqual(t(s), yok(s), s);
+	assert.deepEqual(t('Ekmek, 85 TL'), ['Ekmek', 85, 'TL']); assert.deepEqual(t('Ekmek85 TL'), ['Ekmek', 85, 'TL']); assert.deepEqual(t('Süt–85 TL'), ['Süt', 85, 'TL']); assert.deepEqual(t('Milk$3'), ['Milk', 3, 'USD']);
+	assert.deepEqual(t('$3'), ['$3', 3, 'USD']); assert.deepEqual(t('5 $3'), ['5', 3, 'USD']); assert.deepEqual(t('Un 2,5 85 TL'), ['Un 2,5', 85, 'TL']); assert.deepEqual(t(' - 1.250,50 ₺ '), [' - 1.250,50 ₺ ', 1250.5, 'TL']);
+});
 test('toplam: para birimleri karışmaz', () => {
 	assert.equal(toplam(['Yumurta 85,50 TL', 'Süt', 'Yağ 420 TL']), '505,50 TL'); assert.equal(toplam(['a 5 TL', 'b 3 eur']), '5 TL + 3 EUR'); assert.equal(toplam(['Süt']), '');
 });

@@ -5,7 +5,7 @@ import { htmlYaz } from '../cizim.js';
 const YAY = 'cubic-bezier(.2,.9,.3,1)', COK = 20;
 /* son: kalıcı araç verisi D'de, yazılmakta olan işlem S.hx'te durur; S.hz: sonuç az önce çıktı */
 export function hesap({ x, D, V, A, Q, val, after, num }) {
-	const { S, c, $, $$, esc, I, paint, toast, calm } = x, tr = () => !ingilizce(), yaz_ = (t) => goster(t, tr());
+	const { S, c, $, $$, esc, paint, toast, calm } = x, doc = c.ownerDocument, tr = () => !ingilizce(), yaz_ = (t) => goster(t, tr());
 
 	/* ---- sayı geçişi: yalnız değişen basamaklar yerine oturur. Yazının kendisi hemen değişir. ---- */
 	const yuvar = (el, t) => {
@@ -16,14 +16,14 @@ export function hesap({ x, D, V, A, Q, val, after, num }) {
 		let i = 0;
 		while (i < t.length && t[i] === o[i]) i++;
 		if (i === t.length) return;
-		const ek = [...t.slice(i)].map((h) => { const s = document.createElement('span'); s.className = 'hesap-h'; s.textContent = h; return s; });
+		const ek = [...t.slice(i)].map((h) => { const s = doc.createElement('span'); s.className = 'hesap-h'; s.textContent = h; return s; });
 		el.replaceChildren(t.slice(0, i), ...ek);
 		let a;
 		ek.forEach((s, k) => { a = s.animate([{ opacity: 0, transform: 'translateY(.36em)' }, { opacity: 1, transform: 'none' }], { duration: 240, delay: Math.min(k, 9) * 16, easing: YAY, fill: 'backwards' }); });
 		a.onfinish = () => { if (el.contains(ek[0])) el.textContent = t; };
 	};
 	/* yazı kutuya sığana dek küçülür; ölçü tuvalde alınır, sayfa yeniden dizilmez */
-	const tuval = document.createElement('canvas').getContext('2d');
+	const tuval = doc.createElement('canvas').getContext('2d');
 	const sigdir = (el, t, enCok, enAz, pay = 0) => {
 		const g = getComputedStyle(el), en = el.clientWidth - pay;
 		tuval.font = `${g.fontWeight} 100px ${g.fontFamily}`;
@@ -100,7 +100,7 @@ export function hesap({ x, D, V, A, Q, val, after, num }) {
 		/* arka plan yenilemesi şeridi okurken başa sarmasın */
 		s.scrollTop = kay ?? s.scrollHeight;
 		s.addEventListener('scroll', () => { kay = s.scrollHeight - s.clientHeight - s.scrollTop < 4 ? null : s.scrollTop; }, { passive: true });
-		const bit = () => { clearTimeout(bekle); $('.bas', t)?.classList.remove('bas'); };
+		const bit = () => { window.clearTimeout(bekle); $('.bas', t)?.classList.remove('bas'); };
 		/* tuş takımı yenilemede olduğu gibi kalır (data-sabit), bir kez bağlanır */
 		if (!t.bagli) {
 			t.bagli = 1;
@@ -109,13 +109,13 @@ export function hesap({ x, D, V, A, Q, val, after, num }) {
 				bit(); yut = 0;
 				if (!b) return;
 				b.classList.add('bas');
-				if (b.dataset.a2 === '⌫') bekle = setTimeout(() => { yut = 1; navigator.vibrate?.(12); bas('C'); }, 450);
+				if (b.dataset.a2 === '⌫') bekle = window.setTimeout(() => { yut = 1; navigator.vibrate?.(12); bas('C'); }, 450);
 			});
 			for (const o of ['pointerup', 'pointercancel', 'pointerleave']) t.addEventListener(o, bit);
 			t.addEventListener('contextmenu', (e) => e.preventDefault());
 		}
 		/* bilgisayarda klavyeyle yazılabilsin; panel açılırken henüz görünmez, odak bir an sonra verilir */
-		if (matchMedia('(hover:hover) and (pointer:fine)').matches && !c.contains(document.activeElement)) setTimeout(() => { if (x.tool() === 'hesap') $('.hesap-kok', c)?.focus({ preventScroll: true }); }, 0);
+		if (matchMedia('(hover:hover) and (pointer:fine)').matches && !c.contains(doc.activeElement)) window.setTimeout(() => { if (x.tool() === 'hesap') $('.hesap-kok', c)?.focus({ preventScroll: true }); }, 0);
 	};
 	const KLAVYE = { '*': '×', x: '×', '/': '÷', '-': '−', '.': ',', Enter: '=', Backspace: '⌫', Delete: 'C', c: 'C' };
 	c.addEventListener('keydown', (e) => {
@@ -124,7 +124,7 @@ export function hesap({ x, D, V, A, Q, val, after, num }) {
 		if (!TUS.includes(k) || (e.key === 'Enter' && e.target.closest('button') && !e.target.closest('.hesap-t'))) return;
 		e.preventDefault(); bas(k); x.N.aracVeri(D);
 		const b = $$('.hesap-t button', c).find((q) => q.dataset.a2 === k);
-		b?.classList.add('bas'); setTimeout(() => b?.classList.remove('bas'), 90);
+		b?.classList.add('bas'); window.setTimeout(() => b?.classList.remove('bas'), 90);
 	});
 
 	/* ---------------------------------------------------------------- çevirici */
@@ -195,13 +195,13 @@ export function hesap({ x, D, V, A, Q, val, after, num }) {
 		for (const o of ['pointerup', 'pointercancel', 'pointerleave']) p.addEventListener(o, (ev) => { if (o !== 'pointerup' || ev.pointerType !== 'mouse') birak(); });
 		if (calm.matches) return;
 		const y = $('.hesap-yol', p), s = { duration: 620, easing: 'cubic-bezier(.4,0,.2,1)' };
-		y.style.strokeDasharray = 1;
-		y.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], s).onfinish = () => { y.style.strokeDasharray = ''; };
+		y.classList.add('hesap-ciz');
+		y.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], s).onfinish = () => { y.classList.remove('hesap-ciz'); };
 		$('path', p).animate([{ opacity: 0 }, { opacity: 0, offset: .4 }, { opacity: 1 }], { duration: 900 });
 		nk.animate([{ opacity: 0, scale: .2 }, { opacity: 1, scale: 1 }], { duration: 260, delay: 560, easing: YAY, fill: 'backwards' });
 	};
 	/* kutuda yazarken ekran yenilenmez; bu arada gelen eğri yerine konur */
-	const egriTaze = () => { const e = $('.hesap-e', c); if (!e || e.dataset.n) return; const d = document.createElement('div'); htmlYaz(d, egri()); const y = d.firstChild; if (!y) e.remove(); else if (y.dataset.hse !== e.dataset.hse) { e.replaceWith(y); gezdir(y); } };
+	const egriTaze = () => { const e = $('.hesap-e', c); if (!e || e.dataset.n) return; const d = doc.createElement('div'); htmlYaz(d, egri()); const y = d.firstChild; if (!y) e.remove(); else if (y.dataset.hse !== e.dataset.hse) { e.replaceWith(y); gezdir(y); } };
 
 	V.doviz = () => {
 		const t = D.cv.t, k = x.v().kur, m = t || k ? metin() : null, l = m ? listeSat() : '';
@@ -219,7 +219,7 @@ export function hesap({ x, D, V, A, Q, val, after, num }) {
 		cvOlc(); gezdir($('.hesap-e', c));
 		if (!i) return;
 		/* dokununca eski tutar seçilir, yazılan onun yerine geçer */
-		i.addEventListener('focus', () => setTimeout(() => { if (document.activeElement === i) i.select(); }, 0));
+		i.addEventListener('focus', () => window.setTimeout(() => { if (doc.activeElement === i) i.select(); }, 0));
 		i.addEventListener('blur', egriTaze); i.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') i.blur(); });
 		/* iki yana aynı birim seçilirse yer değiştirirler */
 		$$('.hesap-cv select', c).forEach((s) => s.addEventListener('input', () => { const p = D.cv.s[D.cv.t], n = +s.dataset.cv; if (s.value === p[1 - n]) p[1 - n] = p[n]; }));

@@ -33,7 +33,7 @@ export class Hizmet {
 		const y = ag.yedekUrl(url), ilk = this.yedek ? y : url;
 		url = son && y !== ilk ? y : ilk;
 		try {
-			const r = await Promise.race([requestUrl({ url, throw: false, ...(i.govde === undefined ? {} : { method: 'POST', body: i.govde, contentType: i.tur ?? 'application/x-www-form-urlencoded' }), ...(i.baslik && { headers: i.baslik }) }), new Promise<never>((_, no) => { setTimeout(() => no(new Error(_t('zaman aşımı'))), i.sure ?? 12000); })]);
+			const r = await Promise.race([requestUrl({ url, throw: false, ...(i.govde === undefined ? {} : { method: 'POST', body: i.govde, contentType: i.tur ?? 'application/x-www-form-urlencoded' }), ...(i.baslik && { headers: i.baslik }) }), new Promise<never>((_, no) => { window.setTimeout(() => no(new Error(_t('zaman aşımı'))), i.sure ?? 12000); })]);
 			kod = r.status;
 			if (i.bos?.includes(kod)) return '';
 			if (kod >= 200 && kod < 300 && i.harf) return new TextDecoder(i.harf).decode(r.arrayBuffer);
@@ -41,14 +41,14 @@ export class Hizmet {
 			throw new Error(`HTTP ${kod}`);
 		} catch (e) {
 			if (son || i.tekrar === false || (kod >= 400 && kod < 500 && y === url)) { if (son) this.yedek = false; throw e; }
-			await new Promise((ok) => { setTimeout(ok, 1200); });
+			await new Promise((ok) => { window.setTimeout(ok, 1200); });
 			return this.sor(url, true, i, dur);
 		}
 	}
 	/** Eldeki değeri hemen verir, süresi geçtiyse arkada yeniler. */
 	private oku<T>(ad: string, taze: number, omur: number, cek: () => Promise<T | null>, kalici?: Secenek): Sonuc<T> {
 		let e = this.k.get(ad) as Kayit<T> | undefined;
-		if (!e) { const s = kalici ? this.depo?.oku<T>(ad, kalici.bicim ?? 1) : null; e = { zaman: s?.zaman ?? 0, deger: s?.deger ?? null, hata: 0, is: null, son: s?.zaman ?? 0, neden: '' }; this.k.set(ad, e as Kayit<unknown>); }
+		if (!e) { const s = kalici ? this.depo?.oku<T>(ad, kalici.bicim ?? 1) : null; e = { zaman: s?.zaman ?? 0, deger: s?.deger ?? null, hata: 0, is: null, son: s?.zaman ?? 0, neden: '' }; this.k.set(ad, e); }
 		const g = e, n = Date.now(), bekle = g.hata ? (g.uyan && kalici?.bekle !== Infinity) ? UYAN : Math.max(kalici?.bekle ?? 0, Math.min(15 * DK, 20000 * 2 ** Math.min(g.hata, 6))) : taze;
 		if (!g.is && (n - g.son >= bekle || g.son > n)) {
 			g.son = n;

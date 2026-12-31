@@ -1,7 +1,7 @@
 /*
  * Zarlar telefonun camına düşer: ekranın kenarı duvar, camı zemin. Sonuç önceden seçilmez, üste gelen yüz okunur.
  */
-import { AmbientLight, BufferGeometry, CanvasTexture, CylinderGeometry, DirectionalLight, Float32BufferAttribute, Mesh, MeshPhysicalMaterial, PCFSoftShadowMap, PMREMGenerator, PerspectiveCamera, PlaneGeometry, Quaternion, SRGBColorSpace, Scene, ShadowMaterial, Vector3, WebGLRenderer, ACESFilmicToneMapping, DodecahedronGeometry, IcosahedronGeometry, OctahedronGeometry, TetrahedronGeometry } from 'three';
+import { AmbientLight, BufferGeometry, CanvasTexture, CylinderGeometry, DirectionalLight, Float32BufferAttribute, Mesh, MeshPhysicalMaterial, PCFSoftShadowMap, PMREMGenerator, PerspectiveCamera, PlaneGeometry, Quaternion, SRGBColorSpace, Scene, ShadowMaterial, Vector3, WebGLRenderer, ACESFilmicToneMapping, DodecahedronGeometry, IcosahedronGeometry, OctahedronGeometry, TetrahedronGeometry, createCanvasElement } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import * as K from 'cannon-es';
@@ -34,7 +34,7 @@ function numarala(F_, d) {
 	return o;
 }
 const onbellek = {};
-function kaplama(boy, ciz) { const c = document.createElement('canvas'); c.width = c.height = boy; ciz(c.getContext('2d'), boy); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t; }
+function kaplama(boy, ciz) { const c = createCanvasElement(); c.width = c.height = boy; ciz(c.getContext('2d'), boy); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t; }
 const malzeme = (map, o = {}) => new MeshPhysicalMaterial({ map, roughness: 0.42, clearcoat: 0.3, clearcoatRoughness: 0.3, ...o });
 
 /* benekli altı yüzlü: köşeleri yuvarlak, benekler oyuk */
@@ -135,11 +135,11 @@ export function firlat(kutu, tur, adet, sesB = null, pay = { ust: 0, alt: 0 }) {
 		b.quaternion.set(e.x, e.y, e.z, e.w); b.position.set(sinir(don.p.x + don.v[0] * k, G / 2 - 1.6), don.p.y + (1.45 * Math.sin(a) + 0.1 * Math.cos(a) - don.p.y) * g, don.p.z + don.v[1] * k);
 	};
 	const kare = (n) => {
-		if (dur) return; af = requestAnimationFrame(kare); const dt = Math.min(0.12, once ? (n - once) / 1000 : 0.016); once = n;
+		if (dur) return; af = window.requestAnimationFrame(kare); const dt = Math.min(0.12, once ? (n - once) / 1000 : 0.016); once = n;
 		if (bit) { dn.step(1 / 120, dt, 15); sure += dt; if (don) masada(z[0].b, dt); }
 		for (const x of z) { x.m.position.copy(x.b.position); x.m.quaternion.copy(x.b.quaternion); }
 		r.render(s, cam);
-		if (!bit) { cancelAnimationFrame(af); return; }
+		if (!bit) { window.cancelAnimationFrame(af); return; }
 		if ((don ? don.t > YAT + 0.12 : sure > 0.6) && z.every((x) => x.b.sleepState === K.Body.SLEEPING || x.b.velocity.length() + x.b.angularVelocity.length() < 0.12) || sure > 7) {
 			const e = z.filter((x) => oku(x)[1] < 0.985 && x.it < 4);
 			if (e.length && sure < 7) { for (const x of e) { x.it++; x.b.wakeUp(); x.b.velocity.set(R(6), 9, R(6)); x.b.angularVelocity.set(R(16), R(8), R(16)); } sure = 0.1; return; }
@@ -147,6 +147,6 @@ export function firlat(kutu, tur, adet, sesB = null, pay = { ust: 0, alt: 0 }) {
 		}
 	};
 	if (tur === 'para') sus = sesCal(ses, 'para_at');
-	const sonuc = new Promise((ok) => { bit = ok; }); af = requestAnimationFrame(kare);
-	return { sonuc, kapat() { dur = true; sus?.(); bit = null; cancelAnimationFrame(af); cevre.dispose(); pm.dispose(); od.dispose?.(); r.dispose(); r.forceContextLoss(); r.domElement.remove(); } };
+	const sonuc = new Promise((ok) => { bit = ok; }); af = window.requestAnimationFrame(kare);
+	return { sonuc, kapat() { dur = true; sus?.(); bit = null; window.cancelAnimationFrame(af); cevre.dispose(); pm.dispose(); od.dispose?.(); r.dispose(); r.forceContextLoss(); r.domElement.remove(); } };
 }

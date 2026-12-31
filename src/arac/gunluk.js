@@ -5,7 +5,7 @@ import { htmlKoy, htmlYaz } from '../cizim.js';
 
 const RK = ['#ff5147', '#ff9a2e', '#ffd426', '#a8dc45', '#3ccb62'];
 /* iPhone'da navigator.vibrate yoktur; anahtar biçimli kutu (iOS 17.4 ve sonrası) dokunuşla değişince sistem kendi küçük titreşimini verir. */
-const titre = () => { if (navigator.vibrate) return void navigator.vibrate(12); const l = document.createElement('label'), k = document.createElement('input'); k.type = 'checkbox'; k.setAttribute('switch', ''); l.style.display = 'none'; l.append(k); document.head.append(l); l.click(); l.remove(); };
+const titre = (doc) => { if (navigator.vibrate) return void navigator.vibrate(12); const l = doc.createElement('label'), k = doc.createElement('input'); k.type = 'checkbox'; k.setAttribute('switch', ''); l.hidden = true; l.append(k); doc.head.append(l); l.click(); l.remove(); };
 
 export const gunluk = (x) => {
 	const { S, c, $, $$, esc, I, paint, toast, N, calm, iso, dn } = x, tl = (n) => N.tutar(n), D = () => S.d.fm ?? {};
@@ -23,7 +23,7 @@ export const gunluk = (x) => {
 		sut(e, a, b, i, ilk) { oyn(e, [{ height: a + '%' }, { height: b + '%' }], 460, { delay: (ilk ? 140 : 0) + i * 7 }); },
 		en(e, a, b, i, ilk) { oyn(e, [{ width: a + '%' }, { width: b + '%' }], 620, { delay: ilk ? 160 + i * 30 : 0 }); },
 		yazi(e, a, b, i, ilk) { if (!ilk) oyn(e, [{ opacity: 0, transform: `translateY(${b > a ? 7 : -7}px)` }, { opacity: 1, transform: 'none' }], 280, { delay: 120 }); },
-		sayi(e, a, b, i, ilk) { if (ilk) return; const t0 = performance.now(), son = e.textContent, tam = Number.isInteger(a) && Number.isInteger(b), adim = (t) => { const f = Math.min(1, Math.max(0, t - t0) / 480), n = a + (b - a) * (1 - (1 - f) ** 3); e.textContent = f < 1 ? tl(tam || Math.abs(n) > 100 ? Math.round(n) : n) : son; if (f < 1) requestAnimationFrame(adim); }; adim(t0); },
+		sayi(e, a, b, i, ilk) { if (ilk) return; const t0 = performance.now(), son = e.textContent, tam = Number.isInteger(a) && Number.isInteger(b), adim = (t) => { const f = Math.min(1, Math.max(0, t - t0) / 480), n = a + (b - a) * (1 - (1 - f) ** 3); e.textContent = f < 1 ? tl(tam || Math.abs(n) > 100 ? Math.round(n) : n) : son; if (f < 1) window.requestAnimationFrame(adim); }; adim(t0); },
 	};
 	const canlan = (kap, on, ilk = false) => {
 		if (calm.matches || !kap) return;
@@ -109,7 +109,7 @@ export const gunluk = (x) => {
 		const e = $('[data-gunluk-c]', c); if (!e) return;
 		const l = [...e.children], bul = (cx) => { const r = e.getBoundingClientRect(); return Math.max(0, Math.min(l.length - 1, Math.floor((cx - r.left) / r.width * l.length))); };
 		e.onpointerdown = (q) => { bas = { x: q.clientX, t: Date.now(), en: e.clientWidth / l.length }; };
-		e.onpointerup = e.onpointercancel = () => { if (bas?.s) setTimeout(() => { bas = null; }); };
+		e.onpointerup = e.onpointercancel = () => { if (bas?.s) window.setTimeout(() => { bas = null; }); };
 		e.onpointermove = (q) => { if (bas && q.buttons && (bas.s ||= Math.abs(q.clientX - bas.x) > 8)) gunSec(l[Math.min(bul(q.clientX), l.findLastIndex((b) => !b.disabled))]); };
 	};
 	const pagun = (k) => {
@@ -119,10 +119,10 @@ export const gunluk = (x) => {
 	};
 
 	/* ------------------------------------------------------------ dokunuşlar */
-	const isaret = (i) => { const a = S.a[i]; if (!a) return; titre(); void N.aliskanlik(a.ad, !a.ok); paint(); };
-	const ruh = (n) => { S.mood = n; titre(); void N.ruh(n); $$('[data-mood]', c).forEach((q) => q.setAttribute('aria-pressed', +q.dataset.mood === n)); const e = $('.gunluk-r', c); if (e) htmlKoy(e, ruhSerit()); };
+	const isaret = (i) => { const a = S.a[i]; if (!a) return; titre(c.ownerDocument); void N.aliskanlik(a.ad, !a.ok); paint(); };
+	const ruh = (n) => { S.mood = n; titre(c.ownerDocument); void N.ruh(n); $$('[data-mood]', c).forEach((q) => q.setAttribute('aria-pressed', +q.dataset.mood === n)); const e = $('.gunluk-r', c); if (e) htmlKoy(e, ruhSerit()); };
 	const eylem = {
-		aho: (ad) => { titre(); void N.aliskanlikEkle(ad).then(paint); },
+		aho: (ad) => { titre(c.ownerDocument); void N.aliskanlikEkle(ad).then(paint); },
 		ahs: (ad) => void N.aliskanlikSil(ad).then(() => { S.als = undefined; paint(); toast(_t('Kaldırıldı, eski kayıtlar notlarında duruyor')); }),
 		aled: () => { S.aled = S.aled ? 0 : 1; paint(); },
 		alsec: (i) => { S.als = S.als === +i || S.a.length < 2 ? undefined : +i; paint(); if (S.als !== undefined) $('.gunluk-n', ci())?.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' }); },
@@ -131,7 +131,7 @@ export const gunluk = (x) => {
 	};
 	const form = {
 		ali: () => { const n = (D().ah || '').trim(); if (!n) return toast(_t('Bir ad yaz')); D().ah = ''; void N.aliskanlikEkle(n).then(paint); },
-		butce: () => { const n = sayi(String(D().bt ?? '')); if (!(n >= 0)) return toast(_t('Bir tutar yaz, kaldırmak için 0')); delete D().bt; N.butce(n); document.activeElement?.blur?.(); toast(n ? _t('Bütçe kaydedildi') : _t('Bütçe kaldırıldı')); },
+		butce: () => { const n = sayi(String(D().bt ?? '')); if (!(n >= 0)) return toast(_t('Bir tutar yaz, kaldırmak için 0')); delete D().bt; N.butce(n); c.ownerDocument.activeElement?.blur?.(); toast(n ? _t('Bütçe kaydedildi') : _t('Bütçe kaldırıldı')); },
 	};
 	return { gorunum: { ali, aliKart, para, paraKart, yuzler, isaret, ruh }, eylem, form };
 };

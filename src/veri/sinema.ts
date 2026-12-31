@@ -4,6 +4,7 @@
  * Tanınmayan sayfada null döner (hata sayılır); sitenin "seans yok" dediği sayfa boş listedir.
  */
 import { duz, sade, varlik } from './html.ts';
+import { alan, yaziya } from './json.ts';
 
 const KOK = 'https://m.sinemalar.com/mobileweb/';
 export const ADRES = {
@@ -160,15 +161,15 @@ export function kisalt(s: string, en = 300): { t: string; kesik: boolean } {
 	const b = m.slice(0, en), c = Math.max(...['. ', '! ', '? '].map((x) => b.lastIndexOf(x)));
 	return c > en * 0.35 ? { t: b.slice(0, c + 1), kesik: true } : { t: b.slice(0, b.lastIndexOf(' ')) + '…', kesik: true };
 }
-const adlar = (v: unknown): string[] => (Array.isArray(v) ? v : v ? [v] : []).map((x) => metin(typeof x === 'string' ? x : String((x as { name?: unknown })?.name ?? ''), 60)).filter(Boolean);
+const adlar = (v: unknown): string[] => (Array.isArray(v) ? v : v ? [v] : []).map((x) => metin(typeof x === 'string' ? x : yaziya(alan(x, 'name')), 60)).filter(Boolean);
 /** Film sayfası: içindeki yapılandırılmış veri (JSON-LD, Movie). */
 export function kunyeOku(h: string, id: number): Kunye | null {
 	for (const m of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
 		let j: Record<string, unknown>;
 		try { j = JSON.parse(m[1]!) as Record<string, unknown>; } catch { continue; }
 		if (j?.['@type'] !== 'Movie' || typeof j.name !== 'string' || !j.name.trim()) continue;
-		const p = (j.aggregateRating ?? {}) as Record<string, unknown>, s = /^PT(?:(\d+)H)?(?:(\d+)M)?/.exec(String(j.duration ?? '')), o = kisalt(duz(typeof j.description === 'string' ? j.description : '')), g = /^\d{4}-\d{2}-\d{2}/.exec(String(j.datePublished ?? ''))?.[0] ?? '', dk = s ? +(s[1] ?? 0) * 60 + +(s[2] ?? 0) : 0;
-		return { id, ad: metin(j.name), gun: g, sure: dk < 1000 ? dk : 0, tur: adlar(j.genre).slice(0, 4), puan: puanOku(String(p.ratingValue ?? '')), oy: say(String(p.ratingCount ?? '')), afis: afisOku(String(j.image ?? ''), id), ozet: o.t, kesik: o.kesik, yonetmen: adlar(j.director).slice(0, 3), oyuncu: adlar(j.actor).slice(0, 8), fragman: !!j.trailer };
+		const p = (j.aggregateRating ?? {}) as Record<string, unknown>, s = /^PT(?:(\d+)H)?(?:(\d+)M)?/.exec(yaziya(j.duration)), o = kisalt(duz(typeof j.description === 'string' ? j.description : '')), g = /^\d{4}-\d{2}-\d{2}/.exec(yaziya(j.datePublished))?.[0] ?? '', dk = s ? +(s[1] ?? 0) * 60 + +(s[2] ?? 0) : 0;
+		return { id, ad: metin(j.name), gun: g, sure: dk < 1000 ? dk : 0, tur: adlar(j.genre).slice(0, 4), puan: puanOku(yaziya(p.ratingValue)), oy: say(yaziya(p.ratingCount)), afis: afisOku(yaziya(j.image), id), ozet: o.t, kesik: o.kesik, yonetmen: adlar(j.director).slice(0, 3), oyuncu: adlar(j.actor).slice(0, 8), fragman: !!j.trailer };
 	}
 	return null;
 }
@@ -181,16 +182,16 @@ const nesne = (m: string): Record<string, unknown> => { try { const j = JSON.par
 /** Arama sonucundan adı birebir aynı filmlerin sayfaları; "Finnick 2" aranırken "Finnick" kabul edilmez. Yanıt tanınmazsa null. */
 export function ktbSec(m: string, adlar: string[]): string[] | null {
 	const l = (nesne(m).data as { list?: unknown } | undefined)?.list, a = new Set(adlar.flatMap((x) => [x, ...x.split(' / ')]).map(sade).filter(Boolean));
-	return Array.isArray(l) ? (l as Record<string, unknown>[]).filter((x) => x?.categoryName === 'Film' && typeof x.url === 'string' && x.url && a.has(sade(String(x.name ?? '')))).map((x) => x.url as string) : null;
+	return Array.isArray(l) ? (l as Record<string, unknown>[]).filter((x) => x?.categoryName === 'Film' && typeof x.url === 'string' && x.url && a.has(sade(yaziya(x.name)))).map((x) => x.url as string) : null;
 }
 /** Sınıflandırma kaydı. Aynı adlı başka film olmasın diye yönetmen, o bilinmiyorsa vizyon yılı karşılaştırılır. */
 export function ktbOku(m: string, f: { yonetmen: string[]; gun: string }): Sinif | null {
 	const d = (nesne(m).data as { applicationDetail?: Record<string, unknown> } | undefined)?.applicationDetail;
 	if (!d || !Array.isArray(d.classifications)) return null;
-	const parca = (l: string[]): Set<string> => new Set(l.flatMap((x) => sade(x).split('-')).filter((x) => x.length > 2)), a = parca(f.yonetmen), b = parca(adlar(d.directorName)), yil = +gunOku(String(d.visionDate ?? '')).slice(0, 4);
+	const parca = (l: string[]): Set<string> => new Set(l.flatMap((x) => sade(x).split('-')).filter((x) => x.length > 2)), a = parca(f.yonetmen), b = parca(adlar(d.directorName)), yil = +gunOku(yaziya(d.visionDate)).slice(0, 4);
 	if (a.size && b.size ? ![...a].some((x) => b.has(x)) : !(yil && Math.abs(yil - +f.gun.slice(0, 4)) <= 1)) return null;
-	const s = adlar(d.classifications), yas = s.filter((x) => /^(?:\d{1,2}[+A]|Genel İzleyici.*)$/.test(x)), v = (Array.isArray(d.detailVideoObjects) ? (d.detailVideoObjects as Record<string, unknown>[]) : []).filter((x) => /^[\w-]{11}$/.test(String(x?.videoId ?? ''))), dk = parseInt(String(d.footage ?? ''), 10);
-	return { yas, uyari: s.filter((x) => !yas.includes(x)).slice(0, 4), sure: dk >= 30 && dk < 400 ? dk : 0, video: String((v.find((x) => /fragman|trailer/i.test(String(x.name ?? ''))) ?? v[0])?.videoId ?? '') };
+	const s = adlar(d.classifications), yas = s.filter((x) => /^(?:\d{1,2}[+A]|Genel İzleyici.*)$/.test(x)), v = (Array.isArray(d.detailVideoObjects) ? (d.detailVideoObjects as Record<string, unknown>[]) : []).filter((x) => /^[\w-]{11}$/.test(yaziya(x?.videoId))), dk = parseInt(yaziya(d.footage), 10);
+	return { yas, uyari: s.filter((x) => !yas.includes(x)).slice(0, 4), sure: dk >= 30 && dk < 400 ? dk : 0, video: yaziya((v.find((x) => /fragman|trailer/i.test(yaziya(x.name))) ?? v[0])?.videoId) };
 }
 /** Kaynak, süresi girilmemiş filmlere aynı sayıyı basıyor: üç filmde birden görünen süre güvenilmezdir. */
 export const dolgu = (sure: number, l: Iterable<{ sure: number }>): boolean => { let n = 0; for (const f of l) if (f.sure === sure) n++; return n > 2; };

@@ -4,6 +4,7 @@ import { DIYANET, EZANVAKTI, IMSAKIYEM, an, anlik, dilimUyar, dilimVar, diniGunl
 import type { Vakitler } from '../src/veri/namaz.ts';
 import { sapma } from '../src/veri/namaz_sapma.ts';
 
+Object.assign(globalThis, { window: globalThis });
 /* Örnekler uydurmadır: gerçek sayfa biçimi, düzenli artan saatler. */
 const IST = 'Europe/Istanbul', AY = 'Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık'.split(' ');
 const V: Vakitler = ['06:00', '07:30', '13:00', '16:00', '18:30', '20:00'], hep = (): Vakitler => V;

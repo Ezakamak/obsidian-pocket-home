@@ -79,14 +79,26 @@ Kodda ses üretilmez (osilatör, gürültü yok): sentez ses kullanıcıya çıt
 - Listede silinen satır `kopru.listeGeri` ile eski sırasına döner.
 - iPhone'da `navigator.vibrate` yoktur, `titre()` anahtar biçimli kutuyu kullanır.
 
+## Ayrı pencere ve ayar sekmesi
+- Eklenti masaüstünde ayrı pencerede açılabilir: `.js` dosyalarında `document` yazılmaz, `c.ownerDocument` kullanılır (`activeDocument` o an başka pencere olabilir). Görünüm pencere değiştirince `yerles()` ekranı baştan kurar.
+- Ayar satırları `AyarSekmesi.satirlar()` içinde bir kez yazılır: Obsidian 1.13 ve sonrası `getSettingDefinitions()` ile kendisi çizer ve aramada gösterir, eskisinde `display()` çizer. Yenilemek için `tazele()` çağrılır. 1.13 çizimi gerçek uygulamada görülmedi, yalnız taklitte denendi.
+
 ## Hareketli arka plan
 `src/arac/gok.js`: resimlerin üstündeki saydam WebGL2 tuvali yalnız gökyüzünü boyar: bulut akar, yıldız titrer. Arazi fotoğrafın kendisidir. 0.7.0'da otlar da fotoğraf bükülerek oynatılıyordu; kullanıcı bunu sahte buldu ve iptal etti, 3B ot önerisini de istemedi: geri getirilmez. Bulut hızı `ruz / 82`, hava başına `RUZGAR`. Açık gündüz göğünde kıpırdayan bir şey olmadığı için tuval kurulmaz. Panel açıkken, gizliyken ve Hareketi Azalt açıkken durur. Kullanıcı tek ayar istedi, ayrı ayrı değil.
+
+## Obsidian incelemesi
+Dizinin denetimi `eslint-plugin-obsidianmd` ile yapılır, her yeni sürüm yeniden denetlenir. 0.7.1'de önerilen kurallarla hata ve uyarı yoktu; `eslint-disable` kullanılmadı. Kalması için:
+- HTML yalnız `src/cizim.js` üzerinden yazılır (`htmlYaz`, `htmlKoy`, `svgYaz`): Obsidian'ın temizleyicisinden geçer. Temizleyicinin tanımadığı yeni bir öznitelik gerekirse oraya eklenir. Tarayıcı denemeleri gerçek DOMPurify kullanır, attığı her şey hata yazılır.
+- `onclick`, `onerror` gibi öznitelik yazılmaz. Yüklenemeyen resim için `data-sil`.
+- Zamanlayıcılar `window.` ile; belge için `c.ownerDocument` (eklenti ayrı pencerede açılabilir).
+- JSON `src/veri/json.ts` ile okunur, `any` yok. Düzenli ifadede geriye bakış (`(?<=`) yok: iOS 16.4 öncesinde çöker.
+- Ayar satırları `satirlar()` içinde: 1.13 ve sonrasında Obsidian çizer ve aramasında gösterir, öncesinde `display()`.
 
 ## Dil
 Kaynak metin Türkçedir ve anahtarın kendisidir: `_t('{0} kart var', n)`. İngilizcesi `src/en.ts`'de, kurallar `src/dil.ts` başında. `test/dil.test.ts` eksik çeviriyi, `tasma.cjs` İngilizce ekranda kalan Türkçeyi yakalar. Modül düzeyinde `_t` çağrılmaz, dil o sırada seçilmemiştir.
 
 ## Açık işler
-- Son yayın 0.7.0.
+- Son yayın 0.7.1. Topluluk dizinine taslak olarak gönderildi (community.obsidian.md, kullanıcının hesabı); Publish kullanıcıda.
 - iPhone'da doğrulanan: akort cihazı (keman), satranç botu, maçların gelmesi. Doğrulanacak: yeni sesler (kayıtlar kulakla dinlenmedi, ölçümle seçildi), haber görselleri, takım logoları, yüz renkleri, dosya listesi kısayolu, uyumlu tema, Album Gallery vitrinindeki düğmenin mağaza sayfasını açması.
 - Telefonda doğrulanacak: hareketli arka planın akıcılığı ve ısınma, kaydırarak silme, skorda yukarı aşağı kaydırma, tekrar kartında yana kaydırma, QR paylaşma, eğride parmakla gezinme, işaretlemede titreşim, sözlükte serif yazı.
 - `main.js` yaklaşık 13,5 MB (resim, model, motor). Açılış yavaşsa önce resimler küçültülür.

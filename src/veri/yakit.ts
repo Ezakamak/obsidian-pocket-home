@@ -26,7 +26,7 @@ export const bultenSor = (gun: string): Sorgu => sorgu('bildirimPetrol8FirmaBult
 
 /* ---- yer: plaka kodu; İstanbul'un iki yakası ayrı fiyatlıdır (34 boş döner) ---- */
 export const AVRUPA = 342, ANADOLU = 341;
-export const KODLAR: number[] = [...Array(81)].flatMap((_, i) => (i === 33 ? [AVRUPA, ANADOLU] : [i + 1]));
+export const KODLAR: number[] = Array.from({ length: 81 }, (_, i) => i).flatMap((i) => (i === 33 ? [AVRUPA, ANADOLU] : [i + 1]));
 export const plaka = (kod: number): number => (kod === AVRUPA || kod === ANADOLU ? 34 : kod);
 export const ilIsmi = (kod: number): string => ilAdi(plaka(kod));
 

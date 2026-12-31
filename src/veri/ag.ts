@@ -1,11 +1,10 @@
 import ligler from './ligler.json' with { type: 'json' };
+import { alan, dizi, hataya, jsonOku as js } from './json.ts';
 /* Ağ katmanı. Eklentide Obsidian requestUrl, testte fetch verilir. */
 export interface Yanit { metin: string; tarih: string }
 export type Getir = (url: string) => Promise<Yanit>;
-const dizi = (v: unknown): any[] => (Array.isArray(v) ? v : []);
 const say = (v: unknown): number | null => { const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() ? Number(v.replace(',', '.')) : NaN; return Number.isFinite(n) ? n : null; };
 const yaz = (v: unknown): string => (typeof v === 'string' || typeof v === 'number' ? String(v).trim() : '');
-const js = (s: string): any => { try { return JSON.parse(s); } catch { return null; } };
 /** Yalnız http(s); haber ve maç bağlantıları dışarıdan gelir. */
 const adres = (s: string): string => { try { const u = new URL(s); return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : ''; } catch { return ''; } };
 
@@ -23,14 +22,14 @@ export function havaTuru(k: number): HavaTuru {
 export const havaUrl = (en: number, boy: number): string =>
 	`https://api.open-meteo.com/v1/forecast?latitude=${en.toFixed(2)}&longitude=${boy.toFixed(2)}&current=temperature_2m,weather_code,is_day,snow_depth&hourly=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=auto&forecast_days=5`;
 export function havaOku(metin: string): Hava | null {
-	const d = js(metin), c = d?.current, g = d?.daily, h = d?.hourly, t = say(c?.temperature_2m), k = say(c?.weather_code);
+	const d = js(metin), c = alan(d, 'current'), g = alan(d, 'daily'), h = alan(d, 'hourly'), t = say(alan(c, 'temperature_2m')), k = say(alan(c, 'weather_code'));
 	if (t === null || k === null) return null;
-	const simdi = yaz(c.time).slice(0, 13), bas = Math.max(0, dizi(h?.time).findIndex((x) => yaz(x).slice(0, 13) === simdi) + 1);
+	const simdi = yaz(alan(c, 'time')).slice(0, 13), bas = Math.max(0, dizi(alan(h, 'time')).findIndex((x) => yaz(x).slice(0, 13) === simdi) + 1);
 	return {
-		tur: havaTuru(k), derece: Math.round(t), gece: c.is_day === 0, karKalinlik: say(c.snow_depth) ?? 0,
-		dogus: yaz(dizi(g?.sunrise)[0]).slice(11, 16), batis: yaz(dizi(g?.sunset)[0]).slice(11, 16),
-		saatler: dizi(h?.time).slice(bas, bas + 12).map((s, i) => ({ saat: yaz(s).slice(11, 16), tur: havaTuru(say(h.weather_code?.[bas + i]) ?? 3), derece: Math.round(say(h.temperature_2m?.[bas + i]) ?? t) })),
-		gunler: dizi(g?.time).map((s, i) => ({ gun: yaz(s), tur: havaTuru(say(g.weather_code?.[i]) ?? 3), enAz: Math.round(say(g.temperature_2m_min?.[i]) ?? t), enCok: Math.round(say(g.temperature_2m_max?.[i]) ?? t), yagis: say(g.precipitation_probability_max?.[i]) ?? 0 })),
+		tur: havaTuru(k), derece: Math.round(t), gece: alan(c, 'is_day') === 0, karKalinlik: say(alan(c, 'snow_depth')) ?? 0,
+		dogus: yaz(dizi(alan(g, 'sunrise'))[0]).slice(11, 16), batis: yaz(dizi(alan(g, 'sunset'))[0]).slice(11, 16),
+		saatler: dizi(alan(h, 'time')).slice(bas, bas + 12).map((s, i) => ({ saat: yaz(s).slice(11, 16), tur: havaTuru(say(alan(h, 'weather_code', bas + i)) ?? 3), derece: Math.round(say(alan(h, 'temperature_2m', bas + i)) ?? t) })),
+		gunler: dizi(alan(g, 'time')).map((s, i) => ({ gun: yaz(s), tur: havaTuru(say(alan(g, 'weather_code', i)) ?? 3), enAz: Math.round(say(alan(g, 'temperature_2m_min', i)) ?? t), enCok: Math.round(say(alan(g, 'temperature_2m_max', i)) ?? t), yagis: say(alan(g, 'precipitation_probability_max', i)) ?? 0 })),
 	};
 }
 
@@ -42,22 +41,22 @@ export const hatUrl = (hat: string, durak: string): string => `${EGO}mblSrv14/se
 export const durakUrl = (durak: string): string => `${EGO}hibrit/action.asp?FNC=Durak&KOD=${encodeURIComponent(durak)}`;
 export const hatlarUrl = (durak: string): string => `${EGO}hibrit/action.asp?FNC=DuraktanGecenHatlar&KOD=${encodeURIComponent(durak)}`;
 const baslik = (s: unknown): string => yaz(s).toLocaleLowerCase('tr').replace(/(^|[\s\-/(.,])(\p{L})/gu, (_, a: string, b: string) => a + b.toLocaleUpperCase('tr'));
-const tablo = (metin: string): any[] | null => { const d = js(metin); return Array.isArray(d?.table) && !(d.table.length === 0 && yaz(d.status).toUpperCase() === 'FALSE') ? d.table : null; };
+const tablo = (metin: string): unknown[] | null => { const d = js(metin), t = alan(d, 'table'); return Array.isArray(t) && !(t.length === 0 && yaz(alan(d, 'status')).toUpperCase() === 'FALSE') ? t : null; };
 export function panoOku(metin: string, simdi: number): Pano | null {
 	const t = tablo(metin);
 	if (!t) return null;
 	const o: Pano = { ad: '', araclar: [], tarife: '' };
 	for (const r of t) {
-		const id = yaz(r?.plaka_no) || (yaz(r?.arac_no) === '-' ? '' : yaz(r?.arac_no)), s = say(r?.saniye), a = say(r?.durak_sira_no), b = say(r?.secili_durak_sira_no), uzak = a !== null && b !== null ? b - a : null;
-		o.ad ||= baslik(r?.hat_ad);
-		if (!id) { const m = /(\d{1,2}):(\d{2})/.exec(yaz(r?.sure)); if (m && !o.tarife) o.tarife = m[1]!.padStart(2, '0') + ':' + m[2]; }
-		else if (s !== null && s >= 0 && s < 21600 && yaz(r.durum) !== 'gecti' && !(uzak !== null && uzak < 0)) o.araclar.push({ plaka: id, varis: simdi + s * 1000, durak: uzak });
+		const no = yaz(alan(r, 'arac_no')), id = yaz(alan(r, 'plaka_no')) || (no === '-' ? '' : no), s = say(alan(r, 'saniye')), a = say(alan(r, 'durak_sira_no')), b = say(alan(r, 'secili_durak_sira_no')), uzak = a !== null && b !== null ? b - a : null;
+		o.ad ||= baslik(alan(r, 'hat_ad'));
+		if (!id) { const m = /(\d{1,2}):(\d{2})/.exec(yaz(alan(r, 'sure'))); if (m && !o.tarife) o.tarife = m[1]!.padStart(2, '0') + ':' + m[2]; }
+		else if (s !== null && s >= 0 && s < 21600 && yaz(alan(r, 'durum')) !== 'gecti' && !(uzak !== null && uzak < 0)) o.araclar.push({ plaka: id, varis: simdi + s * 1000, durak: uzak });
 	}
 	o.araclar.sort((x, y) => x.varis - y.varis);
 	return o;
 }
-export const durakAdi = (metin: string): string | null => { const t = tablo(metin); return t ? baslik(t[0]?.ad) : null; };
-export const hatlar = (metin: string): { kod: string; ad: string }[] | null => tablo(metin)?.filter((r) => yaz(r?.kod) && !/METRO|ANKARAY|BANL/.test(yaz(r?.tur))).map((r) => ({ kod: yaz(r.kod), ad: baslik(r.ad) })) ?? null;
+export const durakAdi = (metin: string): string | null => { const t = tablo(metin); return t ? baslik(alan(t[0], 'ad')) : null; };
+export const hatlar = (metin: string): { kod: string; ad: string }[] | null => tablo(metin)?.filter((r) => yaz(alan(r, 'kod')) && !/METRO|ANKARAY|BANL/.test(yaz(alan(r, 'tur')))).map((r) => ({ kod: yaz(alan(r, 'kod')), ad: baslik(alan(r, 'ad')) })) ?? null;
 /** Sorma aralığı (ms): araç yakınken sık, hata olunca giderek seyrek. */
 export function aralik(varis: number, simdi: number, hata: number): number {
 	if (hata) return Math.min(300, 20 * 2 ** (Math.min(hata, 5) - 1)) * 1000;
@@ -81,11 +80,11 @@ export const DUNYA_KUR_URL = 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency
 export const PARA = 'AED AFN ALL AMD AOA ARS AUD AWG AZN BAM BBD BDT BHD BIF BMD BND BOB BRL BSD BTN BWP BYN BZD CAD CDF CHF CLP CNY COP CRC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB EUR FJD GBP GEL GHS GIP GMD GNF GTQ GYD HKD HNL HTG HUF IDR ILS INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP SYP SZL THB TJS TMT TND TOP TRY TTD TWD TZS UAH UGX USD UYU UZS VES VND VUV WST XAF XCD XOF XPF YER ZAR ZMW BTC ETH'.split(' ');
 /** 1 birimin TL karşılığı; Merkez Bankası'nda olan birimlerde onun kuru kalır. */
 export function dunyaKur(metin: string, tl: Record<string, number>): Record<string, number> {
-	const u = js(metin)?.usd, o = { ...tl };
-	if (tl.USD) for (const k of PARA) { const v = say(u?.[k.toLowerCase()]); if (!o[k] && v && v > 0) o[k] = tl.USD / v; }
+	const u = alan(js(metin), 'usd'), o = { ...tl };
+	if (tl.USD) for (const k of PARA) { const v = say(alan(u, k.toLowerCase())); if (!o[k] && v && v > 0) o[k] = tl.USD / v; }
 	return o;
 }
-export const gramAltin = (metin: string, dolar: number): number | null => { const p = say(js(metin)?.price); return p && p > 0 ? (p / 31.1034768) * dolar : null; };
+export const gramAltin = (metin: string, dolar: number): number | null => { const p = say(alan(js(metin), 'price')); return p && p > 0 ? (p / 31.1034768) * dolar : null; };
 
 /* ---- Haber: RSS ---- */
 export interface Haber { baslik: string; link: string; zaman: number; kaynak: string; resim?: string }
@@ -140,22 +139,22 @@ const logoUrl = (u: string): string => { const m = /^https:\/\/a\.espncdn\.com(\
 const LIG_ID = new Map(Object.entries(ligler as unknown as Record<string, [number, string]>).map(([k, v]) => [String(v[0]), k]));
 export const LIGLER = Object.fromEntries(Object.entries(ligler as unknown as Record<string, [number, string]>).map(([k, v]) => [k, v[1]]));
 export function macOku(metin: string, lig: string): Mac[] | null {
-	const d = js(metin);
-	if (!Array.isArray(d?.events)) return null;
-	const ligAd = yaz(d.leagues?.[0]?.name) || lig, renk = (s: unknown, y: string): string => (/^[\da-f]{6}$/i.test(yaz(s)) ? '#' + yaz(s) : y);
-	return d.events.flatMap((e: any): Mac[] => {
-		const c = e?.competitions?.[0], y = (w: string): any => dizi(c?.competitors).find((x) => x?.homeAway === w), ev = y('home'), dep = y('away'), st = e?.status?.type?.state;
+	const d = js(metin), l = alan(d, 'events');
+	if (!Array.isArray(l)) return null;
+	const ligAd = yaz(alan(d, 'leagues', 0, 'name')) || lig, renk = (s: unknown, y: string): string => (/^[\da-f]{6}$/i.test(yaz(s)) ? '#' + yaz(s) : y);
+	return dizi(l).flatMap((e): Mac[] => {
+		const c = alan(e, 'competitions', 0), y = (w: string): unknown => dizi(alan(c, 'competitors')).find((x) => alan(x, 'homeAway') === w), ev = y('home'), dep = y('away'), st = alan(e, 'status', 'type', 'state');
 		if (!ev || !dep) return [];
-		const tk = (x: any): Takim => ({ ad: yaz(x.team?.shortDisplayName) || yaz(x.team?.displayName), kisa: yaz(x.team?.abbreviation).slice(0, 3), gol: st === 'pre' ? '' : yaz(x.score), renk: renk(x.team?.color, '#3a4a6b'), renk2: renk(x.team?.alternateColor, '#ffffff'), logo: logoUrl(yaz(x.team?.logo)) });
-		const olaylar = dizi(c?.details).flatMap((o): Olay[] => { const tur = o?.redCard ? 'kir' : !o?.scoringPlay || o?.shootout ? '' : o.ownGoal ? 'kk' : o.penaltyKick ? 'pen' : 'gol', p = dizi(o?.athletesInvolved)[0]; return tur ? [{ d: yaz(o.clock?.displayValue), ad: yaz(p?.shortName) || yaz(p?.displayName) || '–', tur, ev: yaz(o.team?.id) === yaz(ev.team?.id) }] : []; });
-		const l = lig === 'all' ? (LIG_ID.get(/\bl:(\d+)/.exec(yaz(e.uid))?.[1] ?? '') ?? 'diger') : lig;
-		return [{ id: yaz(e.id), lig: l, ligAd: LIGLER[l] ?? ligAd, zaman: Date.parse(yaz(e.date)) || 0, durum: st === 'in' ? 'canli' : st === 'post' ? 'bitti' : 'once', dakika: yaz(e.status?.type?.shortDetail) || yaz(e.status?.displayClock), ev: tk(ev), dep: tk(dep), olaylar, saha: yaz(c.venue?.fullName) || yaz(e.venue?.displayName) }];
+		const tk = (x: unknown): Takim => { const t = alan(x, 'team'); return { ad: yaz(alan(t, 'shortDisplayName')) || yaz(alan(t, 'displayName')), kisa: yaz(alan(t, 'abbreviation')).slice(0, 3), gol: st === 'pre' ? '' : yaz(alan(x, 'score')), renk: renk(alan(t, 'color'), '#3a4a6b'), renk2: renk(alan(t, 'alternateColor'), '#ffffff'), logo: logoUrl(yaz(alan(t, 'logo'))) }; };
+		const olaylar = dizi(alan(c, 'details')).flatMap((o): Olay[] => { const tur = alan(o, 'redCard') ? 'kir' : !alan(o, 'scoringPlay') || alan(o, 'shootout') ? '' : alan(o, 'ownGoal') ? 'kk' : alan(o, 'penaltyKick') ? 'pen' : 'gol', p = dizi(alan(o, 'athletesInvolved'))[0]; return tur ? [{ d: yaz(alan(o, 'clock', 'displayValue')), ad: yaz(alan(p, 'shortName')) || yaz(alan(p, 'displayName')) || '–', tur, ev: yaz(alan(o, 'team', 'id')) === yaz(alan(ev, 'team', 'id')) }] : []; });
+		const k = lig === 'all' ? (LIG_ID.get(/\bl:(\d+)/.exec(yaz(alan(e, 'uid')))?.[1] ?? '') ?? 'diger') : lig;
+		return [{ id: yaz(alan(e, 'id')), lig: k, ligAd: LIGLER[k] ?? ligAd, zaman: Date.parse(yaz(alan(e, 'date'))) || 0, durum: st === 'in' ? 'canli' : st === 'post' ? 'bitti' : 'once', dakika: yaz(alan(e, 'status', 'type', 'shortDetail')) || yaz(alan(e, 'status', 'displayClock')), ev: tk(ev), dep: tk(dep), olaylar, saha: yaz(alan(c, 'venue', 'fullName')) || yaz(alan(e, 'venue', 'displayName')) }];
 	});
 }
 
 /** Lig takvimindeki sıradaki maç günü; takvim gün gün değilse null. */
 export function sonrakiGun(metin: string, simdi: number): Date | null {
-	const l = dizi(js(metin)?.leagues?.[0]?.calendar).filter((x): x is string => typeof x === 'string').map((x) => Date.parse(x)).filter((t) => t > simdi - 12 * 36e5).sort((a, b) => a - b);
+	const l = dizi(alan(js(metin), 'leagues', 0, 'calendar')).filter((x): x is string => typeof x === 'string').map((x) => Date.parse(x)).filter((t) => t > simdi - 12 * 36e5).sort((a, b) => a - b);
 	return l[0] === undefined ? null : new Date(l[0]);
 }
 type Al = (url: string) => Promise<string>;
@@ -173,7 +172,7 @@ export async function dunyaMaclari(al: Al, simdi = new Date()): Promise<Mac[] | 
 	const l: (Mac[] | null)[] = await Promise.all([simdi, ...(simdi.getHours() < 12 ? [new Date(+simdi - 864e5)] : [])].map(sor));
 	/* tarihli istek geçmezse tarihsiz olanı da o günü verir */
 	if (!l.some(Boolean)) l.push(await sor());
-	if (neden && !l.some(Boolean)) throw neden;
+	if (neden && !l.some(Boolean)) throw hataya(neden);
 	return !l.some(Boolean) ? null : [...new Map(l.flatMap((x) => x ?? []).map((x) => [x.id, x])).values()];
 }
 

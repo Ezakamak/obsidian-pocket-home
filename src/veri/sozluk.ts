@@ -1,40 +1,39 @@
 import { duz } from './html.ts';
+import { alan, dizi, jsonOku as js } from './json.ts';
 /* Sözlük: TDK Güncel Türkçe Sözlük yanıtları (sozluk.gov.tr/gts ve /icerik). */
 export interface Anlam { a: string; /** "► kamelya": anlamı başka maddede */ bak: string[]; /** sözcük türü; boşsa bir öncekiyle aynıdır */ sinif: string; /** argo, denizcilik, -i, nesnesiz… */ etiket: string[]; ornek: string; yazar: string }
 export interface Madde { m: string; ek: string; okunus: string; koken: string; anlamlar: Anlam[]; birlesik: string[]; deyim: string[] }
 export interface SozlukGun { karsilik: { k: string; koken: string; t: string; a: string } | null; dogru: [yanlis: string, dogru: string][]; karisan: [string, string][] }
-const dizi = (v: unknown): any[] => (Array.isArray(v) ? v : []);
 const yaz = (v: unknown): string => (typeof v === 'string' || typeof v === 'number' ? String(v).replace(/\s+/g, ' ').trim() : '');
-const js = (s: string): any => { try { return JSON.parse(s); } catch { return null; } };
 export const sozlukAnahtar = (k: string): string => k.replace(/\s+/g, ' ').trim().toLocaleLowerCase('tr');
 export const sozlukUrl = (k: string): string => `https://sozluk.gov.tr/gts?ara=${encodeURIComponent(sozlukAnahtar(k))}`;
 export const SOZLUK_GUN_URL = 'https://sozluk.gov.tr/icerik';
 /* "► yaymak (I)" → yaymak; sıra numarası arama yazısı değildir */
 const bakla = (a: string): string[] => (/^►/.test(a) ? a.slice(1).split(',').map((q) => q.replace(/\((?:[IVX]+)\)/g, '').trim()).filter(Boolean) : []);
-function anlam(a: any): Anlam {
-	const oz = dizi(a?.ozelliklerListe).map((o) => [yaz(o?.tur), yaz(o?.tam_adi)]).filter((o) => o[1]), yon = (s: string): boolean => /^-|^nesnesiz$/.test(s);
-	const sinif = oz.find((o) => o[0] === '3' && !yon(o[1]!))?.[1] ?? (yaz(a?.fiil) === '1' ? 'fiil' : ''), t = yaz(a?.anlam);
-	const or = dizi(a?.orneklerListe).map((o) => ({ s: +yaz(o?.ornek_sira) || 0, ornek: yaz(o?.ornek), yazar: yaz(dizi(o?.yazar)[0]?.tam_adi) })).filter((o) => o.ornek).sort((x, y) => +!x.yazar - +!y.yazar || x.s - y.s)[0];
+function anlam(a: unknown): Anlam {
+	const oz = dizi(alan(a, 'ozelliklerListe')).map((o) => [yaz(alan(o, 'tur')), yaz(alan(o, 'tam_adi'))]).filter((o) => o[1]), yon = (s: string): boolean => /^-|^nesnesiz$/.test(s);
+	const sinif = oz.find((o) => o[0] === '3' && !yon(o[1]!))?.[1] ?? (yaz(alan(a, 'fiil')) === '1' ? 'fiil' : ''), t = yaz(alan(a, 'anlam'));
+	const or = dizi(alan(a, 'orneklerListe')).map((o) => ({ s: +yaz(alan(o, 'ornek_sira')) || 0, ornek: yaz(alan(o, 'ornek')), yazar: yaz(alan(dizi(alan(o, 'yazar'))[0], 'tam_adi')) })).filter((o) => o.ornek).sort((x, y) => +!x.yazar - +!y.yazar || x.s - y.s)[0];
 	return { a: t.replace(/^►\s*/, ''), bak: bakla(t), sinif, etiket: oz.map((o) => o[1]!).filter((o) => o !== sinif), ornek: or?.ornek ?? '', yazar: or?.yazar ?? '' };
 }
 /** [] : sözlükte yok. null: yanıt okunamadı (hata sayfası). Eş yazımlılar ayrı maddedir. */
 export function sozlukOku(metin: string): Madde[] | null {
 	const d = js(metin);
 	if (!Array.isArray(d)) return d && typeof d === 'object' && 'error' in d ? [] : null;
-	return d.map((m) => ({
-		m: yaz(m?.madde), ek: yaz(m?.taki).replace(/^-/, ''), okunus: yaz(m?.telaffuz).replace(/'/g, '’'), koken: yaz(m?.lisan),
-		anlamlar: dizi(m?.anlamlarListe).map(anlam).filter((a) => a.a), birlesik: yaz(m?.birlesikler).split(',').map((q) => q.trim()).filter(Boolean), deyim: dizi(m?.atasozu).map((q) => yaz(q?.madde)).filter(Boolean),
+	return dizi(d).map((m) => ({
+		m: yaz(alan(m, 'madde')), ek: yaz(alan(m, 'taki')).replace(/^-/, ''), okunus: yaz(alan(m, 'telaffuz')).replace(/'/g, '’'), koken: yaz(alan(m, 'lisan')),
+		anlamlar: dizi(alan(m, 'anlamlarListe')).map(anlam).filter((a) => a.a), birlesik: yaz(alan(m, 'birlesikler')).split(',').map((q) => q.trim()).filter(Boolean), deyim: dizi(alan(m, 'atasozu')).map((q) => yaz(alan(q, 'madde'))).filter(Boolean),
 	})).filter((m) => m.m && m.anlamlar.length);
 }
 /** Günün içeriği. Kaynak her istekte başka örnek verir; günde bir kez sorulur, o gün aynı kalır. */
 export function sozlukGunOku(metin: string): SozlukGun | null {
-	const d = js(metin), y = d?.yabanci, t = (v: unknown): string => duz(yaz(v).replace(/<i>[^<]*<\/i>/gi, ' ')).replace(/\s+/g, ' ');
+	const d = js(metin), y = alan(d, 'yabanci'), t = (v: unknown): string => duz(yaz(v).replace(/<i>[^<]*<\/i>/gi, ' ')).replace(/\s+/g, ' ');
 	/* ":" uzun okunuşu gösterir (tera:vih), yazıma girmez; yalnız okunuşu yanlış olanlar elenir */
 	const im = (v: unknown): string => t(v).replace(/:/g, '');
 	const o: SozlukGun = {
-		karsilik: t(y?.kkelime) && t(y?.kkarsilik) ? { k: t(y.kkelime), koken: t(y.kkoken), t: t(y.kkarsilik), a: t(y.anlam) } : null,
-		dogru: dizi(d?.syyd).map((q): [string, string] => [im(q?.yanliskelime), im(q?.dogrukelime)]).filter((q) => q[0] && q[1] && q[0] !== q[1]).slice(0, 2),
-		karisan: dizi(d?.karistirma).map((q): [string, string] => [t(q?.yanlis), t(q?.dogru)]).filter((q) => q[0] && q[1]).slice(0, 3),
+		karsilik: t(alan(y, 'kkelime')) && t(alan(y, 'kkarsilik')) ? { k: t(alan(y, 'kkelime')), koken: t(alan(y, 'kkoken')), t: t(alan(y, 'kkarsilik')), a: t(alan(y, 'anlam')) } : null,
+		dogru: dizi(alan(d, 'syyd')).map((q): [string, string] => [im(alan(q, 'yanliskelime')), im(alan(q, 'dogrukelime'))]).filter((q) => q[0] && q[1] && q[0] !== q[1]).slice(0, 2),
+		karisan: dizi(alan(d, 'karistirma')).map((q): [string, string] => [t(alan(q, 'yanlis')), t(alan(q, 'dogru'))]).filter((q) => q[0] && q[1]).slice(0, 3),
 	};
 	return o.karsilik || o.dogru.length || o.karisan.length ? o : null;
 }

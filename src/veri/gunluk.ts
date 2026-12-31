@@ -139,7 +139,7 @@ export function notOzeti(metin: string): string {
 	const o: string[] = [];
 	for (const { s, duzey } of gez(metin)) {
 		if (duzey < 0) { const b = s.replace(/^#+\s+/, '').trim(); if (o.length) o.push(b); continue; }
-		const t = s.replace(/%%.*?%%|!\[\[[^\]]*\]\]|!\[[^\]]*\]\([^)]*\)|<[^>]+>/g, '').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/^\s*(?:[-*+]|\d+\.)\s+(?:\[.\]\s*)?|^\s*>\s?/, '').replace(/[*_~`=]{1,3}(?=\S)|(?<=\S)[*_~`=]{1,3}/g, '').trim();
+		const t = s.replace(/%%.*?%%|!\[\[[^\]]*\]\]|!\[[^\]]*\]\([^)]*\)|<[^>]+>/g, '').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/^\s*(?:[-*+]|\d+\.)\s+(?:\[.\]\s*)?|^\s*>\s?/, '').replace(/(^|\s)([*_~`=])(?=\s|$)|[*_~`=]+/g, '$1$2').trim();
 		if (t && !/^[-|: ]+$/.test(t)) o.push(t);
 		if (o.length >= 5) break;
 	}
