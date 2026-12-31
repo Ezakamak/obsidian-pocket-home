@@ -2,7 +2,7 @@
 
 A home screen for your Obsidian vault, made for the phone, upright or sideways. A real mountain photograph follows the weather and time of day where you are; glass cards on top show the forecast, today's plan, lists, habits, spending, notes, news, matches, buses, prayer times, cinema and more.
 
-The background moves gently: grass sways in passing gusts, clouds drift and stars twinkle. It pauses while a panel is open, respects *Reduce Motion*, and can be turned off with *Moving background* in the plugin's settings.
+The sky moves gently: clouds drift and stars twinkle; the land is the photograph itself. It pauses while a panel is open, respects *Reduce Motion*, and can be turned off with *Moving background* in the plugin's settings.
 
 The interface is in English and Turkish. It follows Obsidian's language; you can change it under *Settings → Pocket Home → Language*.
 

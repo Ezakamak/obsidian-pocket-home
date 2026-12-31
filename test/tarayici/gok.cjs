@@ -9,8 +9,8 @@ http.createServer((q, r) => { const u = q.url.split('?')[0], f = u === '/styles.
 		const x = await b.newContext({ viewport: { width: en, height: boy }, isMobile: en < 1000, hasTouch: en < 1000, reducedMotion: azalt ? 'reduce' : 'no-preference', locale: 'tr-TR', timezoneId: 'Europe/Istanbul' }), p = await x.newPage(); p.setDefaultTimeout(20000);
 		p.on('pageerror', (e) => hata.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|ERR_/.test(m.text())) hata.push(m.text()); });
 		await p.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
-		/* bağlam, kare ve doku sayaçları */
-		await p.addInitScript(() => { const g = globalThis, A = HTMLCanvasElement.prototype, eski = A.getContext, W = WebGL2RenderingContext.prototype; g.BAG = []; g.KARE = 0; g.DOKU = 0; g.MS = []; A.getContext = function (t, ...a) { const r = eski.call(this, t, ...a); if (/webgl/.test(t) && r && !g.BAG.includes(r)) g.BAG.push(r); return r; }; const c = W.clear; W.clear = function (...a) { g.KARE++; return c.apply(this, a); }; for (const [n, d] of [['createTexture', 1], ['deleteTexture', -1]]) { const f = W[n]; W[n] = function (...a) { g.DOKU += d; return f.apply(this, a); }; } });
+		/* bağlam, kare ve doku sayaçları; bırakılan bağlamın dokuları sayılmaz */
+		await p.addInitScript(() => { const g = globalThis, A = HTMLCanvasElement.prototype, eski = A.getContext, W = WebGL2RenderingContext.prototype; g.BAG = []; g.KARE = 0; Object.defineProperty(g, 'DOKU', { get: () => g.BAG.filter((q) => !q.isContextLost()).reduce((a, q) => a + (q.nd || 0), 0) }); g.MS = []; A.getContext = function (t, ...a) { const r = eski.call(this, t, ...a); if (/webgl/.test(t) && r && !g.BAG.includes(r)) g.BAG.push(r); return r; }; const c = W.clear; W.clear = function (...a) { g.KARE++; return c.apply(this, a); }; for (const [n, d] of [['createTexture', 1], ['deleteTexture', -1]]) { const f = W[n]; W[n] = function (...a) { this.nd = (this.nd || 0) + d; return f.apply(this, a); }; } });
 		if (once) await p.addInitScript(once);
 		if (!gercek) await p.clock.install({ time: new Date(`2027-01-01T${saat}:00+03:00`) });
 		await p.goto(`http://localhost:${this.address().port}/`);
@@ -39,9 +39,9 @@ http.createServer((q, r) => { const u = q.url.split('?')[0], f = u === '/styles.
 		iyi('eski kayıtta ayar yokken açık', await p.tuval(), [1, true]);
 		iyi('tuval ekranı kaplar', await p.evaluate(() => { const a = document.querySelector('.gok-t').getBoundingClientRect(), b = document.querySelector('.c').getBoundingClientRect(); return [a.left - b.left, a.top - b.top, a.width - b.width, a.height - b.height].every((x) => Math.abs(x) < 1); }));
 		{ const n = await p.kare(1000); iyi('saniyede en çok 30 kare (deneme saati 16 ms adımlı)', n >= 28 && n <= 32); }
-		/* dağ, taş yerinde; ot ve bulut hareketli */
+		/* bulut akar; dağ, taş ve ot fotoğrafın kendisidir */
 		await p.addStyleTag({ content: BASIT }); await p.ilerle(3000); await p.waitForTimeout(1500); await p.ilerle(200); const g1 = await p.screenshot(); await p.ilerle(900); const g2 = await p.screenshot();
-		{ const [gok, dag, ot] = await fark(p, g1, g2, [[.02, .15], [.33, .38], [.62, .95]]); iyi('bulut akar', gok[0] > 8); iyi('dağ hiç kıpırdamaz', dag[0], 0); iyi('ot kıpırdar', ot[1] > 1.5); }
+		{ const [gok, dag, ot] = await fark(p, g1, g2, [[.02, .15], [.33, .38], [.62, .95]]); iyi('bulut akar', gok[0] > 8); iyi('dağ ve ot hiç kıpırdamaz', [dag[0], ot[0]], [0, 0]); }
 		await p.git('arac:hesap'); iyi('panel açıkken kare çizilmez', await p.kare(2000), 0); iyi('son kare yerinde', await p.tuval(), [1, true]);
 		await p.bas('.orb'); iyi('panel kapanınca sürer', await p.kare(1000) > 20);
 		await p.bas('[data-ed]'); iyi('düzenlerken durur', await p.kare(1000), 0); await p.bas('.orb'); iyi('düzenleme bitince sürer', await p.kare(600) > 10);
@@ -49,7 +49,7 @@ http.createServer((q, r) => { const u = q.url.split('?')[0], f = u === '/styles.
 		await p.evaluate(() => { document.querySelector('#icerik').style.display = ''; }); await p.waitForTimeout(60); await p.ilerle(200); iyi('görününce sürer', await p.kare(600) > 10);
 		/* hava değişimi: geçiş boyunca iki manzara, sonra eski dokular bırakılır */
 		const d0 = await p.evaluate(() => DOKU); await p.evaluate(() => { KOD = 73; E.ayarDegisti(); }); await p.ilerle(600); await p.waitForTimeout(150); await p.ilerle(500); const da = await p.evaluate(() => DOKU); await p.ilerle(3000);
-		iyi('geçişte dokular çoğalır, sonra bırakılır', [d0, da > d0, await p.evaluate(() => DOKU)], [3, true, 2]);
+		iyi('geçişte dokular çoğalır, sonra bırakılır', [d0, da > d0, await p.evaluate(() => DOKU)], [2, true, 2]);
 		{ const a = await p.screenshot(); await p.ilerle(900); const [, kar] = await fark(p, a, await p.screenshot(), [[0, .1], [.56, .98]]); iyi('kar zemini kıpırdamaz', kar[0], 0); }
 		/* ayar */
 		await p.ayar(false); iyi('ayar kapanınca tuval yok, bağlam bırakıldı', [(await p.tuval())[0], await p.acikBag()], [0, 0]); iyi('resimler yerinde', await p.evaluate(() => [...document.querySelectorAll('.wrl img')].filter((e) => +getComputedStyle(e).opacity > .9).length >= 2)); iyi('kapalıyken kare yok', await p.kare(1000), 0);
@@ -60,9 +60,12 @@ http.createServer((q, r) => { const u = q.url.split('?')[0], f = u === '/styles.
 		/* aç kapa */
 		for (let i = 0; i < 20; i++) { await p.evaluate(async () => { const y = O.app.workspace.yaprak.view; await y.onClose(); await y.onOpen(); }); await p.waitForTimeout(90); } await p.ilerle(500); iyi('20 açılış kapanışta tek bağlam açık', [await p.evaluate(() => BAG.length > 20), await p.acikBag()], [true, 1]);
 		await p.evaluate(() => O.app.workspace.yaprak.view.onClose()); await p.ilerle(200); iyi('görünüm kapanınca bağlam kalmaz', [await p.acikBag(), (await p.tuval())[0], await p.kare(500)], [0, 0, 0]); await p.close();
-		p = await ac({ veri: { hareketli: false } }); iyi('kapalı kayıtla tuval ve bağlam kurulmaz', [(await p.tuval())[0], await p.evaluate(() => BAG.length)], [0, 0]); await p.close();
-		p = await ac({ azalt: true }); iyi('hareket azaltılmışsa tuval yok', [(await p.tuval())[0], await p.evaluate(() => BAG.length)], [0, 0]); await p.close();
-		p = await ac({ once: "HTMLCanvasElement.prototype.getContext=(g=>function(t,...a){return /webgl/.test(t)?null:g.call(this,t,...a)})(HTMLCanvasElement.prototype.getContext)" }); iyi('WebGL yoksa resimlerle açılır', [(await p.tuval())[0], await p.evaluate(() => document.querySelectorAll('.wrl img').length > 1)], [0, true]); await p.close();
+		p = await ac({ kod: 2, veri: { hareketli: false } }); iyi('kapalı kayıtla tuval ve bağlam kurulmaz', [(await p.tuval())[0], await p.evaluate(() => BAG.length)], [0, 0]); await p.close();
+		p = await ac({ kod: 0 }); iyi('açık gündüz göğünde tuval kurulmaz', [(await p.tuval())[0], await p.acikBag()], [0, 0]);
+		await p.evaluate(() => { KOD = 3; E.ayarDegisti(); }); await p.ilerle(900); await p.waitForTimeout(150); await p.ilerle(3500); iyi('hava kapanınca bulut akar', [await p.tuval(), await p.kare(600) > 10], [[1, true], true]);
+		await p.evaluate(() => { KOD = 0; E.ayarDegisti(); }); await p.ilerle(900); await p.waitForTimeout(150); await p.ilerle(3500); iyi('hava açılınca tuval bırakılır', [(await p.tuval())[0], await p.acikBag()], [0, 0]); await p.close();
+		p = await ac({ kod: 2, azalt: true }); iyi('hareket azaltılmışsa tuval yok', [(await p.tuval())[0], await p.evaluate(() => BAG.length)], [0, 0]); await p.close();
+		p = await ac({ kod: 2, once: "HTMLCanvasElement.prototype.getContext=(g=>function(t,...a){return /webgl/.test(t)?null:g.call(this,t,...a)})(HTMLCanvasElement.prototype.getContext)" }); iyi('WebGL yoksa resimlerle açılır', [(await p.tuval())[0], await p.evaluate(() => document.querySelectorAll('.wrl img').length > 1)], [0, true]); await p.close();
 		p = await ac({ saat: '22:00' }); await p.addStyleTag({ content: BASIT }); await p.ilerle(2600); { const a = await p.screenshot(); await p.ilerle(900); const [gok, dag] = await fark(p, a, await p.screenshot(), [[.02, .2], [.4, .47]]); iyi('gece yıldızlar titrer, dağ durur', [gok[0] > 10, gok[1] < .5, dag[0]], [true, true, 0]); } await p.close();
 		p = await ac({ en: 852, boy: 393, kod: 61 }); iyi('yatay ve yağmur', [await p.tuval(), await p.evaluate(() => { const a = document.querySelector('.gok-t').getBoundingClientRect(); return [Math.round(a.width), Math.round(a.height)]; })], [[1, true], [852, 393]]);
 	} catch (e) { kotu++; console.log('HATA', e.message.split('\n').slice(0, 3).join(' | ')); }

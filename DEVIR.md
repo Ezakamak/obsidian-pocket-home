@@ -80,7 +80,7 @@ Kodda ses üretilmez (osilatör, gürültü yok): sentez ses kullanıcıya çıt
 - iPhone'da `navigator.vibrate` yoktur, `titre()` anahtar biçimli kutuyu kullanır.
 
 ## Hareketli arka plan
-`src/arac/gok.js`: resimlerin üstündeki saydam WebGL2 tuvali yalnız kıpırdayan yeri boyar, dağ ve taş fotoğrafın kendisidir. Otun nerede ne kadar oynayacağını `src/resim/ot.webp` söyler, `betik/manzara/ot.py` üretir: yeşil manzara değişirse yeniden üretilir. Güç: hava başına `RUZGAR`, bulut hızı `ruz / 82`. Piksel oranı en çok 1,5; kare hızı düşerse önce çözünürlük, sonra kare sayısı düşer. Panel açıkken, gizliyken ve Hareketi Azalt açıkken durur. Telefonda takılırsa ilk bakılacak yer, tuvalin üstünde kalan bulanık alt ve üst şerittir. Kullanıcı tek ayar istedi, ayrı ayrı değil.
+`src/arac/gok.js`: resimlerin üstündeki saydam WebGL2 tuvali yalnız gökyüzünü boyar: bulut akar, yıldız titrer. Arazi fotoğrafın kendisidir. 0.7.0'da otlar da fotoğraf bükülerek oynatılıyordu; kullanıcı bunu sahte buldu ve iptal etti, 3B ot önerisini de istemedi: geri getirilmez. Bulut hızı `ruz / 82`, hava başına `RUZGAR`. Açık gündüz göğünde kıpırdayan bir şey olmadığı için tuval kurulmaz. Panel açıkken, gizliyken ve Hareketi Azalt açıkken durur. Kullanıcı tek ayar istedi, ayrı ayrı değil.
 
 ## Dil
 Kaynak metin Türkçedir ve anahtarın kendisidir: `_t('{0} kart var', n)`. İngilizcesi `src/en.ts`'de, kurallar `src/dil.ts` başında. `test/dil.test.ts` eksik çeviriyi, `tasma.cjs` İngilizce ekranda kalan Türkçeyi yakalar. Modül düzeyinde `_t` çağrılmaz, dil o sırada seçilmemiştir.
