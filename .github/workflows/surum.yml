@@ -1,0 +1,35 @@
+# Yalnız elle başlatılır: Actions > Sürüm yayınla > Run workflow.
+# Sürüm numarası manifest.json'dan okunur; aynı numara varsa durur, eski sürümün üstüne yazmaz.
+name: Sürüm yayınla
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: surum
+jobs:
+  yayinla:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Numarayı denetle
+        run: |
+          V=$(node -p "require('./manifest.json').version")
+          [ "$V" = "$(node -p "require('./package.json').version")" ] || { echo "::error::manifest.json ile package.json numarası farklı"; exit 1; }
+          node -e "process.exit(require('./versions.json')['$V'] ? 0 : 1)" || { echo "::error::versions.json içinde $V yok"; exit 1; }
+          if gh release view "$V" >/dev/null 2>&1; then echo "::error::$V zaten yayınlanmış"; exit 1; fi
+          echo "V=$V" >> "$GITHUB_ENV"
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+      - name: Yayınla
+        run: gh release create "$V" main.js manifest.json styles.css --target "$GITHUB_SHA" --title "$V" --notes "Test sürümü. BRAT ile kur: Ezakamak/obsidian-pocket-home. Yedeği olan bir kasada dene."
