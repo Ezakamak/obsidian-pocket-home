@@ -41,4 +41,4 @@ jobs:
             styles.css
       - name: Yayınla
         run: |
-          gh release create "$V" main.js manifest.json styles.css --target "$GITHUB_SHA" --title "$V" --notes "Yedeği olan bir kasada dene. BRAT ile de kurulur: Ezakamak/obsidian-pocket-home"
+          gh release create "$V" main.js manifest.json styles.css --target "$GITHUB_SHA" --title "$V" --notes "Obsidian: Settings, Community plugins, Pocket Home. https://community.obsidian.md/plugins/pocket-home"

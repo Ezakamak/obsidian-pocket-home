@@ -6,13 +6,13 @@ The sky moves gently: clouds drift and stars twinkle; the land is the photograph
 
 The interface is in English and Turkish. It follows Obsidian's language; you can change it under *Settings → Pocket Home → Language*.
 
-**This is an early test version.** Try it in a vault you have a backup of.
+## Install
 
-## Install with BRAT
+1. In Obsidian open *Settings → Community plugins → Browse* and search for *Pocket Home*, or use [its page in the community directory](https://community.obsidian.md/plugins/pocket-home).
+2. Install it and turn it on.
+3. Run the command *Pocket Home: Open*.
 
-1. Install *BRAT* from Obsidian's community plugins and turn it on.
-2. In BRAT choose *Add beta plugin* and enter `Ezakamak/obsidian-pocket-home`.
-3. Turn on *Pocket Home* under community plugins, then run the command *Pocket Home: Open*.
+Pocket Home is young. Keep a backup of your vault, as you should with any plugin that writes to your notes.
 
 Long-press a folder in the file list and choose *Pocket Home shortcut* to put an entry there that opens this screen. It is an empty file named `Pocket Home.home`.
 

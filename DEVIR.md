@@ -39,7 +39,7 @@ node test/tarayici/goz.cjs 21 0 ana arac:analiz yatay:arac:skor   # gözle bakma
 Testler ayrı kapı kullanır, birlikte koşabilir. `goz.cjs` aynı anda bir kez.
 
 ## Yayın
-Sürüm numarası dört yerde aynı olmalı: `manifest.json`, `package.json`, `package-lock.json` (iki satır), `versions.json`. Yayını depo sahibi Actions → *Sürüm yayınla* → *Run workflow* ile yapar, telefonda BRAT günceller.
+Sürüm numarası dört yerde aynı olmalı: `manifest.json`, `package.json`, `package-lock.json` (iki satır), `versions.json`. Yayını depo sahibi Actions → *Sürüm yayınla* → *Run workflow* ile yapar; Obsidian eklentiyi topluluk dizininden günceller.
 
 ## Tasarım ölçütleri
 - Bir iş tek yerde. Sırf sayı artsın diye araç eklenmez.
@@ -100,7 +100,7 @@ Dizinin denetimi `eslint-plugin-obsidianmd` ile yapılır, her yeni sürüm yeni
 Kaynak metin Türkçedir ve anahtarın kendisidir: `_t('{0} kart var', n)`. İngilizcesi `src/en.ts`'de, kurallar `src/dil.ts` başında. `test/dil.test.ts` eksik çeviriyi, `tasma.cjs` İngilizce ekranda kalan Türkçeyi yakalar. Modül düzeyinde `_t` çağrılmaz, dil o sırada seçilmemiştir.
 
 ## Açık işler
-- Son yayın 0.7.2. Topluluk dizinine taslak olarak gönderildi (community.obsidian.md, kullanıcının hesabı); Publish kullanıcıda.
+- Son yayın 0.7.2. Topluluk dizininde yayında: community.obsidian.md/plugins/pocket-home. BRAT artık gerekmez.
 - iPhone'da doğrulanan: akort cihazı (keman), satranç botu, maçların gelmesi. Doğrulanacak: yeni sesler (kayıtlar kulakla dinlenmedi, ölçümle seçildi), haber görselleri, takım logoları, yüz renkleri, dosya listesi kısayolu, uyumlu tema, Album Gallery vitrinindeki düğmenin mağaza sayfasını açması.
 - Telefonda doğrulanacak: hareketli arka planın akıcılığı ve ısınma, kaydırarak silme, skorda yukarı aşağı kaydırma, tekrar kartında yana kaydırma, QR paylaşma, eğride parmakla gezinme, işaretlemede titreşim, sözlükte serif yazı.
 - `main.js` yaklaşık 13,5 MB (resim, model, motor). Açılış yavaşsa önce resimler küçültülür.
