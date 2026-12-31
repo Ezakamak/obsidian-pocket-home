@@ -70,3 +70,26 @@ Kaynak metin Türkçedir ve anahtarın kendisidir: `_t('{0} kart var', n)`. İng
 - iPhone'da doğrulanan: akort cihazı (keman), satranç botu, maçların gelmesi. Doğrulanacak: yeni sesler (kayıtlar kulakla dinlenmedi, ölçümle seçildi), haber görselleri, takım logoları, yüz renkleri, dosya listesi kısayolu, uyumlu tema, Album Gallery vitrinindeki düğmenin mağaza sayfasını açması.
 - Kullanıcının isteği: öteki kartlara da maçlardaki gibi özen. Yapılanlar: haber, zar, satranç, skor, tatil, döviz, klasör, sıradaki maç. Kalanlar: alışkanlık boşken, sözlük, tekrar kartları, QR, metronom, akort, hesap makinesi hâlâ simge ve yazı.
 - `main.js` yaklaşık 12 MB (resim, model, motor). Açılış yavaşsa önce resimler küçültülür.
+
+## Sıradaki istek: yeni canlı bilgi kartları (başlanmadı)
+Maçlar, haberler ve EGO gibi isteğe bağlı araçlar olacak:
+- **Formula 1:** yarış takvimi; antrenman, sıralama, sprint ve yarış saatleri; sonuçlar; pilot ve takım puan durumu.
+- **Sinema:** vizyondaki ve yakında çıkacak filmler, afiş, puan, fragman, mümkünse şehre göre seanslar.
+- **Nöbetçi eczaneler:** il ve ilçe seçimi, adres, telefon, haritada açma, mesafe.
+- **Akaryakıt:** şehre ve istasyona göre benzin, motorin, LPG fiyatı ve fiyat değişimi.
+- **Epic Games ve Fab:** güncel ücretsiz oyunlar ve assetler, kapak, normal fiyat, kampanyanın bitişine kalan süre, biliniyorsa sıradaki ücretsizler, mağazaya doğrudan bağlantı.
+
+Koşullar:
+- Önce veri kaynakları araştırılır. Ücretsiz, güvenilir ve olabildiğince API anahtarı istemeyenler seçilir.
+- Her birinin ana ekran kartı ve ayrıntılı görünümü olur. Tasarım dili, dikey ve yatay kullanım, Türkçe ve İngilizce korunur.
+- Gereksiz ağ isteği olmaması için önbellek kullanılır (`src/hizmet.ts` içindeki `oku`).
+- Güvenilir veri bulunamayan özellikte sahte veri kullanılmaz, kullanıcıya bildirilir.
+
+Bakılacak ilk adresler. Hiçbiri denenmedi, kullanım koşulları okunmadı:
+- Formula 1: Jolpica (`api.jolpi.ca/ergast/f1`), OpenF1 (`api.openf1.org`), maçlarda kullanılan ESPN'in yarış uçları.
+- Epic: mağazanın `freeGamesPromotions` ucu. Fab: sitesi otomatik istekleri engelliyorsa aşılmaz, kullanıcıya bildirilir.
+- Akaryakıt: EPDK'nın yayınladığı fiyatlar, dağıtım şirketlerinin kendi fiyat sayfaları.
+- Nöbetçi eczane: il eczacı odaları ve il sağlık müdürlükleri. Bütün illeri kapsayan anahtarsız bir kaynak olmayabilir.
+- Sinema: TMDB ücretsiz ama anahtar ister. Şehre göre seans için açık bir kaynak olmayabilir.
+
+Yeni kaynak eklenince `README.md` içindeki "What it sends" tablosuna yazılır. Kullanıcının konumu, ili ve ilçesi depoya veya testlere konmaz.
