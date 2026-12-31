@@ -66,7 +66,7 @@ export function takim(m, x) {
 		/** Tarayıcıda açılan bağlantı. */
 		bag: (url, ic, cls = '') => /^(https:\/\/|tel:)/.test(url ?? '') ? `<a class="${cls}" href="${esc(url)}" ${url.startsWith('tel:') ? '' : 'target="_blank"'} rel="noopener">${ic}</a>` : '',
 		/** Değer yokken gösterilecek parça: yükleniyor ya da alınamadı + yeniden dene. Değer varsa ''. */
-		hal: (s, yok = _t('Bilgi şu an alınamıyor')) => (s.deger !== null ? '' : s.hata ? `<div class="cn-hal"><b>${yok}</b><small>${_t('Bağlantı gelince kendiliğinden yenilenir')}</small><button class="ch dz" ${y.ey('yeniden')}>${_t('Yeniden dene')}</button></div>` : `<div class="cn-bk" role="status" aria-label="${_t('Yükleniyor')}"><i></i><i></i><i></i></div>`),
+		hal: (s, yok = _t('Bilgi şu an alınamıyor')) => (s.deger !== null ? '' : s.hata ? `<div class="cn-hal"><b>${yok}</b><small>${navigator.onLine === false ? _t('Bağlantı gelince kendiliğinden yenilenir') : _t('Kendiliğinden yeniden denenir')}</small><button class="ch dz" ${y.ey('yeniden')}>${_t('Yeniden dene')}</button></div>` : `<div class="cn-bk" role="status" aria-label="${_t('Yükleniyor')}"><i></i><i></i><i></i></div>`),
 		/** Ekranın en altındaki kaynak satırı. ad: düz HTML (bağlantı olabilir). s: zamanı gösterilecek sonuç. */
 		kaynak: (ad, s, ek = '') => `<p class="cn-k">${_t('Kaynak: {0}', ad)}${s?.zaman ? `<br>${s.hata ? _t('Şu an yenilenemiyor, bilgi {0} alındı', y.once(s.zaman)) : _t('{0} yenilendi', y.once(s.zaman))}` : ''}${ek ? `<br>${ek}` : ''}</p>`,
 		/** Kart zemini: kartın renginin koyusu, düz. renk verilmezse kartın kendi rengi. */

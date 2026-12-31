@@ -19,3 +19,10 @@ Pocket Home is licensed under the GNU General Public License v3.0 (see `LICENSE`
 | cannon-es 0.20.0 | dependency | MIT | https://github.com/pmndrs/cannon-es |
 | Currency rates outside the Turkish central bank list, fetched at run time | not included | CC0 | https://github.com/fawazahmed0/exchange-api |
 | Moon map | `src/resim/ay.webp` | public domain | NASA |
+| Formula 1 race calendars 2026 and 2027 from sportstimes/f1 (f1calendar.com), Copyright (c) 2021 Andrew Yates, Si Jobling, Andy Higgs; one unused field removed | `src/veri/f1_takvim.json`, licence text in `src/veri/f1.ts` and in `main.js` | MIT | https://github.com/sportstimes/f1 |
+| Circuit outlines from bacinger/f1-circuits, Copyright (c) 2019-2025 Tomislav Bacinger; simplified and rescaled, a few names changed | `src/veri/f1_pist.json`, licence text in `src/veri/f1.ts` and in `main.js` | MIT | https://github.com/bacinger/f1-circuits |
+| Formula 1 results and standings from Jolpica F1, fetched at run time | not included | CC BY-NC-SA 4.0 (data) | https://github.com/jolpica/jolpica-f1 |
+| Formula 1 practice and sprint qualifying results from OpenF1, fetched at run time | not included | CC BY-NC-SA 4.0 (data) | https://openf1.org |
+| World Magnetic Model 2025 coefficients (WMM2025), produced by NOAA/NCEI and the British Geological Survey. This file contains U.S. Government material that is not subject to copyright protection | `src/veri/namaz_sapma.ts` | US public domain | https://www.ncei.noaa.gov/products/world-magnetic-model |
+| Game covers, names and descriptions from the Epic Games Store and images from Epic's Fab announcements, fetched at run time | not included | belong to their owners; shown under Epic's Fan Content Policy. Portions of the materials used are trademarks and/or copyrighted works of Epic Games, Inc. All rights reserved by Epic. This material is not official and is not endorsed by Epic. | https://legal.epicgames.com/epicgames/fan-art-policy |
+| Regular prices of games for which the store gives none, fetched at run time | not included | free to use with a visible link | https://www.gamerpower.com/api-read |

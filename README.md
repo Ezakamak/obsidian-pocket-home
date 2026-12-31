@@ -1,6 +1,6 @@
 # Pocket Home
 
-A home screen for your Obsidian vault, made for the phone, upright or sideways. A real mountain photograph follows the weather and time of day where you are; glass cards on top show the forecast, today's plan, lists, habits, spending, notes, news, matches and buses.
+A home screen for your Obsidian vault, made for the phone, upright or sideways. A real mountain photograph follows the weather and time of day where you are; glass cards on top show the forecast, today's plan, lists, habits, spending, notes, news, matches, buses, prayer times, cinema and more.
 
 The interface is in English and Turkish. It follows Obsidian's language; you can change it under *Settings → Pocket Home → Language*.
 
@@ -47,6 +47,17 @@ Layout, chosen tools and small tool data (score board, timers, chess position an
 
 Tools are off until you add them under *Tools*: lists, converter (about 150 currencies, gold, length, weight, temperature and more), clock (timer, stopwatch, pomodoro), instrument tuner, dice, chess, flashcards, score board, dictionary, metronome, calculator, QR code, habits, spending, matches, albums and Ankara buses.
 
+### Live info cards
+
+These are tools too: off until you add them, each with a card for the home screen and a screen of its own. The last answer is kept on the device, so a card still shows something without a connection and says how old it is.
+
+- **Prayer times** from Diyanet for Türkiye and abroad, with a countdown to the next prayer, a monthly table, the Hijri calendar and holy days, a Ramadan view that switches to iftar and suhoor by itself, and the qibla direction.
+- **Duty pharmacy:** tonight's pharmacies in Türkiye by province and district, with address, call and map buttons, closing times, and distance from you if you allow location. The list can be incomplete, above all in Istanbul; the screen links to the pharmacists' chamber.
+- **Fuel prices** in Türkiye: petrol, diesel and LPG in your province and at your brand, the change since yesterday, a four-week curve and the cost of filling your tank. These are the prices companies report to the regulator, not the pump price of one station.
+- **Formula 1:** a countdown to the next session, the race weekend in your own time zone, circuit outlines, results from practice to the race, and the driver and team standings. No live timing.
+- **Cinema:** what is on now and coming soon in Türkiye, with posters, ratings, age limits and trailers, plus showtimes and ticket links for the city you choose.
+- **Free games:** what Epic Games gives away now, with the regular price and a countdown, what comes next once Epic has announced it, and the limited-time free assets on Fab.
+
 Dice fall onto the screen as 3D objects. The result is read from the face that lands on top; it is not chosen beforehand. The timer only rings while Obsidian is open on the screen; a plugin cannot wake the phone.
 
 The tuner covers bağlama (five tunings), guitar, ukulele, bass, violin and a chromatic mode. It needs microphone permission; the sound is analysed on the phone, never recorded or sent, and the microphone is released when you leave the screen.
@@ -73,8 +84,24 @@ Nothing is sent until you turn the matching part on.
 | Matches | site.api.espn.com, site.web.api.espn.com; club logos are shown from a.espncdn.com | League and date |
 | Currency, gold | tcmb.gov.tr, api.gold-api.com, cdn.jsdelivr.net | A plain request |
 | Dictionary | sozluk.gov.tr | The word you look up |
+| Prayer times | namazvakitleri.diyanet.gov.tr | The number of the district you picked, and the country or province number if the place list has to come from there |
+| Prayer times: place list, search and first fallback | ezanvakti.imsakiyem.com | The country and province numbers you open, the text you search for, and the district number and dates if Diyanet is slow or cannot be reached |
+| Prayer times: second fallback | ezanvakti.emushaf.net | The district number, only if both services above fail |
+| Prayer times: qibla and time zone | geocoding-api.open-meteo.com | The name of the place you picked, only if the place list has no reliable position for it |
+| Duty pharmacy | nobetcieczane.org | The province you chose, as the page address. The district you pick and your location stay on the device |
+| Duty pharmacy, only when you tap a link | Your pharmacists' chamber, turkiye.gov.tr, Google Maps or Apple Maps | Opens in the browser. The map link carries the pharmacy's name or coordinates, never your own position. For Istanbul and Yalova the chamber link carries the district number |
+| Fuel prices | EPDK, the Turkish energy regulator (lisansws.epdk.gov.tr) | The code of the province you chose and a date |
+| Formula 1 calendar | GitHub (raw.githubusercontent.com, sportstimes/f1); if that fails, cdn.jsdelivr.net | The season year and today's date (UTC) |
+| Formula 1 results and standings | api.jolpi.ca | The season year, the round number and the plugin's name (`PocketHome (Obsidian plugin)`) |
+| Formula 1 practice and sprint qualifying results | api.openf1.org | The dates of the race weekend and a session number, only when you open such a session |
+| Cinema | m.sinemalar.com; posters are shown from cdn.sinemalar.com | The number of the film, cinema or city you open. The city is sent only after you choose one |
+| Cinema: age rating, runtime, trailer | filmsiniflandirmapanel.ktb.gov.tr (Turkish Ministry of Culture and Tourism) | The title of the film you open |
+| Cinema, only when you tap a button | YouTube, ticket shops, maps, phone | Opens that page or app |
+| Free games | store-site-backend-static.ak.epicgames.com; covers are shown from Epic's image server, such as cdn1.epicgames.com | Language and the store country you choose |
+| Free games: Fab assets (can be turned off) | forums.unrealengine.com, Epic's public announcement thread; its images are shown from the address given there (cloudfront.net) | A plain request, only while the screen is open |
+| Free games: regular price, only when the store gives none | gamerpower.com | A plain request, only while the screen is open |
 
-The bus, match and dictionary services are unofficial and may change without notice. There is no telemetry.
+The bus, match, dictionary, pharmacy, cinema, prayer time and free game services are unofficial or undocumented and may change without notice. There is no telemetry.
 
 ## Development
 
@@ -93,4 +120,4 @@ npm run build   # main.js and styles.css
 
 GNU General Public License v3.0. The chess engine is GPL software, so the whole plugin is distributed under the same licence. See [NOTICE.md](NOTICE.md) for third-party work.
 
-Weather data by [Open-Meteo](https://open-meteo.com), CC BY 4.0.
+Weather data by [Open-Meteo](https://open-meteo.com), CC BY 4.0. Formula 1 results by [Jolpica F1](https://github.com/jolpica/jolpica-f1) and [OpenF1](https://openf1.org), CC BY-NC-SA 4.0. Regular prices of some games by [GamerPower](https://www.gamerpower.com).

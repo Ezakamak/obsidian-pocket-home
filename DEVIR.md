@@ -15,9 +15,12 @@ Projeye yeni başlayan (insan ya da yapay zekâ) için kısa harita. Kullanıcı
 | `src/maclar.js` | Maç kartları. Kulüp logosu depoya konmaz, maç kaynağının adresinden gösterilir |
 | `src/zar3.js` | Ekrana düşen zarlar |
 | `src/akort.js`, `src/veri/akortlar.ts`, `src/veri/pitch.ts` | Akort cihazı: ekran ve mikrofon, düzenler ve nota hesabı, ses çözücü (başkasının MIT kodu, değiştirilmez) |
+| `src/canli/` | Canlı bilgi kartları: namaz, eczane, akaryakıt, Formula 1, sinema, ücretsiz oyunlar. Sözleşme `index.js` başında, kaynak notları `OKU.md`'de, ayrıştırma `src/veri/<ad>.ts`'de |
+| `src/arac/` | Kendi dosyasına ayrılan araç ekranları: `<ad>.js`, `.css`, `.en.ts` |
+| `src/depo.ts` | Canlı kartların cihazda duran son yanıtları. Kasaya ve `data.json`'a girmez, kart kaldırılınca silinir |
 | `src/ayrikla.ts` | Hızlı ekle: gün, saat, tutar ayıklama (Türkçe ve İngilizce) |
 | `src/resim`, `src/satranc` | Resim, 3D model ve motor. `main.js` içine gömülür |
-| `betik/` | Tatil ve lig verisini, `betik/manzara` fotoğrafları yeniden üretir (Poly Haven kaynakları ayrıca indirilir) |
+| `betik/` | Tatil, lig, Formula 1 ve namaz yeri verisini, zar resimlerini (`zar_resim.mjs`), `betik/manzara` fotoğrafları yeniden üretir (Poly Haven kaynakları ayrıca indirilir) |
 
 ## Komutlar
 ```
@@ -28,6 +31,7 @@ node test/tarayici/zor.cjs      # ağ hatası, bozuk veri, hız
 node test/tarayici/tasma.cjs    # beş ekran boyunda taşma
 node test/tarayici/satranc.cjs  # satranç ve 3D
 node test/tarayici/akort.cjs    # akort cihazı, sahte mikrofonla
+node test/tarayici/namaz.cjs    # kart denemeleri: namaz, eczane, yakit, f1, sinema, epic
 node test/tarayici/goz.cjs 21 0 ana arac:analiz yatay:arac:skor   # gözle bakmak için resim çizer: test/cikti/g0.png…
 ```
 Testler ayrı kapı kullanır, birlikte koşabilir. `goz.cjs` aynı anda bir kez.
@@ -38,6 +42,8 @@ Sürüm numarası dört yerde aynı olmalı: `manifest.json`, `package.json`, `p
 ## Tasarım ölçütleri
 - Bir iş tek yerde. Sırf sayı artsın diye araç eklenmez.
 - Apple dili: az yazı, simgeli düğme, tutarlı kalite. Gerçekçi bir resmin yanına düz çizim konmaz.
+- Jenerik çizim, parlayan gradyan, renkli üst şerit ve süs simgesi konmaz: kullanıcı bunlara "ai slop kokuyor" dedi. Yerine gerçek resim (afiş, kapak, 3B modelden çekilmiş zar), veriden çıkan eğri ya da sade tipografi.
+- Gri buğulu cam görünüm kullanıcının beğendiği şeydir, renklendirilmez. Canlılık gerçek içerikten ve dokunuşa verilen küçük hareketten gelir.
 - Şehir, kaynak, durak gibi ayarlar ilgili ekranda yapılır, kullanıcı ayar sekmesine yollanmaz.
 - Her ekran yatayda da tasarlanır. Gösterilen veri gerçek veridir, uydurma tavsiye yazılmaz.
 - Notlar düz Markdown'dır, yalnız dokunulan satır değişir.
@@ -68,27 +74,12 @@ Kaynak metin Türkçedir ve anahtarın kendisidir: `_t('{0} kart var', n)`. İng
 - 0.6.0 gönderildi, yayınlanmadı (Run workflow kullanıcıda). Son yayın 0.5.0.
 - iPhone'da doğrulanan: akort cihazı (keman), satranç botu, maçların gelmesi. Doğrulanacak: yeni sesler (kayıtlar kulakla dinlenmedi, ölçümle seçildi), haber görselleri, takım logoları, yüz renkleri, dosya listesi kısayolu, uyumlu tema, Album Gallery vitrinindeki düğmenin mağaza sayfasını açması.
 - Kullanıcının isteği: öteki kartlara da maçlardaki gibi özen. Yapılanlar: haber, zar, satranç, skor, tatil, döviz, klasör, sıradaki maç. Kalanlar: alışkanlık boşken, sözlük, tekrar kartları, QR, metronom, akort, hesap makinesi hâlâ simge ve yazı.
-- `main.js` yaklaşık 12 MB (resim, model, motor). Açılış yavaşsa önce resimler küçültülür.
+- `main.js` yaklaşık 13,5 MB (resim, model, motor). Açılış yavaşsa önce resimler küçültülür.
 
-## Sıradaki istek: yeni canlı bilgi kartları (başlanmadı)
-Maçlar, haberler ve EGO gibi isteğe bağlı araçlar olacak:
-- **Formula 1:** yarış takvimi; antrenman, sıralama, sprint ve yarış saatleri; sonuçlar; pilot ve takım puan durumu.
-- **Sinema:** vizyondaki ve yakında çıkacak filmler, afiş, puan, fragman, mümkünse şehre göre seanslar.
-- **Nöbetçi eczaneler:** il ve ilçe seçimi, adres, telefon, haritada açma, mesafe.
-- **Akaryakıt:** şehre ve istasyona göre benzin, motorin, LPG fiyatı ve fiyat değişimi.
-- **Epic Games ve Fab:** güncel ücretsiz oyunlar ve assetler, kapak, normal fiyat, kampanyanın bitişine kalan süre, biliniyorsa sıradaki ücretsizler, mağazaya doğrudan bağlantı.
-
-Koşullar:
-- Önce veri kaynakları araştırılır. Ücretsiz, güvenilir ve olabildiğince API anahtarı istemeyenler seçilir.
-- Her birinin ana ekran kartı ve ayrıntılı görünümü olur. Tasarım dili, dikey ve yatay kullanım, Türkçe ve İngilizce korunur.
-- Gereksiz ağ isteği olmaması için önbellek kullanılır (`src/hizmet.ts` içindeki `oku`).
-- Güvenilir veri bulunamayan özellikte sahte veri kullanılmaz, kullanıcıya bildirilir.
-
-Bakılacak ilk adresler. Hiçbiri denenmedi, kullanım koşulları okunmadı:
-- Formula 1: Jolpica (`api.jolpi.ca/ergast/f1`), OpenF1 (`api.openf1.org`), maçlarda kullanılan ESPN'in yarış uçları.
-- Epic: mağazanın `freeGamesPromotions` ucu. Fab: sitesi otomatik istekleri engelliyorsa aşılmaz, kullanıcıya bildirilir.
-- Akaryakıt: EPDK'nın yayınladığı fiyatlar, dağıtım şirketlerinin kendi fiyat sayfaları.
-- Nöbetçi eczane: il eczacı odaları ve il sağlık müdürlükleri. Bütün illeri kapsayan anahtarsız bir kaynak olmayabilir.
-- Sinema: TMDB ücretsiz ama anahtar ister. Şehre göre seans için açık bir kaynak olmayabilir.
-
-Yeni kaynak eklenince `README.md` içindeki "What it sends" tablosuna yazılır. Kullanıcının konumu, ili ve ilçesi depoya veya testlere konmaz.
+## Canlı bilgi kartları
+İsteğe bağlıdır; araç eklenmeden, yer isteyen kartta yer seçilmeden hiçbir istek gitmez. Yeni kart: `src/canli/<ad>.{js,css,en.ts}`, `src/veri/<ad>.ts`, `test/<ad>.test.ts`, `test/veri/<ad>.js`, `test/tarayici/<ad>.cjs`; `index.js` ve `en.ts`'e bir satır, README'deki "What it sends" tablosuna kaynağı.
+- Ana ekran kartları 20 saniyede bir yeniden yazılır. Süren bir geçişin kesilmemesi için o öğeye içeriğini anlatan bir `data-sabit` anahtarı verilir, anahtar değişmedikçe öğe yerinde kalır (`bas`, ekran.js). Kartın kendi hareketi `kartTik()` ile yürür.
+- Kullanıcının konumu, ili ve ilçesi depoya ya da testlere konmaz.
+- Bulunamayan veriler, sahtesi konmadı: Formula 1 canlı sıralama; Fab'ın fiyatı ve sıradakileri (sitesi otomatik okumayı yasaklıyor, yalnız Epic'in forum duyurusu okunur); ilçe ya da istasyon akaryakıt fiyatı ve yarınki zam; İstanbul'un tam nöbetçi listesi; bayram namazı saati.
+- İzni belirsiz kaynaklar: sinemalar.com ve nobetcieczane.org (herkese açık, yazılı izin yok), maç kartındaki ESPN (şartları betikle erişimi yasaklıyor, izinli bir kaynak bulunursa değiştirilmeli).
+- Telefonda denenmedi: pusula, arama ve harita düğmeleri, iPhone'dan EPDK isteği.
