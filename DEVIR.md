@@ -19,7 +19,7 @@ Projeye yeni başlayan (insan ya da yapay zekâ) için kısa harita. Kullanıcı
 | `src/arac/` | Araç ekranları: `sozluk`, `kart` (tekrar ve QR), `ritim` (metronom), `hesap` (hesap makinesi ve çevirici), `gunluk` (alışkanlık ve harcama), `liste` (liste ve skor), `gok` (hareketli arka plan). Her biri `<ad>.js`, `.css`, `.en.ts`; hesabı `src/veri/` altında ve Obsidian'a bağlı değil. `araclar.js` onları tek satırla bağlar |
 | `src/depo.ts` | Canlı kartların cihazda duran son yanıtları. Kasaya ve `data.json`'a girmez, kart kaldırılınca silinir |
 | `src/ayrikla.ts` | Hızlı ekle: gün, saat, tutar ayıklama (Türkçe ve İngilizce) |
-| `src/resim`, `src/satranc` | Resim, 3D model ve motor. `main.js` içine gömülür |
+| `src/resim`, `src/satranc` | Resim ve 3D model. Motorla (npm `stockfish`) birlikte `main.js` içine gömülür |
 | `betik/` | Tatil, lig, Formula 1 ve namaz yeri verisini, zar resimlerini (`zar_resim.mjs`), `betik/manzara` fotoğrafları yeniden üretir (Poly Haven kaynakları ayrıca indirilir) |
 
 ## Komutlar
@@ -87,8 +87,10 @@ Kodda ses üretilmez (osilatör, gürültü yok): sentez ses kullanıcıya çıt
 `src/arac/gok.js`: resimlerin üstündeki saydam WebGL2 tuvali yalnız gökyüzünü boyar: bulut akar, yıldız titrer. Arazi fotoğrafın kendisidir. 0.7.0'da otlar da fotoğraf bükülerek oynatılıyordu; kullanıcı bunu sahte buldu ve iptal etti, 3B ot önerisini de istemedi: geri getirilmez. Bulut hızı `ruz / 82`, hava başına `RUZGAR`. Açık gündüz göğünde kıpırdayan bir şey olmadığı için tuval kurulmaz. Panel açıkken, gizliyken ve Hareketi Azalt açıkken durur. Kullanıcı tek ayar istedi, ayrı ayrı değil.
 
 ## Obsidian incelemesi
-Dizinin denetimi `eslint-plugin-obsidianmd` ile yapılır, her yeni sürüm yeniden denetlenir. 0.7.1'de önerilen kurallarla hata ve uyarı yoktu; `eslint-disable` kullanılmadı. Kalması için:
+Dizinin denetimi `eslint-plugin-obsidianmd` ile yapılır, her yeni sürüm yeniden denetlenir. İnceleme 0.4 sürümünü türsüz ve bütün depoda çalıştırıyor: 0.7.1 bu yüzden 6 hatayla kaldı, oysa 0.6 sürümü temiz diyordu. Yayından önce 0.4 ile de bakılır (`no-static-styles-assignment`, `no-unsanitized`). Hatalar engeller, uyarılar engellemez (`.js` dosyalarındaki tür uyarıları binlercedir). `eslint-disable` kullanılmaz. Kalması için:
 - HTML yalnız `src/cizim.js` üzerinden yazılır (`htmlYaz`, `htmlKoy`, `svgYaz`): Obsidian'ın temizleyicisinden geçer. Temizleyicinin tanımadığı yeni bir öznitelik gerekirse oraya eklenir. Tarayıcı denemeleri gerçek DOMPurify kullanır, attığı her şey hata yazılır.
+- `el.style.x = ''` ve `setProperty('--d', 'sabit')` yazılmaz: `removeProperty` ve `setCssProps`.
+- Satranç motoru npm paketindedir (`stockfish`), depoya kopyası konmaz: denetim onu da tarıyor.
 - `onclick`, `onerror` gibi öznitelik yazılmaz. Yüklenemeyen resim için `data-sil`.
 - Zamanlayıcılar `window.` ile; belge için `c.ownerDocument` (eklenti ayrı pencerede açılabilir).
 - JSON `src/veri/json.ts` ile okunur, `any` yok. Düzenli ifadede geriye bakış (`(?<=`) yok: iOS 16.4 öncesinde çöker.
@@ -98,7 +100,7 @@ Dizinin denetimi `eslint-plugin-obsidianmd` ile yapılır, her yeni sürüm yeni
 Kaynak metin Türkçedir ve anahtarın kendisidir: `_t('{0} kart var', n)`. İngilizcesi `src/en.ts`'de, kurallar `src/dil.ts` başında. `test/dil.test.ts` eksik çeviriyi, `tasma.cjs` İngilizce ekranda kalan Türkçeyi yakalar. Modül düzeyinde `_t` çağrılmaz, dil o sırada seçilmemiştir.
 
 ## Açık işler
-- Son yayın 0.7.1. Topluluk dizinine taslak olarak gönderildi (community.obsidian.md, kullanıcının hesabı); Publish kullanıcıda.
+- Son yayın 0.7.2. Topluluk dizinine taslak olarak gönderildi (community.obsidian.md, kullanıcının hesabı); Publish kullanıcıda.
 - iPhone'da doğrulanan: akort cihazı (keman), satranç botu, maçların gelmesi. Doğrulanacak: yeni sesler (kayıtlar kulakla dinlenmedi, ölçümle seçildi), haber görselleri, takım logoları, yüz renkleri, dosya listesi kısayolu, uyumlu tema, Album Gallery vitrinindeki düğmenin mağaza sayfasını açması.
 - Telefonda doğrulanacak: hareketli arka planın akıcılığı ve ısınma, kaydırarak silme, skorda yukarı aşağı kaydırma, tekrar kartında yana kaydırma, QR paylaşma, eğride parmakla gezinme, işaretlemede titreşim, sözlükte serif yazı.
 - `main.js` yaklaşık 13,5 MB (resim, model, motor). Açılış yavaşsa önce resimler küçültülür.

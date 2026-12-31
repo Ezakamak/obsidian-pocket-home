@@ -112,7 +112,7 @@ export function kart({ x, D, V, A, F, Q, val, after, inp, form }) {
 
 	/* Cevap açıkken yana kaydırma. Dikey hareket panelin kaydırmasıdır (touch-action: pan-y). Dinleyici paneldedir: kart yeniden çizilse de el kopmaz. */
 	let s = null, yut = 0;
-	const birak = () => { const u = s?.u; s = null; if (!u) return; u.classList.remove('kart-elde'); u.style.transform = ''; u.style.removeProperty('--bil'); u.style.removeProperty('--unut'); };
+	const birak = () => { const u = s?.u; s = null; if (!u) return; u.classList.remove('kart-elde'); u.style.removeProperty('transform'); u.style.removeProperty('--bil'); u.style.removeProperty('--unut'); };
 	ci.addEventListener('pointerdown', (e) => { yut = 0; if (s) birak(); if (!e.isPrimary || e.button > 0 || !D.kq || x.tool() !== 'kart') return; const u = e.target.closest?.('.kart-deste>.kart-ust'); if (u) s = { u, id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, v: 0, t: e.timeStamp, el: false }; });
 	ci.addEventListener('pointermove', (e) => {
 		if (!s || e.pointerId !== s.id) return;

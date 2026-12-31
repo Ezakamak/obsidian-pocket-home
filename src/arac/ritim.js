@@ -58,7 +58,7 @@ export function metronom({ x, D, V, A, after, val, bar, sesCal, sesHazir }) {
 	const dur = () => {
 		window.clearInterval(tm); tm = 0; if (!M.on) return;
 		M.on = false; sonV = -1; tazele(); yak(-1);
-		if (x.tool() === 'metro') dondur(); else { a = hiz = 0; const e = $('.ritim-c', c); if (e) e.style.transform = ''; }
+		if (x.tool() === 'metro') dondur(); else { a = hiz = 0; const e = $('.ritim-c', c); if (e) e.style.removeProperty('transform'); }
 	};
 	const ayarHiz = (b) => { M.b = tempo(b); hizYaz(); };
 

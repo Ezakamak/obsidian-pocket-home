@@ -49,3 +49,5 @@ export const sanitizeHTMLToDom = (h: string): DocumentFragment => {
 	if (fark.length) console.error('temizleyici değiştirdi: ' + fark.slice(0, 3).join(' | '));
 	return document.importNode(f, true);
 };
+/* Obsidian'ın öğelere eklediği yöntem */
+(HTMLElement.prototype as any).setCssProps = function (this: HTMLElement, p: Record<string, string>) { for (const [k, v] of Object.entries(p)) this.style.setProperty(k, v); };

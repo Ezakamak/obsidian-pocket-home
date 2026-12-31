@@ -176,7 +176,7 @@ export function liste({ x, D, V, A, F, Q, val, after, inp, go2, form }) {
 		if (q.t === 'eg') return void ($('.liste-eg', ci) && durumYaz());
 		q.r.classList.remove('tut', 'tam'); if (!q.on) return; yut = performance.now();
 		if (q.t !== 'st') return;
-		if (!ip && -q.d > q.r.offsetWidth * .5) { q.r.style.setProperty('--d', '-100%'); A.lx(q.r.dataset.k); x.N.aracVeri(D); } else if (!ip && q.d < -44) { acik = q.r; q.r.style.setProperty('--d', '-88px'); } else { q.r.style.removeProperty('--d'); acik = null; }
+		if (!ip && -q.d > q.r.offsetWidth * .5) { q.r.setCssProps({ '--d': '-100%' }); A.lx(q.r.dataset.k); x.N.aracVeri(D); } else if (!ip && q.d < -44) { acik = q.r; q.r.setCssProps({ '--d': '-88px' }); } else { q.r.style.removeProperty('--d'); acik = null; }
 	};
 	ci.addEventListener('pointerup', (e) => birakti(e, false)); ci.addEventListener('pointercancel', (e) => birakti(e, true));
 	/* kaydırmanın sonunda gelen dokunuş sayılmaz */
