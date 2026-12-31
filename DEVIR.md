@@ -33,6 +33,7 @@ node test/tarayici/satranc.cjs  # satranç ve 3D
 node test/tarayici/akort.cjs    # akort cihazı, sahte mikrofonla
 node test/tarayici/namaz.cjs    # kartlar: namaz, eczane, yakit, f1, sinema, epic
 node test/tarayici/sozluk.cjs   # araç ekranları: sozluk, kart, ritim, hesap, gunluk, liste; arka plan: gok; ses: ses
+node test/tarayici/kartlar.cjs  # altı kartın ana ekrandaki yazıları beş genişlikte: üst üste binme, taşma, kırpılma. Kart biçimi değişince koşulur
 node test/tarayici/goz.cjs 21 0 ana arac:analiz yatay:arac:skor   # gözle bakmak için resim çizer: test/cikti/g0.png…
 ```
 Testler ayrı kapı kullanır, birlikte koşabilir. `goz.cjs` aynı anda bir kez.
@@ -85,15 +86,18 @@ Kodda ses üretilmez (osilatör, gürültü yok): sentez ses kullanıcıya çıt
 Kaynak metin Türkçedir ve anahtarın kendisidir: `_t('{0} kart var', n)`. İngilizcesi `src/en.ts`'de, kurallar `src/dil.ts` başında. `test/dil.test.ts` eksik çeviriyi, `tasma.cjs` İngilizce ekranda kalan Türkçeyi yakalar. Modül düzeyinde `_t` çağrılmaz, dil o sırada seçilmemiştir.
 
 ## Açık işler
-- Son yayın 0.6.0. Sonrası dalda, yayınlanmadı (Run workflow kullanıcıda).
+- Son yayın 0.7.0.
 - iPhone'da doğrulanan: akort cihazı (keman), satranç botu, maçların gelmesi. Doğrulanacak: yeni sesler (kayıtlar kulakla dinlenmedi, ölçümle seçildi), haber görselleri, takım logoları, yüz renkleri, dosya listesi kısayolu, uyumlu tema, Album Gallery vitrinindeki düğmenin mağaza sayfasını açması.
 - Telefonda doğrulanacak: hareketli arka planın akıcılığı ve ısınma, kaydırarak silme, skorda yukarı aşağı kaydırma, tekrar kartında yana kaydırma, QR paylaşma, eğride parmakla gezinme, işaretlemede titreşim, sözlükte serif yazı.
 - `main.js` yaklaşık 13,5 MB (resim, model, motor). Açılış yavaşsa önce resimler küçültülür.
 
 ## Canlı bilgi kartları
 İsteğe bağlıdır; araç eklenmeden, yer isteyen kartta yer seçilmeden hiçbir istek gitmez. Yeni kart: `src/canli/<ad>.{js,css,en.ts}`, `src/veri/<ad>.ts`, `test/<ad>.test.ts`, `test/veri/<ad>.js`, `test/tarayici/<ad>.cjs`; `index.js` ve `en.ts`'e bir satır, README'deki "What it sends" tablosuna kaynağı.
-- Ana ekran kartları 20 saniyede bir yeniden yazılır. Süren bir geçişin kesilmemesi için o öğeye içeriğini anlatan bir `data-sabit` anahtarı verilir, anahtar değişmedikçe öğe yerinde kalır (`bas`, ekran.js). Kartın kendi hareketi `kartTik()` ile yürür.
+- Ana ekran kartları 20 saniyede bir yeniden yazılır. Süren bir geçişin kesilmemesi için o öğeye içeriğini anlatan bir `data-sabit` anahtarı verilir, anahtar değişmedikçe öğe yerinde kalır, yalnız yüklenemeyip silinen resimleri yeniden konur (`bas`, ekran.js). Kartın kendi hareketi `kartTik()` ile yürür.
 - Kullanıcının konumu, ili ve ilçesi depoya ya da testlere konmaz.
+- Ayar dosyası yalnız kullanıcı bir şey seçince yazılır. Kartın kendi ürettiği kayıt (fiyat geçmişi gibi) `y.sakla()` ile cihazda durur; arka planda `y.kaydet()` çağrılırsa eşitlenen kasada öbür cihazın seçimi ezilir.
+- Kullanıcının başlatmadığı çizim `ciz()` (ekran.js) ile istenir: yazarken, taşırken, düzenlerken, menü ya da zar açıkken bekler, engel kalkınca bir kez çizilir.
+- `S.d` bütün görünümlerin ortak nesnesidir (`ayar.veri`), kopyalanmaz ve yerine yenisi konmaz. Dosya dışarıdan değişince `veriBirles` onu yerinde günceller; yarım yazı (`fm`) ve sayaç (`tm`) bu cihazın kalır.
 - Bulunamayan veriler, sahtesi konmadı: Formula 1 canlı sıralama; Fab'ın fiyatı ve sıradakileri (sitesi otomatik okumayı yasaklıyor, yalnız Epic'in forum duyurusu okunur); ilçe ya da istasyon akaryakıt fiyatı ve yarınki zam; İstanbul'un tam nöbetçi listesi; bayram namazı saati.
 - İzni belirsiz kaynaklar: sinemalar.com ve nobetcieczane.org (herkese açık, yazılı izin yok), maç kartındaki ESPN (şartları betikle erişimi yasaklıyor, izinli bir kaynak bulunursa değiştirilmeli).
 - Telefonda denenmedi: pusula, arama ve harita düğmeleri, iPhone'dan EPDK isteği.

@@ -49,6 +49,25 @@ require('./ortak.cjs')(async ({ ac, iyi }) => {
 	iyi('yeniden açınca yeni istek yok', (await p.istekler()).length, n);
 	await p.close();
 
+	/* son yarıştan önce saklanan liste yıl dönünce son sayılmaz: bir kez yenilenir, yenilenemezse şampiyon denmez */
+	const PUAN = async (q) => { await q.git('arac:f1'); await q.ilerlet(1500); const z = /2026 şampiyonları|Şampiyona liderleri/.exec(await q.yazi())?.[0]; await q.bas('[data-a2="sek,puan"]'); return [z, /(2026 şampiyonu|Lider, \d+\. yarış sonrası).*? ([\d,]+) puan/.exec(await q.yazi())?.slice(1)]; }, jol = async (q) => (await q.istekler()).filter((u) => /jolpi/.test(u)).length;
+	p = await kart('2026-12-05T10:00:00+03:00');
+	iyi('son yarıştan önce', await PUAN(p), ['Şampiyona liderleri', ['Lider, 22. yarış sonrası', '418']]);
+	await p.bas('[data-a2="sek,takvim"]'); await p.ilerlet(1500);
+	iyi('son yarışın kazananı yok', await p.var_('.f1-t .k'), 22);
+	const eskiDepo = await p.depo(); await p.close();
+	p = await kart('2027-01-02T10:00:00+03:00', { depo: eskiDepo });
+	iyi('yıl dönünce puan yenilenir', await PUAN(p), ['2026 şampiyonları', ['2026 şampiyonu', '437']]);
+	await p.bas('[data-a2="sek,takvim"]'); await p.bas('[data-a2="yil,2026"]'); await p.ilerlet(1500);
+	iyi('yıl dönünce kazananlar yenilenir', await p.var_('.f1-t .k'), 23);
+	const kesinDepo = await p.depo(); await p.close();
+	p = await kart('2027-01-20T10:00:00+03:00', { depo: kesinDepo });
+	iyi('biten sezon yeniden istenmez', [await PUAN(p), await jol(p)], [['2026 şampiyonları', ['2026 şampiyonu', '437']], 0]);
+	await p.close();
+	p = await kart('2027-01-02T10:00:00+03:00', { depo: eskiDepo, cevap: '(u) => (/jolpi/.test(u) ? { __durum: 503, metin: "" } : undefined)' });
+	iyi('yenilenemeyen eski tabloya şampiyon denmez', await PUAN(p), ['Şampiyona liderleri', ['Lider, 22. yarış sonrası', '418']]);
+	await p.close();
+
 	/* yarış hafta sonu */
 	p = await kart('2027-03-11T20:10:00+03:00');
 	iyi('hafta: oturumlar saatleriyle', await p.yazi(W), 'Bahreyn GP 18 sa 19 dk Antrenman 1 başlıyor Cum 14:30 Ant. 1 18:30 Sprint sır. Cmt 15:00 Sprint 19:00 Sıralama Paz 18:00 Yarış');

@@ -17,6 +17,9 @@ export function takim(m, x) {
 		/** Geçici durum: açık sekme, açık satır. Uygulama kapanınca gider. */
 		T: {},
 		kaydet() { N.aracVeri(S.d); },
+		/** Kartın kendi ürettiği kayıt (fiyat geçmişi, son istek anı): y.D'ye konmaz, yoksa kart kendiliğinden ayar dosyasını yazar ve öbür cihazın seçimini ezer. Yalnız bu cihazda durur, kart kaldırılınca silinir. y.sakli('gecmis') → nesne ya da null; değiştirince y.sakla('gecmis', nesne). omur: ms. */
+		sakli: (ad) => N.kartSakli(`${id}/@${ad}`),
+		sakla: (ad, deger, omur = 60 * 864e5) => N.kartSakla(`${id}/@${ad}`, deger, omur),
 		/** Ayrıntı ekranı şu an açık mı. */
 		acik: () => x.tool() === id,
 		/* ---- ağ ---- */

@@ -65,7 +65,7 @@ KAYNAK: Yalnız EPDK SOAP (POST https://lisansws.epdk.gov.tr/services/..., başl
 
 - Tarih sıfırla iki haneli olmalı (01/01/2027). Yanlış biçimde sunucu yanıt vermeden asılı kalıyor; süre sınırı 25 sn, kendiliğinden tekrar yok.
 - İstanbul 341 Anadolu, 342 Avrupa. 34 boş döner, listede yok.
-- Servis başına dakikada bir sorgu. src/canli/yakit.js içindeki KAPI bunu her servis için ayrı tutar, son istek zamanları y.D.sn'de saklandığı için uygulama kapanıp açılınca da geçerlidir. Hatada ara en çok 15 dakikaya uzar. İlk açılışta dünün verisi yaklaşık bir dakika, dört haftalık eğri birkaç dakika sonra dolar.
+- Servis başına dakikada bir sorgu. src/canli/yakit.js içindeki KAPI bunu her servis için ayrı tutar, son istek anları istek giderken cihazdaki geçmişe (sn) yazıldığı için uygulama kapanıp açılınca da geçerlidir. Bağlantı gelince ya da uygulama öne gelince hata beklemesi kısalır, dakika kuralı kısalmaz (uyan). Hatada ara en çok 15 dakikaya uzar. İlk açılışta dünün verisi yaklaşık bir dakika, dört haftalık eğri birkaç dakika sonra dolar.
 - Benzin/motorin yanıtındaki Tarih bir gün geriden gelir (31 Aralık'ta 30 Aralık yazıyordu). gecerli() etikete bir gün ekler, okunduğu günü geçirmez. Tarih ekrana geçerlilik günü diye yazılmaz. Etiketin gece kaçta ilerlediği canlı olarak görülmedi.
 - Bugünün LPG listesi alınamazsa sıradaki istek dünkü listeye gider ve fiyat "LPG fiyatı 31 Aralık gününden" notuyla gösterilir.
 - Yakıt adları tam eşleşir; "(Etanol...)", "(Diğer)" türleri alınmaz. En yeni tarihten 3 günden eski satırlar atılır (yanıtta yıllar öncesinden satır var).
@@ -73,9 +73,9 @@ KAYNAK: Yalnız EPDK SOAP (POST https://lisansws.epdk.gov.tr/services/..., başl
 - "T" Türkiye Petrolleri'dir (şirketin kendi listesiyle karşılaştırıldı). LPG'de marka yerine unvan gelir: Güzel Enerji = TotalEnergies ve M Oil. 342 yanıtında Güzel Enerji satırı olmayabilir. Opet LPG bildirmiyor.
 - "İl geneli" markaların ortancasıdır.
 
-DEĞİŞİM OKLARI: Cihazda markanın dünkü okuması varsa kendi değişimi, yoksa EPDK bülteninden Türkiye ortalaması; hangisi olduğu kutuların altında yazar. Geçmiş y.D'de gün aralıkları halinde, en çok 60 gün. İl değişince yalnız eski ve yeni ilin geçmişi kalır.
+DEĞİŞİM OKLARI: Cihazda markanın dünkü okuması varsa kendi değişimi, yoksa EPDK bülteninden Türkiye ortalaması; hangisi olduğu kutuların altında yazar. Geçmiş cihazda (y.sakla('gecmis')) gün aralıkları halinde, en çok 60 gün. İl değişince yalnız eski ve yeni ilin geçmişi kalır.
 
-y.D ALANLARI: il, mk (marka), yk (yakıt), lt (litre), tr (Türkiye ortalaması), gc (marka geçmişi), lg (LPG geçmişi), sn (son istek zamanları).
+y.D ALANLARI (eşitlenir): il, mk (marka), yk (yakıt), lt (litre). GEÇMİŞ ALANLARI (yalnız cihazda, eşitlenmez): tr (Türkiye ortalaması), gc (marka geçmişi), lg (LPG geçmişi), sn (son istek anları). 0.6 ve öncesinin ayardaki geçmişi ilk açılışta taşınır.
 
 TASARIM: Fiyat yazıları kutu genişliğine göre küçülür (container query, cqw). 320 px ekranda ve 100 TL üstü fiyatta kırpılma böyle düzeldi; ortak duzgun() ölçüsü gizli taşmayı görmediği için yakit.cjs ayrıca kırpılmayı ölçer. Logo yok, renkli baş harf var. "İlini seç|yakıt" ve "İl ara|yakıt" anahtarları eczane kartının İngilizcesiyle çakışmasın diye ek aldı.
 

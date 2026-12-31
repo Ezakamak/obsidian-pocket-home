@@ -3,7 +3,7 @@ import { _t } from '../dil.ts';
 import { ILLER } from '../veri/iller.ts';
 import { EDEVLET, durum, erken, ilAdresi, ilceler, nobetGunu, oku, resmi, sira, sokak, tazelik, telYaz, trAn } from '../veri/eczane.ts';
 
-const TZ = 'Europe/Istanbul', SAAT = 36e5;
+const TZ = 'Europe/Istanbul', SAAT = 36e5, DK = 6e4;
 const sm = (d, ek = '') => `<svg class="i ${ek}" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const YER = '<path d="M12 21c4.500-4.700 6.800-8.200 6.800-11.200A6.800 6.800 0 0012 3a6.800 6.800 0 00-6.800 6.800C5.200 12.800 7.500 16.300 12 21z"/><circle cx="12" cy="9.800" r="2.400"/>', OKU = '<path d="M20.500 3.500L3.500 10.600l7.300 2.600 2.600 7.300z"/>', DIS = '<path d="M9 6h9v9M18 6L7 17"/>';
 /** Işıklı tabela: kırmızı kutuda beyaz E. */
@@ -15,7 +15,9 @@ export const eczane = {
 	ad: () => _t('Nöbetçi eczane'), aciklama: () => _t('İl ve ilçene göre bu gece açık olanlar'),
 	kur(y) {
 		const { esc, T } = y, il = () => +y.D.il || 0, ilce = () => y.D.ilce || '', suzgec = () => (T.hepsi ? '' : ilce());
-		const uzak = (e) => (T.konum && e.en !== undefined ? y.mesafe(T.konum, e) : Infinity);
+		/* yer değişince eski konumla "en yakın" yanlış eczaneyi gösterir: konum 3 dakika geçerlidir, açık duran sıralamada 15 dakika */
+		const konum = () => (T.konum && Date.now() - T.konum.an < (T.yakin ? 15 : 3) * DK ? T.konum : null);
+		const uzak = (e) => { const k = konum(); return k && e.en !== undefined ? y.mesafe(k, e) : Infinity; };
 		/* ---- veri ---- */
 		/** Her nöbet gecesinin listesi ayrı saklanır: kaynak gece yarısı ertesi geceye geçse de akşam alınan liste sabaha kadar geçerlidir. */
 		const liste = () => { const p = il(), g = nobetGunu(Date.now()); return y.oku(`liste/${p}/${g}`, { taze: tazelik(Date.now()), omur: 36 * SAAT, bekle: 45000, bicim: 1 }, async (al) => oku(p, g, await al(ilAdresi(p)))); };
@@ -24,7 +26,7 @@ export const eczane = {
 		const nobette = (l) => l.filter((e) => durum(e, Date.now()) !== 'bitti').length;
 		/** Bütün ilde kart, alfabenin başındaki ilçeyi değil en çok nöbetçisi olan üç ilçeden birer eczane gösterir. */
 		const kartta = (l) => {
-			if (suzgec() || T.konum) return l;
+			if (suzgec() || konum()) return l;
 			const m = new Map(); for (const e of l) m.set(e.ilce, [...(m.get(e.ilce) ?? []), e]);
 			return m.size < 3 ? l : [...m.values()].sort((a, b) => b.length - a.length).map((a) => a[0]);
 		};
@@ -64,7 +66,7 @@ export const eczane = {
 		};
 		/** Resmî listeyi kullanıcının tarayıcısında açar. */
 		const baglar = (ad = '', ana = false) => `<div class="eczane-l">${y.bag(resmi(il(), ad), `<span>${_t('Eczacı odası')}</span>${sm(DIS)}`, `eczane-b ${ana ? 'br' : ''}`)}${y.bag(EDEVLET, `<span>e-Devlet</span>${sm(DIS)}`, 'eczane-b')}</div>`;
-		const kaynak = (s) => y.kaynak(y.bag(ilAdresi(il()), 'NobetciEczane.org', 'eczane-kb'), s, [_t('Liste eksik olabilir'), T.konum ? (T.konum.hata > 1000 ? _t('Konumun yaklaşık, uzaklıklar da öyle') : _t('Uzaklıklar kuş uçuşudur')) : ''].filter(Boolean).join('. '));
+		const kaynak = (s) => y.kaynak(y.bag(ilAdresi(il()), 'NobetciEczane.org', 'eczane-kb'), s, [_t('Liste eksik olabilir'), konum() ? (T.konum.hata > 1000 ? _t('Konumun yaklaşık, uzaklıklar da öyle') : _t('Uzaklıklar kuş uçuşudur')) : ''].filter(Boolean).join('. '));
 		/** İlçe şeridi: listede olanlar, seçili ilçe başta. */
 		const serit = (L) => {
 			const p = suzgec(), s = new Map();
@@ -102,6 +104,7 @@ export const eczane = {
 			hazir: () => !!il(), ayarAd: () => (il() && !T.ilsec ? _t('İlçe seç') : _t('İl seç')),
 			ayarlar: () => (il() && !T.ilsec ? ilceSec() : ilSec()),
 			ekran() {
+				if (T.yakin && !konum()) T.yakin = T.hepsi = 0;
 				const s = liste(), p = suzgec(), ust = y.yer(`${p ? esc(p) + ', ' : ''}${ilAd()}`);
 				if (s.deger) return `${ust}<div class="eczane-t">${govde(s)}</div>`;
 				return `${ust}${s.hata ? `<div class="eczane-t iki"><div>${y.hal(s, _t('Bu gecenin listesi şu an alınamıyor'))}</div><div class="kt eczane-yok"><p>${_t('Resmî listeler tarayıcıda açılır.')}</p>${baglar(p, true)}</div></div>` : y.hal(s)}`;
@@ -111,7 +114,7 @@ export const eczane = {
 				if (!il()) return `${zm}${tabela('bos')}<strong class="m">${_t('Nöbetçi eczane')}</strong><span class="eczane-ks">${_t('İlini seç')}</span>`;
 				const s = liste(), p = suzgec(), yr = p ? esc(p) : ilAd();
 				if (!s.deger) return `${zm}${tabela('bos')}<strong class="m">${yr}</strong><span class="eczane-ks">${s.hata ? _t('Liste şu an alınamıyor') : _t('Yükleniyor')}</span>`;
-				const l = goster(s.deger.l, T.konum), n = nobette(l), a = kartta(l.filter((e) => durum(e, Date.now()) !== 'bitti')), k = (e) => (uzak(e) < 1e4 ? y.km(uzak(e)) : '');
+				const l = goster(s.deger.l, konum()), n = nobette(l), a = kartta(l.filter((e) => durum(e, Date.now()) !== 'bitti')), k = (e) => (uzak(e) < 1e4 ? y.km(uzak(e)) : '');
 				if (!a.length) return `${zm}${tabela('bos')}<strong class="m">${yr}</strong><span class="eczane-ks">${l.length ? _t('Gece nöbeti bitti') : _t('Bu kaynakta kayıt yok')}</span>`;
 				const ust = `<div class="eczane-ku">${tabela()}<strong>${y.sayi(n)}</strong></div>`, alt = (e) => [k(e), p ? '' : esc(e.ilce), esc(sokak(e.adres))].filter(Boolean).join(', ');
 				if (!w) return `${zm}${ust}<span class="eczane-ky">${yr}</span><em class="eczane-ka">${esc(a[0].ad)}</em><span class="eczane-ks tek">${alt(a[0])}</span>`;
@@ -124,9 +127,12 @@ export const eczane = {
 				/* en yakın eczane komşu ilçede olabilir: sıralama açılınca bütün ile bakılır, seçili ilçe unutulmaz */
 				yakin() {
 					if (T.yakin) { T.yakin = T.hepsi = 0; return; }
-					if (T.konum) { T.yakin = T.hepsi = 1; return; }
+					if (konum()) { T.yakin = T.hepsi = 1; return; }
+					if (T.bek) return;
+					/* ekrandan çıkılınca sıra ilerler: geç gelen konum ana ekrandaki kartı değiştirmez */
+					const no = T.sor = (T.sor ?? 0) + 1;
 					T.bek = 1;
-					void y.konum().then((k) => { T.bek = 0; if (k) { T.konum = k; T.yakin = T.hepsi = 1; } else y.toast(_t('Konum alınamadı')); y.paint(); });
+					void y.konum().then((k) => { if (no !== T.sor) return; T.bek = 0; if (k) { T.konum = { ...k, an: Date.now() }; T.yakin = T.hepsi = 1; } else y.toast(_t('Konum alınamadı')); y.paint(); });
 				},
 			},
 			form: { bul() { const q = y.sade(y.yazi('il')), l = ILLER.map((a, i) => [y.sade(a), i + 1]).filter(([a]) => q && a.includes(q)), t = l.find(([a]) => a === q) ?? (l.length === 1 ? l[0] : null); if (t) sec(t[1]); } },
@@ -136,7 +142,7 @@ export const eczane = {
 				const q = y.$('input', kap), suz = () => { const a = y.sade(q.value), l = y.$$('button', k); let n = 0; for (const b of l) { b.hidden = !!a && !b.dataset.ad.split('-').some((x) => x.startsWith(a)) && !b.dataset.ad.startsWith(a); if (!b.hidden) n++; } y.$('.eczane-yb', kap).hidden = n > 0; const on = y.$('.eczane-il.on', kap); if (on) on.hidden = !!a; };
 				q.addEventListener('input', suz); suz();
 			},
-			ayril() { T.ilsec = T.hepsi = T.yakin = 0; T.ilk = undefined; },
+			ayril() { T.ilsec = T.hepsi = T.yakin = T.bek = 0; T.sor = (T.sor ?? 0) + 1; T.ilk = undefined; },
 		};
 	},
 };

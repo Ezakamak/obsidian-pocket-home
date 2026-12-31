@@ -1,5 +1,5 @@
 import { ItemView, Notice, Plugin, PluginSettingTab, Setting, type App, type WorkspaceLeaf, debounce, Platform, TFolder, normalizePath } from 'obsidian';
-import { type Ayar, type Dil, ayarOku } from './ayar.ts';
+import { type Ayar, type Dil, ayarOku, veriBirles } from './ayar.ts';
 import { type Ekran, ekran } from './ekran.js';
 import { Depo } from './depo.ts';
 import { Hizmet } from './hizmet.ts';
@@ -14,6 +14,7 @@ import { temaDurum, temaKur } from './tema.ts';
 const GORUNUM = 'pocket-home';
 
 const UZANTI = 'home';
+const kopya = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 class PocketHomeView extends ItemView {
 	private e: Ekran | null = null;
 	kopru: Kopru;
@@ -36,6 +37,7 @@ class PocketHomeView extends ItemView {
 		this.yerles();
 		this.e = ekran(this.kutu, this.kopru, this.p.resim());
 		this.saat = window.setInterval(() => this.yerles(), 700);
+		this.p.tabanEkle();
 	}
 	private kutu: HTMLElement | null = null;
 	private saat = 0;
@@ -63,6 +65,8 @@ class PocketHomeView extends ItemView {
 	onResize(): void { this.yerles(); this.e?.yenile(); }
 	async onClose(): Promise<void> { window.clearInterval(this.saat); this.birak(); this.e?.kapat(); this.e = null; this.kutu = null; }
 	yenile(): void { this.e?.yenile(); }
+	tazele(): void { this.e?.tazele(); }
+	uyan(): void { this.e?.uyan(); }
 	async yenidenKur(): Promise<void> { await this.onClose(); await this.onOpen(); }
 	git(b: string): void { this.e?.git(b); }
 }
@@ -75,6 +79,7 @@ export default class PocketHomePlugin extends Plugin {
 	async onload(): Promise<void> {
 		const ham: unknown = await this.loadData();
 		this.ayar = ayarOku(ham);
+		this.taban = kopya(this.ayar.veri);
 		this.dilKur();
 		/* ilk kurulumda klasör adları ve para birimi de dile uyar */
 		if (!ham && ingilizce()) Object.assign(this.ayar, { listeKlasoru: 'Lists', albumKoku: 'Albums', birim: 'USD' });
@@ -97,10 +102,12 @@ export default class PocketHomePlugin extends Plugin {
 			this.registerEvent(this.app.metadataCache.on('changed', topla));
 			if (this.ayar.acilista) void this.ac();
 		});
+		const uyan = (): void => { this.hizmet.uyan(); this.her((v) => v.uyan()); };
 		/* Gün dönünce ve telefon uykudan uyanınca bugünün notu okunur. */
 		let gun = new Date().toDateString();
 		this.registerInterval(window.setInterval(() => { const g = new Date().toDateString(); if (g !== gun) { gun = g; topla(); } }, 30000));
-		this.registerDomEvent(document, 'visibilitychange', () => { if (!document.hidden) topla(); });
+		this.registerDomEvent(document, 'visibilitychange', () => { if (!document.hidden) { topla(); uyan(); } });
+		this.registerDomEvent(window, 'online', () => uyan());
 	}
 	/** Obsidian'ın bu cihaza ve kasaya özel saklama alanı. Eski sürümde yoksa önbellek yalnız bellekte kalır. */
 	private depo(): Depo | null {
@@ -132,7 +139,25 @@ export default class PocketHomePlugin extends Plugin {
 		this.dil = d; dilSec(d);
 		if (eski && eski !== d) this.her((v) => void v.yenidenKur());
 	}
-	kaydet(): void { void this.saveData(this.ayar).catch(() => new Notice(_t('Pocket Home ayarları kaydedilemedi.'))); }
+	/** Araç verisinin dosyadaki son hâli; dışarıdan değişiklik gelince burada neyin yazılmadığı bundan anlaşılır. */
+	private taban: Record<string, unknown> = {};
+	/** Ekran kurulurken konan ilk değerler kullanıcının seçimi sayılmaz. */
+	tabanEkle(): void { for (const [k, v] of Object.entries(this.ayar.veri)) if (!(k in this.taban)) this.taban[k] = kopya(v); }
+	/** data.json eşitlemeyle ya da elle değişti. Nesneler yerinde güncellenir: açık ekranlar ve ayar sekmesi aynı nesneyi tutar. */
+	async onExternalSettingsChange(): Promise<void> {
+		const ham: unknown = await this.loadData().catch(() => null);
+		/* yarım yazılmış ya da silinmiş dosya */
+		if (!ham) return;
+		const yeni = ayarOku(ham), a = this.ayar, giden = a.araclar.filter((k) => !yeni.araclar.includes(k)), durak = a.otobus.durak, taban = kopya(yeni.veri);
+		veriBirles(a.veri, this.taban, yeni.veri);
+		this.taban = taban;
+		Object.assign(a, yeni, { veri: a.veri });
+		for (const k of giden) this.hizmet.unut(k + '/');
+		this.dilKur();
+		this.her((v) => { if (a.otobus.durak !== durak) v.kopru.durakDegisti(); v.tazele(); void v.kopru.topla(true); });
+	}
+	/** kim: değişikliği yapan görünüm; öbür açık görünümler ayarı yeniden okur. */
+	kaydet(kim?: Kopru): void { this.taban = kopya(this.ayar.veri); if (kim) this.her((v) => { if (v.kopru !== kim) v.tazele(); }); void this.saveData(this.ayar).catch(() => new Notice(_t('Pocket Home ayarları kaydedilemedi.'))); }
 	/** Yalnız görünüşü değiştiren ayar: önbellek boşalmaz, ağa çıkılmaz. */
 	yenile(): void { this.her((v) => v.yenile()); }
 	ayarAc(): void { const s = (this.app as unknown as { setting?: { open(): void; openTabById(id: string): void } }).setting; s?.open(); s?.openTabById(this.manifest.id); }

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { anahtarOku, gomulu, idmanOku, kazanan, kazananOku, pistBul, pistYolu, puanOku, simdi, siralamaOku, sonPuan, sonucOku, sureYaz, takim, takimlar, takvimOku, tazelik, type Hafta } from '../src/veri/f1.ts';
+import { anahtarOku, gomulu, idmanOku, kazanan, kazananOku, kesin, pistBul, pistYolu, puanOku, simdi, siralamaOku, sonPuan, sonucOku, sureYaz, takim, takimlar, takvimOku, tazelik, type Hafta } from '../src/veri/f1.ts';
 /* sürücü, takım ve sonuçlar uydurmadır */
 const T = (s: string): number => Date.parse(s), SA = 36e5, GUN = 864e5;
 const yaris = (slug: string, gp: string, ek = {}, o: Record<string, string> = {}): Record<string, unknown> => ({ name: slug, location: 'Örnekil', latitude: 1, longitude: 2, round: 1, slug, sessions: { gp, qualifying: new Date(T(gp) - GUN).toISOString(), fp1: new Date(T(gp) - 2 * GUN).toISOString(), ...o }, ...ek });
@@ -44,6 +44,7 @@ test('sezonun aşamaları', () => {
 	assert.equal(sonPuan(l, T('2027-03-13T13:00:00Z'))!.s.k, 'sprint'); assert.equal(sonPuan(gomulu(2027)!, T('2027-03-13T12:59:00Z')), null);
 });
 test('sonuç gelmeden sık, gelince seyrek sorulur', () => { assert.equal(tazelik(SA, 0, false), 15 * 6e4); assert.ok(tazelik(20 * SA, 0, false) >= 2 * SA); assert.ok(tazelik(SA, 0, true) >= 6 * SA); assert.ok(tazelik(60 * GUN, 0, true) > 100 * GUN); });
+test('yılın listesi ancak yıl bittikten sonra alındıysa kesindir', () => { for (const y of [2026, 2027]) { const b = gomulu(y)!.at(-1)!.gp.b; assert.equal(kesin(y, b - GUN), false); assert.equal(kesin(y, b + GUN), false); assert.equal(kesin(y, T(`${y + 1}-01-01T00:00:00Z`)), true); } assert.equal(kesin(2026, 0), false); });
 test('yarış sonucu: tur farkı, çekilen, start almayan, diskalifiye, boş süre', () => {
 	const r = sonucOku(sonuc([
 		{ position: '2', positionText: '2', points: '18', Driver: D(2, 'Öztürkmen'), Constructor: C('y'), laps: '50', status: 'Finished', Time: { time: '+1.672' } },

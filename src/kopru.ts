@@ -40,7 +40,7 @@ function bolge(): string { const l = navigator.language || ''; return Intl.DateT
 export const ulkelerim = (a: Ayar): string[] => a.ulkeler ?? [bolge()];
 export const ulkeAdi = (k: string): string => { try { return new Intl.DisplayNames([yer()], { type: 'region' }).of(k) ?? k; } catch { return k; } };
 const yapildi = (g: Gun | undefined, ad: string): boolean => !!g?.aliskanliklar.some((x) => x.ad === ad && x.bitti);
-interface Sahip { app: App; ayar: Ayar; kasa: Kasa; hizmet: Hizmet; kaydet(): void; ayarAc(): void; ayarDegisti(): void }
+interface Sahip { app: App; ayar: Ayar; kasa: Kasa; hizmet: Hizmet; kaydet(kim?: Kopru): void; ayarAc(): void; ayarDegisti(): void }
 
 /** Ekranın veri kapısı. al() her çizimde çağrılır ve hiç beklemez; kasa değişince topla() önbelleği tazeler. */
 export class Kopru {
@@ -57,11 +57,15 @@ export class Kopru {
 	private kayit = 0;
 	constructor(private s: Sahip, private ciz: () => void) {}
 
-	ilk(): Record<string, unknown> { const a = this.s.ayar; return { lay: a.yerlesim.map((x) => [...x]), tl: [...a.araclar], lg: [...a.ligler], walk: a.otobus.yurume, d: structuredClone(a.veri) }; }
+	/** d kopya değildir: bütün görünümler aynı nesneyi kullanır, biri ötekinin verisini eski hâline döndüremez. */
+	ilk(): Record<string, unknown> { const a = this.s.ayar; return { lay: a.yerlesim.map((x) => [...x]), tl: [...a.araclar], lg: [...a.ligler], walk: a.otobus.yurume, d: a.veri }; }
 	konum(): string { return this.s.ayar.konum?.ad.split(',')[0] ?? ''; }
 	/** Havanın şehri, varsa. Canlı kartlar ilk seçimi önermek için okur. */
 	yer(): { ad: string; en: number; boy: number } | null { const k = this.s.ayar.konum; return k && { ...k }; }
 	kartOku<T>(ad: string, s: Secenek, cek: (al: CanliAl) => Promise<T | null>): Sonuc<T> { return this.s.hizmet.canli(ad, s, cek); }
+	kartSakli(ad: string): unknown { return this.s.hizmet.sakli(ad); }
+	/** Araç kaldırıldıktan sonra gelen kayıt yazılmaz. */
+	kartSakla(ad: string, d: unknown, omur: number): void { if (this.s.ayar.araclar.includes(ad.split('/')[0]!)) this.s.hizmet.sakla(ad, d, omur); }
 	yeniden(on: string, en?: number): void { this.s.hizmet.yeniden(on, en); }
 	coz(q: string | undefined): Giris | null { return ayrikla(q ?? ''); }
 	ayar(): void { this.s.ayarAc(); }
@@ -255,9 +259,9 @@ export class Kopru {
 	sozlukVar(k: string): ReturnType<Hizmet['sozlukVar']> { return this.s.hizmet.sozlukVar(k); }
 	sozlukYakin(k: string): ReturnType<Hizmet['sozlukYakin']> { return this.s.hizmet.sozlukYakin(k); }
 	sozlukGun(iste: boolean): ReturnType<Hizmet['sozlukGun']> { return this.s.hizmet.sozlukGun(iste); }
-	yerlesim(l: Ayar['yerlesim']): void { this.s.ayar.yerlesim = l.map((x) => [x[0], x[1]]); this.s.kaydet(); }
-	araclar(l: string[]): void { for (const k of this.s.ayar.araclar) if (!l.includes(k)) this.s.hizmet.unut(k + '/'); this.s.ayar.araclar = [...l]; this.s.kaydet(); void this.topla(); }
-	ligler(l: string[]): void { this.s.ayar.ligler = [...l]; this.s.kaydet(); }
-	yurume(n: number): void { this.s.ayar.otobus.yurume = n; this.s.kaydet(); }
-	aracVeri(d: Record<string, unknown>): void { window.clearTimeout(this.kayit); this.kayit = window.setTimeout(() => { this.s.ayar.veri = JSON.parse(JSON.stringify(d)) as Record<string, unknown>; this.s.kaydet(); }, 600); }
+	yerlesim(l: Ayar['yerlesim']): void { this.s.ayar.yerlesim = l.map((x) => [x[0], x[1]]); this.s.kaydet(this); }
+	araclar(l: string[]): void { for (const k of this.s.ayar.araclar) if (!l.includes(k)) this.s.hizmet.unut(k + '/'); this.s.ayar.araclar = [...l]; this.s.kaydet(this); void this.topla(); }
+	ligler(l: string[]): void { this.s.ayar.ligler = [...l]; this.s.kaydet(this); }
+	yurume(n: number): void { this.s.ayar.otobus.yurume = n; this.s.kaydet(this); }
+	aracVeri(d: Record<string, unknown>): void { window.clearTimeout(this.kayit); this.kayit = window.setTimeout(() => { this.s.ayar.veri = d; this.s.kaydet(this); }, 600); }
 }

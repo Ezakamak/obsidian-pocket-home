@@ -4,7 +4,7 @@
  * Yarış hafta sonunun ayrıntısı ayarlar() yuvasında çizilir: üst çubuktaki geri düğmesi ve başlık kendiliğinden çalışır (kartın seçilecek ayarı yok).
  */
 import { _t } from '../dil.ts';
-import { KALIR, anahtarOku, gomulu, idmanOku, kazanan, kazananOku, pistBul, pistYolu, puanOku, simdi, siralamaOku, sonPuan, sonucOku, takim, takimlar, takvimOku, tazelik } from '../veri/f1.ts';
+import { KALIR, anahtarOku, gomulu, idmanOku, kazanan, kazananOku, kesin, pistBul, pistYolu, puanOku, simdi, siralamaOku, sonPuan, sonucOku, takim, takimlar, takvimOku, tazelik } from '../veri/f1.ts';
 const DK = 6e4, SA = 36e5, GUN = 864e5;
 const DEPO = 'https://raw.githubusercontent.com/sportstimes/f1/main/_db/f1/', DEPO2 = 'https://cdn.jsdelivr.net/gh/sportstimes/f1@main/_db/f1/', JOL = 'https://api.jolpi.ca/ergast/f1/', OF = 'https://api.openf1.org/v1/';
 /* Jolpica kendini tanıtan istemci ister */
@@ -54,13 +54,13 @@ export const f1 = {
 			const no = a.deger[k];
 			return no ? iste(`idman/${h.yil}/${h.slug}/${k}`, (d) => tazelik(n, s.b, !!d?.l.length), async (al) => { const m = await al(`${OF}session_result?session_key=${no}`, { bos: [404] }); return idmanOku(m, m ? await al(`${OF}drivers?session_key=${no}`, { bos: [404] }) : ''); }, { bicim: 1 }) : { ...a, deger: { l: [], hiz: null } };
 		};
-		const kazananlar = (yil, D) => { const son = D.l.filter((h) => h.yil === yil && !h.iptal && h.gp.b <= D.n).at(-1); return son || yil < D.y0 ? iste(`kazanan/${yil}`, (d) => (son ? tazelik(D.n, son.gp.b, !!kazanan(d, son)) : 180 * GUN), async (al) => kazananOku(await al(jol(`${yil}/results/1`), UA)), { bicim: 1 }) : { deger: [], zaman: 0, hata: false }; };
+		const kazananlar = (yil, D) => { const son = D.l.filter((h) => h.yil === yil && !h.iptal && h.gp.b <= D.n).at(-1); return son || yil < D.y0 ? iste(`kazanan/${yil}`, (d, z) => (yil < D.y0 ? (kesin(yil, z) ? 180 * GUN : 0) : tazelik(D.n, son.gp.b, !!kazanan(d, son))), async (al) => kazananOku(await al(jol(`${yil}/results/1`), UA)), { bicim: 1 }) : { deger: [], zaman: 0, hata: false }; };
 		/** Puan durumu; yeni sezonun ilk sonuçları gelene dek geçen sezonunki, yılı yazılarak. */
 		const puan = (ne, D) => {
-			const cek = (yil) => { const o = yil === D.y0 ? D.son : null; return { yil, ...iste(`puan/${yil}/${ne}`, (d, z) => (!o ? 30 * GUN : o.s.k === 'sprint' ? (D.n - o.s.b < 8 * SA && z < o.s.b + 3 * SA ? 45 * DK : 6 * SA) : Math.min(tazelik(D.n, o.s.b, (d?.tur ?? 0) >= o.h.tur), 7 * GUN)), async (al) => puanOku(await al(jol(`${yil}/${ne === 'surucu' ? 'driver' : 'constructor'}standings`), UA)), { bicim: 1 }) }; };
+			const cek = (yil) => { const o = yil === D.y0 ? D.son : null; return { yil, ...iste(`puan/${yil}/${ne}`, (d, z) => (!o ? (kesin(yil, z) ? 30 * GUN : 0) : o.s.k === 'sprint' ? (D.n - o.s.b < 8 * SA && z < o.s.b + 3 * SA ? 45 * DK : 6 * SA) : Math.min(tazelik(D.n, o.s.b, (d?.tur ?? 0) >= o.h.tur), 7 * GUN)), async (al) => puanOku(await al(jol(`${yil}/${ne === 'surucu' ? 'driver' : 'constructor'}standings`), UA)), { bicim: 1 }) }; };
 			const s = cek(D.puanYili), r = s.deger && !s.deger.l.length ? cek(D.puanYili - 1) : s, l = D.l.filter((h) => h.yil === r.yil).length ? D.l : gomulu(r.yil) ?? [], son = l.filter((h) => h.yil === r.yil && !h.iptal).at(-1);
-			/* sezon bitti mi: takvimdeki son yarış tabloya girmiş mi */
-			return { ...r, bitti: r.yil < D.y0 || (!!son && D.n > son.gp.b && (r.deger?.tur ?? 0) >= son.tur) };
+			/* sezon bitti mi: tablo yıl bittikten sonra mı alınmış, ya da takvimdeki son yarış tabloya girmiş mi */
+			return { ...r, bitti: kesin(r.yil, r.zaman) || (!!son && D.n > son.gp.b && (r.deger?.tur ?? 0) >= son.tur) };
 		};
 		const suruculer = (D) => {
 			const s = puan('surucu', D);
@@ -102,14 +102,16 @@ export const f1 = {
 			const D = durum(), h = D.hafta, big = z !== 's';
 			if (!h) return `${y.zemin()}<b class="f1-b">${_t('Formula 1')}</b><strong class="m f1-d">${D.s.deger ? _t('Sezon bitti') : D.s.hata ? _t('Takvim alınamadı') : _t('Takvim geliyor')}</strong>`;
 			const ad = gpAd(h), s = D.seans, o = OT()[s.k];
+			/* pist, yazıdan kalan yere sığar: genişte sağdaki sütun, küçükte adla sayacın arası */
+			const govde = (ust, sayac, alt, ciz = true) => (big ? `<div class="f1-e w"><div><b class="f1-b">${ad}</b>${ust}${sayac}</div>${pist(h, 'w')}<span class="f1-a">${alt}</span></div>` : `<div class="f1-e s"><b class="f1-b">${ad}</b>${ust}${ciz ? pist(h, 's') : ''}${sayac}<span class="f1-a">${alt}</span></div>`);
 			if (D.asama === 'sonuc') {
 				const r = sonuc(h, 'gp', D.n).deger?.l;
 				if (r?.length > 2) return `${y.zemin(takim(r[0]).renk)}<div class="f1-w ${big ? 'w' : 's'}"><div><b class="f1-b">${ad}</b>${big ? `<span class="f1-a">${_t('Yarış sonucu')}</span><strong class="m">${esc(r[0].soyad)}</strong><span class="f1-a">${esc(takim(r[0]).ad)}</span>` : ''}</div>${kursu(r, big ? 'w' : 's')}</div>`;
-				return `${y.zemin()}${pist(h, big ? 'w' : 's')}<b class="f1-b">${ad}</b><strong class="m f1-d">${_t('Yarış bitti')}</strong><span class="f1-a">${_t('Sonuç bekleniyor')}</span>`;
+				return y.zemin() + govde('', `<strong class="m f1-d">${_t('Yarış bitti')}</strong>`, _t('Sonuç bekleniyor'));
 			}
-			if (D.asama === 'uzak') return `${y.zemin()}${pist(h, big ? 'w' : 's')}<b class="f1-b">${ad}</b>${big ? `<span class="f1-a">${_t('{0}. yarış', h.tur)} · ${tarihler(h)}</span>` : ''}<strong class="f1-d">${kalan(s.t - D.n, big)}</strong><span class="f1-a">${big ? `${o[0]} · ${y.tarih(s.t)} ${y.saat(s.t)}` : `${o[1]} · ${y.tarih(s.t, { day: 'numeric', month: 'short' })}`}</span>`;
+			if (D.asama === 'uzak') return y.zemin() + govde(big ? `<span class="f1-a">${_t('{0}. yarış', h.tur)} · ${tarihler(h)}</span>` : '', `<strong class="f1-d">${kalan(s.t - D.n, big)}</strong>`, big ? `${o[0]} · ${y.tarih(s.t)} ${y.saat(s.t)}` : `${o[1]} · ${y.tarih(s.t, { day: 'numeric', month: 'short' })}`);
 			const an = D.asama === 'oturum', sayac = an ? `<strong class="m f1-d">${o[0]}</strong>` : `<strong class="m f1-d">${y.geri(s.t)}</strong>`, alt = an ? `<span class="lv">${_t('Şu an · planlanan bitiş {0}', y.saat(s.b))}</span>` : big ? _t('{0} başlıyor', o[0]) : `${o[1]} · ${kisaGun(s.t)} ${y.saat(s.t)}`;
-			return big ? `${y.zemin()}${pist(h, 'k')}<b class="f1-b">${ad}</b>${sayac}<span class="f1-a">${alt}</span>${serit(h, D)}` : `${y.zemin()}${pist(h, 's')}<b class="f1-b">${ad}</b>${an ? `<span class="f1-a lv">${_t('Şu an')}</span>` : ''}${sayac}<span class="f1-a">${an ? _t('Planlanan bitiş {0}', y.saat(s.b)) : alt}</span>`;
+			return y.zemin() + (big ? `<div class="f1-e h">${pist(h, 'k')}<b class="f1-b">${ad}</b>${sayac}<span class="f1-a">${alt}</span>${serit(h, D)}</div>` : govde(an ? `<span class="f1-a lv">${_t('Şu an')}</span>` : '', sayac, an ? _t('Planlanan bitiş {0}', y.saat(s.b)) : alt, /* iki satırlık oturum adı piste yer bırakmaz */ !an || o[0].length < 13));
 		};
 
 		/* ---- ekran ---- */

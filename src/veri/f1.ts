@@ -89,6 +89,9 @@ export const sonPuan = (l: Hafta[], n: number): { h: Hafta; s: Seans } | null =>
 /** Sonuç ne sıklıkla sorulur. b: olayın planlanan bitişi, geldi: sonuç elde mi. Yeni sonuç sonradan ceza ile değişebilir. */
 export const tazelik = (n: number, b: number, geldi: boolean): number => { const g = n - b; return geldi ? (g < 3 * GUN ? 6 * SA : g < 14 * GUN ? 2 * GUN : 180 * GUN) : g < 12 * SA ? 15 * DK : g < 3 * GUN ? 2 * SA : 12 * SA; };
 
+/** Yılın listesi (puan durumu, kazananlar) ne zaman alınmışsa ona göre kesindir: yıl içinde alınanda son yarış ya da sonradan verilen ceza eksik olabilir. zaman: kaydın alındığı an */
+export const kesin = (yil: number, zaman: number): boolean => zaman >= Date.UTC(yil + 1, 0, 1);
+
 /* ---- sonuçlar (Jolpica) ---- */
 /** sira: sıralamada. Ötekiler sıralama dışı: çekildi, start almadı, diskalifiye. */
 export type Bitis = 'sira' | 'cekildi' | 'yok' | 'disk';

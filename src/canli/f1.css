@@ -2,20 +2,21 @@
 .f1-p{overflow:visible;display:block;fill:none;stroke-linejoin:round;stroke-linecap:round}
 .f1-p path{vector-effect:non-scaling-stroke;stroke:#0b1020;stroke-opacity:.42;stroke-width:11px}.f1-p path+path{stroke:#fff;stroke-opacity:1;stroke-width:4px}
 /* ana ekran kartı */
-.go .f1-p{position:absolute}
-.go .f1-p.w{right:20px;top:16px;width:150px;height:126px}
-.go .f1-p.s{right:14px;top:40px;width:68px;height:56px}.go .f1-p.s path,.go .f1-p.k path{stroke-width:8px}.go .f1-p.s path+path,.go .f1-p.k path+path{stroke-width:3px}
-.go .f1-p.k{right:18px;top:14px;width:92px;height:64px}
+.f1-e{container-type:inline-size;display:flex;flex-direction:column;height:100%}
+.f1-e.w{display:grid;grid-template:minmax(0,1fr) auto/auto minmax(72px,1fr);column-gap:12px}.f1-e.w>div{display:flex;flex-direction:column;min-width:0}.f1-e.w>.f1-a{grid-column:1/-1}.f1-e.w:not(:has(svg)){grid-template-columns:minmax(0,1fr)}
+.go .f1-p.w{width:100%;height:100%;max-width:150px;justify-self:end}
+.go .f1-p.s{flex:0 1 56px;min-height:0;width:68px;margin:3px -2px 0 auto}.f1-p.s+.f1-d:not(.m){margin-top:max(-18px,72px - 70cqw)}.f1-e.s .f1-b{flex:none;font-size:min(18px,16cqw)}.go .f1-p.s path,.go .f1-p.k path{stroke-width:8px}.go .f1-p.s path+path,.go .f1-p.k path+path{stroke-width:3px}
+.go .f1-p.k{position:absolute;right:2px;top:-1px;width:min(92px,30cqw);height:64px}
 .f1-b{position:relative;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;max-width:100%;font-size:18px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
 .f1-a{font-size:13.5px;font-weight:600;opacity:.92}
-.wd .f1-d{margin:auto 0 2px}.wd .f1-d u{text-decoration:none;font-size:19px;font-weight:650;letter-spacing:-.02em;margin:0 8px 0 4px}
-.wd .f1-d:not(.m){font-size:50px;font-weight:650}
-.wd.w:has(.f1-p) .f1-b{max-width:58%}.wd:has(.f1-g) .f1-b{-webkit-line-clamp:1}
+.wd .f1-d{margin:auto 0 2px}.wd .f1-d u{text-decoration:none;font-size:.38em;font-weight:650;letter-spacing:-.02em;margin:0 .42em 0 .21em}.wd .f1-d u:last-child{margin-right:0}
+.wd .f1-d:not(.m){font-size:50px;font-weight:650}.wd .f1-e.w .f1-d:not(.m){font-size:min(50px,14.8cqw)}.wd .f1-e.h .f1-d{font-size:min(25px,9cqw)}.wd .f1-e.s .f1-d.m{font-size:min(25px,17.5cqw)}
+.f1-e.h{position:relative}.f1-e.h .f1-b{max-width:58%}.wd:has(.f1-g) .f1-b{-webkit-line-clamp:1}
 .wd.w[data-k=f1]:has(.f1-g){height:178px}
-.f1-g{display:grid;gap:10px;margin:auto -4px 0}.f1-g small{display:block;font-size:11.5px;font-weight:650;opacity:.8;margin:0 0 3px 6px}
-.f1-g p{display:flex;gap:3px;margin:0}.f1-g p span{flex:1;padding:5px 2px;border-radius:12px;background:#0b142638;text-align:center;line-height:1.15}.f1-g b{display:block;font-size:14.5px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.f1-g em{display:block;font-size:10.5px;font-weight:600;letter-spacing:-.02em;white-space:nowrap;overflow:hidden}
+.f1-g{container-type:inline-size;display:grid;gap:10px;margin:auto -4px 0}.f1-g small{display:block;font-size:11.5px;font-weight:650;opacity:.8;margin:0 0 3px 6px}
+.f1-g p{display:flex;gap:3px;margin:0}.f1-g p span{flex:1;padding:5px 2px;border-radius:12px;background:#0b142638;text-align:center;line-height:1.15}.f1-g b{display:block;font-size:14.5px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.f1-g em{display:block;font-size:min(10.5px,3.7cqw);font-weight:600;letter-spacing:-.02em;white-space:nowrap;overflow:hidden}
 .f1-g .z{opacity:.62}.f1-g .n,.f1-g .v{background:#fff;color:#28304a;text-shadow:none}
-.f1-w{display:grid;height:100%}.f1-w.w{grid-template-columns:minmax(0,1fr) 186px;gap:12px}.f1-w>div:first-child{display:flex;flex-direction:column;align-items:flex-start}.f1-w strong{margin:auto 0 1px}
+.f1-w{container-type:inline-size;display:grid;height:100%}.f1-w.w{grid-template-columns:minmax(0,1fr) auto;gap:12px}.f1-w .f1-k.w{width:min(186px,54cqw)}.wd .f1-w.w strong{font-size:min(25px,7.7cqw);overflow-wrap:anywhere}.f1-w>div:first-child{display:flex;flex-direction:column;align-items:flex-start}.f1-w strong{margin:auto 0 1px}
 /* kürsü */
 .f1-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;align-items:end;text-align:center}
 .f1-k>div{display:flex;flex-direction:column;align-items:center}.f1-k b{font-weight:700;letter-spacing:-.01em;font-size:15px;max-width:calc(100% + 6px);margin:0 -3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.f1-k small{font-size:12px;font-weight:600;opacity:.9;font-variant-numeric:tabular-nums}

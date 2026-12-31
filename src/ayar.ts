@@ -19,6 +19,17 @@ export const VARSAYILAN: Ayar = {
 };
 const ESKI: Record<string, string[]> = { birim: ['doviz'], abone: ['liste'], fiyat: ['liste'], dinle: ['liste'], tally: ['skor'], satranc: ['analiz'], krono: ['zaman'], say: ['zaman'], pomo: ['zaman'], sinav: [], ders: [], hata: [], nefes: [], cark: [], ortak: [] };
 const nesne = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+/** Yarım yazı ve çalışan sayaç bu cihazındır. */
+const YEREL = new Set(['fm', 'tm']), ayni = (a: unknown, b: unknown): boolean => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+/** Araç verisi dışarıda değişti: dosyadaki alınır, burada değişip henüz yazılmamış olan (taban'dan farklı) kalır. yerel yerinde güncellenir, açık ekranlar onu paylaşır. */
+export function veriBirles(yerel: Record<string, unknown>, taban: Record<string, unknown>, dis: Record<string, unknown>, ic = false): void {
+	for (const k of new Set([...Object.keys(yerel), ...Object.keys(dis)])) {
+		if (!ic && (YEREL.has(k) || !(k in dis))) continue;
+		const a = yerel[k], b = taban[k], d = dis[k];
+		if (!ic && nesne(a) && nesne(d)) veriBirles(a, nesne(b) ? b : {}, d, true);
+		else if (ayni(a, b)) { if (k in dis) yerel[k] = d; else delete yerel[k]; }
+	}
+}
 /** Kayıtlı veriyi varsayılanla birleştirir; türü tutmayan alan varsayılana döner, bozuk dosya eklentiyi açılmaz yapmaz. */
 export function ayarOku(ham: unknown): Ayar {
 	const o = structuredClone(VARSAYILAN), h = nesne(ham) ? ham : {}, m = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);

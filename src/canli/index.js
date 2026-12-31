@@ -12,6 +12,8 @@
  *   form        { ad() }     y.form('ad', …) gönderilince
  *   sonra(kap)  (isteğe bağlı) ekran her çizilince; ayril() ekran kapanınca; tik() saniyede on kez, yalnız ekran açıkken
  *   kartTik()   (isteğe bağlı) saniyede on kez, hiçbir araç açık değilken: ana ekran kartının kendi hareketi
+ *   uyan()      (isteğe bağlı) bağlantı gelince ya da uygulama öne gelince: kartın kendi beklemesi varsa kısalır (hizmetinki kendiliğinden kısalır)
+ * Kullanıcının başlatmadığı çizim x.ciz() ile istenir: yazarken, taşırken, düzenlerken bekler. y.paint() yalnız dokunuşun karşılığıdır.
  */
 import { _t } from '../dil.ts';
 import { namaz } from './namaz.js';
@@ -56,8 +58,9 @@ export function canliKur(x) {
 			let yeni = false;
 			x.$$('[data-gs]', x.c).forEach((e) => { const t = +e.dataset.gs, v = M.namaz.y.sure(t - Date.now(), e.dataset.gb); if (e.textContent !== v) e.textContent = v; if (t <= Date.now() && !bitti.has(t)) { bitti.add(t); yeni = true; } });
 			if (id) M[id]?.tik?.(); else for (const q of Object.values(M)) q.kartTik?.();
-			if (yeni) x.paint();
+			if (yeni) x.ciz();
 		},
+		uyan() { for (const q of Object.values(M)) q.uyan?.(); },
 		kapat() { for (const q of Object.values(M)) q.ayril?.(); },
 	};
 }

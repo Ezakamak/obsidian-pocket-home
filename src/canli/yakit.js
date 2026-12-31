@@ -22,10 +22,22 @@ export const yakit = {
 
 		/* ---- veri ---- */
 		const elle = y.yeniden;
+		/**
+		 * Cihazın kendi okumaları, ayar dosyasına yazılmaz: sn son istek anı, tr Türkiye ortalaması, gc marka, lg LPG geçmişi.
+		 * 0.6'dan önce ayardaydı: buraya taşınır, ayardan kullanıcının sonraki kaydında düşer.
+		 */
+		const gecmis = () => {
+			const D = y.D, eski = ['sn', 'tr', 'gc', 'lg'].filter((k) => D[k] !== undefined);
+			let g = y.sakli('gecmis');
+			if (!g || typeof g !== 'object') { g = Object.fromEntries(eski.filter((k) => D[k] && typeof D[k] === 'object').map((k) => [k, D[k]])); y.sakla('gecmis', g); }
+			for (const k of eski) delete D[k];
+			return g;
+		};
 		/* bağlantı yokken istek EPDK'ya varmamıştır: "Yeniden dene" beklemez; öbür hatalarda dakika dolunca gider */
-		y.yeniden = (en) => { for (const k of Object.values(KAPI)) k.acilis = k.ulasmadi ? 0 : Math.min(k.acilis ?? 0, (k.son ?? 0) + ARA); elle(en); };
+		const kapiAc = () => { for (const k of Object.values(KAPI)) k.acilis = k.ulasmadi ? 0 : Math.min(k.acilis ?? 0, (k.son ?? 0) + ARA); };
+		y.yeniden = (en) => { kapiAc(); elle(en); };
 		const hic = async () => null;
-		/** taze: ms ya da (eldeki sonuç) => ms. sorgu: gidecek istek, coz: metin → sonuç, sakla: sonucu geçmişe yazar. */
+		/** taze: ms ya da (eldeki sonuç) => ms. sorgu: gidecek istek, coz: metin → sonuç, sakla(sonuç, geçmiş): sonucu geçmişe yazar. */
 		const iste = (ad, taze, sorgu, coz, sakla, omur = 2 * GUN) => {
 			/* sonsuz tazelik: istek göndermeden eldekini okur */
 			const k = KAPI[ad[0]], eldeki = y.oku(ad, { taze: Infinity, bekle: Infinity, omur, bicim: 1 }, hic);
@@ -33,40 +45,42 @@ export const yakit = {
 			return y.oku(ad, { taze: eldeki.deger === null ? 0 : typeof taze === 'function' ? taze(eldeki) : taze, bekle: ARA, omur, bicim: 1 }, async (al) => {
 				const t = Date.now();
 				let geldi = false;
-				ucus = true; k.son = t; k.acilis = t + ARA; (y.D.sn ??= {})[ad[0]] = t;
+				ucus = true; k.son = t; k.acilis = t + ARA;
+				/* yanıt gelmeden uygulama kapanırsa da dakika sayılır */
+				{ const g = gecmis(); (g.sn ??= {})[ad[0]] = t; y.sakla('gecmis', g); }
 				try {
 					const s = sorgu(), m = await al(s.url, { govde: s.govde, tur: s.tur, baslik: s.baslik, tekrar: false, sure: 25000 });
 					geldi = true;
 					const r = coz(m);
 					if (r === null) throw new Error(_t('yanıt okunamadı'));
 					k.hata = 0; k.ulasmadi = false;
-					sakla?.(r);
+					if (sakla) { const g = gecmis(); sakla(r, g); y.sakla('gecmis', g); }
 					return r;
 				} catch (e) {
-					k.hata = (k.hata ?? 0) + 1; k.ulasmadi = !geldi && !/^HTTP/.test(e?.message) && e?.message !== _t('zaman aşımı');
+					k.hata = (k.hata ?? 0) + 1; k.ulasmadi = !geldi && !/^(HTTP|iptal)/.test(e?.message) && e?.message !== _t('zaman aşımı');
 					k.acilis = t + Math.min(15 * DK, ARA * 2 ** (k.hata - 1));
 					throw e;
-				} finally { ucus = false; y.kaydet(); }
+				} finally { ucus = false; }
 			});
 		};
 		const lpgOzet = (l) => { const o = { [IL]: orta(l.map((q) => q[2])) }; for (const q of l) if (q[0] in MARKA) o[q[0]] = q[2]; return o; };
-		const lpgYaz = (kod, g, l) => { const D = y.D; D.lg ??= {}; D.lg[kod] = buda({ ...D.lg[kod], [g]: lpgOzet(l) }, bugun()); };
-		const lpgGunu = (kod, g) => iste(`l/${kod}/${g}`, GUN, () => lpgSor(kod, g), (m) => { const l = lpgOku(m); return l && { g, l }; }, (r) => lpgYaz(kod, g, r.l));
-		const bulten = (g) => iste(`b/${g}`, g === bugun() ? SA : GUN, () => bultenSor(g), bultenOku, (r) => { if (r.length) y.D.tr = buda({ ...y.D.tr, [g]: r }, bugun()); });
+		const lpgYaz = (G, kod, g, l) => { G.lg ??= {}; G.lg[kod] = buda({ ...G.lg[kod], [g]: lpgOzet(l) }, bugun()); };
+		const lpgGunu = (kod, g) => iste(`l/${kod}/${g}`, GUN, () => lpgSor(kod, g), (m) => { const l = lpgOku(m); return l && { g, l }; }, (r, G) => lpgYaz(G, kod, g, r.l));
+		const bulten = (g) => iste(`b/${g}`, g === bugun() ? SA : GUN, () => bultenSor(g), bultenOku, (r, G) => { if (r.length) G.tr = buda({ ...G.tr, [g]: r }, bugun()); });
 		/** Ekranda gösterilecek her şey. ekran: false iken yalnız kart için gerekenler istenir. */
 		function veri(ekran) {
-			const D = y.D, kod = D.il, b = bugun(), dun = gunEkle(b, -1);
+			const D = y.D, G = gecmis(), kod = D.il, b = bugun(), dun = gunEkle(b, -1);
 			/* uygulama kapanıp hemen açılsa da dakika kuralı sürer */
-			for (const [k, t] of Object.entries(D.sn ?? {})) if (KAPI[k] && KAPI[k].acilis === undefined && t <= Date.now()) KAPI[k].acilis = t + ARA;
+			for (const [k, t] of Object.entries(G.sn ?? {})) if (KAPI[k] && KAPI[k].acilis === undefined && t <= Date.now()) KAPI[k].acilis = t + ARA;
 			/* fiyatlar gece değişir: bugününki gelene kadar iki saatte bir, geldikten sonra seyrek bakılır */
-			const ps = iste(`p/${kod}`, (s) => (s.deger.g < b ? (bugun(s.zaman) < b ? SA : 2 * SA) : 12 * SA), () => petrolSor(kod), (m) => { const p = petrolOku(m); return p && { ...p, g: gecerli(p.g, bugun()) }; }, (p) => { D.gc ??= {}; D.gc[kod] = gecmisEkle(D.gc[kod] ?? [], p.g, ozet(p.l, D.mk)); }, 7 * GUN);
+			const ps = iste(`p/${kod}`, (s) => (s.deger.g < b ? (bugun(s.zaman) < b ? SA : 2 * SA) : 12 * SA), () => petrolSor(kod), (m) => { const p = petrolOku(m); return p && { ...p, g: gecerli(p.g, bugun()) }; }, (p, H) => { H.gc ??= {}; H.gc[kod] = gecmisEkle(H.gc[kod] ?? [], p.g, ozet(p.l, D.mk)); }, 7 * GUN);
 			/* bugünün LPG listesi alınamadıysa sıradaki istek dünkünedir; yoksa hep bugün denenir */
-			if (KAPI.l.hata % 2 && !D.lg?.[kod]?.[dun]) lpgGunu(kod, dun);
-			const ls = iste(`l/${kod}`, (s) => (s.deger.g < b ? SA : 12 * SA), () => lpgSor(kod, bugun()), (m) => { const l = lpgOku(m); return l && { g: bugun(), l }; }, (r) => lpgYaz(kod, r.g, r.l), 7 * GUN);
-			if (!D.tr?.[b]) bulten(b);
-			if (!D.tr?.[dun]) bulten(dun);
-			const ld = D.lg?.[kod]?.[dun] && ls.deger ? ls : lpgGunu(kod, dun);
-			if (ekran && ps.deger) { for (const g of eksikGunler(Object.keys(D.tr ?? {}), b)) bulten(g); if (T.yk === 'l') for (const g of eksikGunler(Object.keys(D.lg?.[kod] ?? {}), b)) lpgGunu(kod, g); }
+			if (KAPI.l.hata % 2 && !G.lg?.[kod]?.[dun]) lpgGunu(kod, dun);
+			const ls = iste(`l/${kod}`, (s) => (s.deger.g < b ? SA : 12 * SA), () => lpgSor(kod, bugun()), (m) => { const l = lpgOku(m); return l && { g: bugun(), l }; }, (r, H) => lpgYaz(H, kod, r.g, r.l), 7 * GUN);
+			if (!G.tr?.[b]) bulten(b);
+			if (!G.tr?.[dun]) bulten(dun);
+			const ld = G.lg?.[kod]?.[dun] && ls.deger ? ls : lpgGunu(kod, dun);
+			if (ekran && ps.deger) { for (const g of eksikGunler(Object.keys(G.tr ?? {}), b)) bulten(g); if (T.yk === 'l') for (const g of eksikGunler(Object.keys(G.lg?.[kod] ?? {}), b)) lpgGunu(kod, g); }
 			/* gece yarısından sonra bugünün LPG listesi henüz yoksa dünkü, günüyle gösterilir */
 			const ln = ls.deger ? ls : ld.deger ? { ...ld, hata: ls.hata } : ls, p = ps.deger, l = ln.deger?.l ?? [], kim = p?.l.some((q) => q[0] === D.mk) ? D.mk : '';
 			return { kod, b, ps, ls: ln, p, l, kim, g: p?.g ?? b, lg: ln.deger?.g ?? b };
@@ -81,7 +95,7 @@ export const yakit = {
 		 * tr: benzin ve motorin Türkiye ortalamasından, g: hangi günün değişimi.
 		 */
 		const fark = (v) => {
-			const D = y.D, tr = D.tr ?? {}, lg = D.lg?.[v.kod] ?? {}, k = v.kim || IL, lk = lpgKim(k), e = onceki(D.gc?.[v.kod] ?? [], k, v.g), f = fiyat(v), dun = gunEkle(v.g, -1), r = { b: null, m: null, l: null, g: v.g, tr: false };
+			const G = gecmis(), tr = G.tr ?? {}, lg = G.lg?.[v.kod] ?? {}, k = v.kim || IL, lk = lpgKim(k), e = onceki(G.gc?.[v.kod] ?? [], k, v.g), f = fiyat(v), dun = gunEkle(v.g, -1), r = { b: null, m: null, l: null, g: v.g, tr: false };
 			if (e && e.g === dun && f.b && f.m && e.f[0] && e.f[1]) { r.b = f.b - e.f[0]; r.m = f.m - e.f[1]; }
 			else { const g = [v.g, dun].find((q) => tr[q] && tr[gunEkle(q, -1)]); if (g) { const a = tr[g], z = tr[gunEkle(g, -1)]; r.b = a[0] - z[0]; r.m = a[1] - z[1]; r.g = g; r.tr = true; } }
 			const a = lg[r.g]?.[lk], z = lg[gunEkle(r.g, -1)]?.[lk];
@@ -98,7 +112,7 @@ export const yakit = {
 		const markaAd = (v) => (v.kim ? v.p.l.find((q) => q[0] === v.kim)[1] : _t('İl geneli'));
 
 		/* ---- ana ekran kartı ---- */
-		const sacak = (a, b = '') => `<i class="yakit-z"></i><span class="yakit-s"><b>${a}</b>${b ? `<small>${b}</small>` : ''}</span>`;
+		const sacak = (a, b = '', cls = '') => `<i class="yakit-z"></i><span class="yakit-s ${cls}"><b>${a}</b>${b ? `<small>${b}</small>` : ''}</span>`;
 		const bosKart = (bas, b, alt) => `${sacak(bas)}<strong class="m yakit-bs">${b}</strong><span class="yakit-ba">${alt}</span>`;
 		const kart = (z) => {
 			if (!y.D.il) return bosKart(_t('Akaryakıt'), _t('İlini seç|yakıt'), z === 'w' ? _t('Benzin, motorin ve LPG fiyatları burada görünür') : _t('Fiyatlar burada görünür'));
@@ -107,7 +121,9 @@ export const yakit = {
 			const f = fiyat(v), d = fark(v), eski = v.g < v.b ? gunAd(v.g) : '', mk = v.kim ? esc(markaAd(v)) : '';
 			if (z === 'w') { const l = YK.filter((q) => f[q]); return `${sacak(ad, eski || mk || _t('İl geneli'))}<span class="yakit-u${l.length < 3 ? ' yakit-iu' : ''}">${l.map((q) => `<span class="yakit-t" style="--y:${RENK[q]}"><small>${AD[q]()}</small>${buyuk(f[q])}${degisim(d[q])}</span>`).join('')}</span>`; }
 			const ilk = f[y.D.yk] ? y.D.yk : 'b', son = ilk === 'b' ? 'm' : 'b';
-			return `${sacak(eski || mk || ad)}<span class="yakit-t yakit-tek" style="--y:${RENK[ilk]}"><small>${AD[ilk]()}</small>${buyuk(f[ilk] ?? 0)}${degisim(d[ilk])}</span>${f[son] ? `<span class="yakit-a${f[son] >= 10000 ? ' yakit-uz' : ''}" style="--y:${RENK[son]}"><small>${AD[son]()}</small><b>${tl(f[son])}</b></span>` : ''}`;
+			/* İstanbul'da fiyat yakaya göre değişir: önce yaka yazılır, dar kartta sığmayan il adı gizlenir */
+			const [ilad, yaka] = ad.split(', ');
+			return `${eski || mk || !yaka ? sacak(eski || mk || ad) : sacak(yaka, ilad, 'yakit-sy')}<span class="yakit-t yakit-tek" style="--y:${RENK[ilk]}"><small>${AD[ilk]()}</small>${buyuk(f[ilk] ?? 0)}${degisim(d[ilk])}</span>${f[son] ? `<span class="yakit-a${f[son] >= 10000 ? ' yakit-uz' : ''}" style="--y:${RENK[son]}"><small>${AD[son]()}</small><b>${tl(f[son])}</b></span>` : ''}`;
 		};
 
 		/* ---- ekran ---- */
@@ -138,10 +154,10 @@ export const yakit = {
 
 		/* ---- değişim: son dört hafta ---- */
 		const cizgi = (v) => {
-			const D = y.D, i = T.yk === 'b' ? 0 : 1, lg = D.lg?.[v.kod] ?? {}, ilk = gunEkle(v.b, -28), lk = lpgKim(v.kim || IL), icinde = (l) => l.filter((q) => q[1] && q[0] >= gunEkle(ilk, -2) && q[0] <= v.b).sort((a, b) => a[0].localeCompare(b[0]));
+			const G = gecmis(), i = T.yk === 'b' ? 0 : 1, lg = G.lg?.[v.kod] ?? {}, ilk = gunEkle(v.b, -28), lk = lpgKim(v.kim || IL), icinde = (l) => l.filter((q) => q[1] && q[0] >= gunEkle(ilk, -2) && q[0] <= v.b).sort((a, b) => a[0].localeCompare(b[0]));
 			const dizi = (k) => icinde(Object.entries(lg).map(([g, o]) => [g, o[k]]));
 			if (T.yk === 'l') { const a = dizi(IL), b = v.kim ? dizi(lk) : []; return b.length > 1 ? [[markaAd(v), b], [_t('İl geneli'), a]] : [[_t('İl geneli'), a]]; }
-			const tr = icinde(Object.entries(D.tr ?? {}).map(([g, f]) => [g, f[i]])), kendi = icinde(seri(D.gc?.[v.kod] ?? [], v.kim || IL, i));
+			const tr = icinde(Object.entries(G.tr ?? {}).map(([g, f]) => [g, f[i]])), kendi = icinde(seri(G.gc?.[v.kod] ?? [], v.kim || IL, i));
 			/* markanın kendi çizgisi, birkaç günlük okuma birikince */
 			return kendi.length > 2 && gunFark(kendi.at(-1)[0], kendi[0][0]) >= 3 ? [[_t('Türkiye ortalaması'), tr], [v.kim ? markaAd(v) : yer(v.kod), kendi]] : [[_t('Türkiye ortalaması'), tr]];
 		};
@@ -186,8 +202,8 @@ export const yakit = {
 		};
 		const suz = (kap, s) => y.$$('.yakit-il .yakit-i', kap).forEach((e) => { e.hidden = !!s.trim() && !e.dataset.ad.includes(y.sade(s)); });
 		const ilSec = (k) => {
-			const D = y.D, tut = (o) => (o ? Object.fromEntries(Object.entries(o).filter(([q]) => +q === k || +q === D.il)) : o);
-			D.gc = tut(D.gc); D.lg = tut(D.lg); D.il = k;
+			const D = y.D, G = gecmis(), tut = (o) => (o ? Object.fromEntries(Object.entries(o).filter(([q]) => +q === k || +q === D.il)) : o);
+			G.gc = tut(G.gc); G.lg = tut(G.lg); y.sakla('gecmis', G); D.il = k;
 			T.ayar = 0; T.tum = 0; y.yaziSil('il'); y.basa();
 		};
 		return {
@@ -210,6 +226,7 @@ export const yakit = {
 				/* seçili marka şeridin görünen yerine gelir; yalnız seçim değişince, elle kaydırma bozulmaz */
 				if (b && T.gor !== (y.D.mk ?? '')) { T.gor = y.D.mk ?? ''; const r = b.getBoundingClientRect(), k = s.getBoundingClientRect(); if (r.right > k.right - 30 || r.left < k.left) s.scrollLeft += r.left - k.left - 20; }
 			},
+			uyan: kapiAc,
 			ayril: () => { T.ng = ''; T.tum = 0; T.gor = null; },
 		};
 	},

@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { veriBirles } from '../src/ayar.ts';
 import { Depo } from '../src/depo.ts';
 import { baslik, duz, sade, varlik } from '../src/veri/html.ts';
 import { ILLER, ilAdi, ilBul } from '../src/veri/iller.ts';
@@ -23,6 +24,15 @@ test('önbellek: süresi geçen ve fazla kayıt atılır, kart kaldırılınca o
 test('önbellek: bozuk saklama alanı çökertmez', () => {
 	const { m, d } = kutu(); m.set('pocket-home-dizin', '{bozuk'); m.set('pocket-home:x', '[]'); assert.equal(d.oku('x', 1), null); d.yaz('x', 1, Date.now(), 1e6, 2); assert.equal(d.oku<number>('x', 1)?.deger, 2);
 	const dolu = new Depo({ al: () => null, yaz: () => { throw Error('dolu'); } }), w = console.warn; console.warn = () => {}; dolu.yaz('x', 1, 1, 1, 1); console.warn = w;
+});
+test('dışarıdan değişen araç verisi: dosyadaki gelir, burada yazılmayı bekleyen kalır', () => {
+	const taban = { yakit: { il: 6, mk: 'po', sn: 1 }, sk: [['Biz', 0]], eczane: { il: 1, ilce: 'A' }, z3: 1 }, y: Record<string, unknown> = structuredClone(taban), ec = y.eczane;
+	/* il burada değişti, sn taşınıp silindi, sinema için boş nesne açıldı */
+	Object.assign(y, { yakit: { il: 34, mk: 'po' }, sinema: {}, fm: { q: 'yarım yazı' }, tm: { sy: 5 } });
+	veriBirles(y, taban, { yakit: { il: 7, mk: 'opet', sn: 2 }, sk: [['Ayşe', 3]], eczane: { il: 1 }, sinema: { bolge: 63 }, epic: { ulke: 'US' }, fm: { q: 'başka' }, tm: { sy: 9 } });
+	assert.deepEqual(y, { yakit: { il: 34, mk: 'opet' }, sk: [['Ayşe', 3]], eczane: { il: 1 }, z3: 1, sinema: { bolge: 63 }, epic: { ulke: 'US' }, fm: { q: 'yarım yazı' }, tm: { sy: 5 } });
+	assert.equal(y.eczane, ec, 'açık ekranın tuttuğu nesne değişmez');
+	const ayni = structuredClone(y); veriBirles(y, structuredClone(y), structuredClone(y)); assert.deepEqual(y, ayni);
 });
 test('sayfa metni ve yer adları', () => {
 	assert.equal(varlik('&Ccedil;ar&#351;&#x131; &amp; &yok; &#0;'), 'Çarşı & &yok; '); assert.equal(duz('<p>Bir<br/> <b>iki</b></p><script>x<1</script>\n&nbsp;üç'), 'Bir\niki\nüç');

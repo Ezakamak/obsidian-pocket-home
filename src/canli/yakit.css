@@ -1,5 +1,6 @@
 .yakit-z{position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background:#0f1a30a6}
 .wd .yakit-s{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 6px;font-size:16px;line-height:20px;white-space:nowrap}.yakit-s b{font-weight:650;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis}.yakit-s small{font-size:14px;font-weight:550;opacity:.82;overflow:hidden;text-overflow:ellipsis;flex:none;max-width:60%}
+.wd .yakit-sy{flex-wrap:wrap;align-content:flex-start;gap:0 10px;height:20px;overflow:hidden}
 .wd strong.yakit-bs{margin:6px 0 4px;font-size:19.5px;line-height:1.15;letter-spacing:-.02em}.wd.w strong.yakit-bs{font-size:25px}.yakit-ba{font-size:14px}.wd.w .yakit-ba{font-size:15px}
 @media(max-width:350px){.wd:not(.w) strong.yakit-bs{font-size:15px;letter-spacing:-.03em}.wd:not(.w) .yakit-ba{font-size:13px}}
 /* her yakıt bir sütun, adının başında tabancasının rengi */
@@ -19,7 +20,7 @@
 .wd .yakit-tek{container-type:inline-size;padding:0;flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;align-items:center;column-gap:6px}
 .yakit-t>small{display:flex;align-items:center;gap:6px}.yakit-tek>small{gap:min(6px,4.4cqw);font-size:min(14px,12cqw)}.yakit-t>small:before,.yakit-a small:before{content:"";width:9px;height:9px;border-radius:3px;background:var(--y);flex:none}
 .yakit-tek .yakit-f{grid-area:2/1/3/3;font-size:min(56px,50cqw);margin-top:2px}.yakit-tek .yakit-f.yakit-uz{font-size:min(43px,38cqw)}.wd .yakit-tek .yakit-g{margin:0;gap:3px;font-size:min(14px,12cqw)}
-.wd .yakit-a{container-type:inline-size;display:flex;gap:4px;align-items:center;justify-content:space-between;border-top:1px solid #ffffff2b;padding-top:7px;line-height:18px}.yakit-a small{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600}.yakit-a b{font-size:18px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.yakit-a.yakit-uz small{gap:4px;font-size:min(14px,11cqw)}.yakit-a.yakit-uz b{font-size:min(18px,12.8cqw)}
+.wd .yakit-a{container-type:inline-size;display:flex;gap:4px;align-items:center;justify-content:space-between;border-top:1px solid #ffffff2b;padding-top:7px;line-height:18px}.yakit-a small{display:flex;align-items:center;gap:min(6px,4.4cqw);font-size:min(14px,11.6cqw);font-weight:600}.yakit-a b{font-size:min(18px,14.6cqw);font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.yakit-a.yakit-uz small{gap:4px;font-size:min(14px,11cqw)}.yakit-a.yakit-uz b{font-size:min(18px,12.8cqw)}
 /* ekran: telefon dikken tek sütun, depo sonda */
 .yakit-iki{display:flex;flex-direction:column}.yakit-iki>div{display:contents}.yakit-dk{order:1}.yakit-iki .cn-k{order:2}
 .ci .yakit-c{margin-top:0;margin-bottom:12px}.yakit-c button{display:inline-flex;align-items:center;gap:8px}.yakit-c .yakit-r{margin-left:-6px}

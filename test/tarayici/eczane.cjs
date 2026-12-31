@@ -97,6 +97,24 @@ require('./ortak.cjs')(async ({ ac, iyi }) => {
 	iyi('konum yoksa sıra değişmez', [await p.yazi('.eczane-yk'), await adlar(p)], ['Yakına göre sırala', ['Deniz', 'Umut', 'Papatya']]);
 	await p.close();
 
+	/* konum eskir: ana ekran kartı eski konumla sıralamaz, düğme yeniden sorar */
+	p = await ac({ araclar: ['eczane'], veri: V, zaman: '2027-03-14T21:00:00+03:00', izin: { latitude: 37.01, longitude: 35.31 } });
+	await p.evaluate(() => { globalThis.SORU = 0; const g = navigator.geolocation, o = g.getCurrentPosition.bind(g); Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { getCurrentPosition: (ok, no, a) => { SORU++; o((k) => setTimeout(() => ok(k), globalThis.GEC ?? 0), no, { ...a, maximumAge: 0 }); } } }); });
+	const bekle = async (ms = 600) => { await p.waitForTimeout(150); await p.ilerlet(ms); }, evde = async () => { await p.bas('[data-tb]'); await p.keyboard.press('Escape'); await p.ilerlet(600); };
+	await p.git('arac:eczane'); await p.bas('.eczane-yk'); await bekle();
+	iyi('A noktasında en yakın', [/en yakın 10 m Deniz/.test(await p.yazi('.eczane-ha')), await p.evaluate(() => SORU)], [true, 1]);
+	await p.bas('.eczane-yk'); await p.bas('.eczane-yk'); iyi('taze konum yeniden sorulmaz', [await p.evaluate(() => SORU), /en yakın/.test(await p.yazi('.eczane-ha'))], [1, true]);
+	await evde(); await p.context().setGeolocation({ latitude: 37.15, longitude: 35.45 }); await atla(p, 4 * 60e3); await p.ilerlet(20500);
+	iyi('kart eski konumla uzaklık yazmaz', / \d+ m\b|km/.test(await p.yazi(W)), false);
+	await p.git('arac:eczane'); iyi('ekran da eski uzaklığı yazmaz', await p.var_('.eczane-u'), 0);
+	await p.bas('.eczane-yk'); await bekle(); iyi('B noktasında yeniden sorulur', [/en yakın 10 m Gonca/.test(await p.yazi('.eczane-ha')), await p.evaluate(() => SORU)], [true, 2]);
+	await atla(p, 40 * 60e3); await p.ilerlet(20500); iyi('uzun süre açık kalan ekran en yakın demez', [await p.yazi('.eczane-yk'), /en yakın/.test(await p.yazi('.eczane-ha')), await p.evaluate(() => SORU)], ['Yakına göre sırala', false, 2]);
+	/* konum, ekran kapandıktan sonra gelir */
+	await p.evaluate(() => { globalThis.GEC = 6000; }); const kart = await p.yazi(W); await p.bas('.eczane-yk'); await bekle(300); await evde(); await bekle(9000); await p.ilerlet(20500);
+	iyi('geç gelen konum kartı değiştirmez', [await p.yazi(W), /^3 Sahilkent/.test(kart)], [kart, true]);
+	await p.git('arac:eczane'); iyi('ekran yeniden açılınca aranıyor kalmaz', await p.yazi('.eczane-yk'), 'Yakına göre sırala');
+	await p.close();
+
 	/* İngilizce, yatay, masaüstü */
 	for (const [ad, en, boy] of [['yatay', 852, 393], ['tablet', 820, 1180], ['masaustu', 1280, 800]]) {
 		p = await ac({ araclar: ['eczane'], en, boy, veri: V, dil: ad === 'yatay' ? 'en' : 'tr', izin: { latitude: 37.13, longitude: 35.43 } }); await p.ilerlet(600); await p.git('arac:eczane');

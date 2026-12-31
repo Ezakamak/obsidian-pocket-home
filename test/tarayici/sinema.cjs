@@ -23,6 +23,22 @@ require('./ortak.cjs')(async ({ ac, iyi }) => {
 	p = await ac({ araclar: ['sinema'], yerlesim: [['sinema', 's']], hareket: true }); await p.ilerlet(6600);
 	iyi('küçük kart da ilerler', (await onde()).slice(0, 2), [1, 1]); await p.close();
 
+	/* afiş sunucusuna ulaşılamadan çizilen kart, bağlantı gelince ilk yenilemede afişlerini alır; süren geçişe dokunulmaz */
+	for (const z of ['w', 's']) {
+		let acik = false; const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+		p = await ac({ araclar: ['sinema'], yerlesim: [['sinema', z]], hareket: true });
+		await p.route(/^https:\/\/cdn/, (r) => (acik ? r.fulfill({ contentType: 'image/png', body: PNG }) : r.abort()));
+		const resim = () => p.evaluate(() => { const g = document.querySelector('.wd .sinema-gc'), l = [...g.querySelectorAll('img')]; return { dolu: l.filter((e) => e.complete && e.naturalWidth).length, yer: l.map((e) => `${e.parentNode.className} ${[...e.parentNode.children].indexOf(e)}`).join(), ayni: !!g.isaret }; });
+		const olsun = async (f) => { for (let i = 0; i < 40 && !f(await resim()); i++) await new Promise((ok) => setTimeout(ok, 50)); return resim(); };
+		await p.evaluate(() => { document.querySelector('.wd .sinema-gc').isaret = 1; });
+		await p.ilerlet(20000); iyi(z + ' bağlantısız: afiş yok', (await olsun((r) => !r.yer)).yer, '');
+		acik = true; await p.ilerlet(20500);
+		const son = await olsun((r) => r.dolu > 0 && r.dolu === r.yer.split(',').length), bas = await p.evaluate(() => { const g = document.querySelector('.wd .sinema-gc'); g.removeAttribute('data-sabit'); return g.querySelectorAll('.sinema-kr').length; });
+		await p.ilerlet(20500); const ilk = await olsun((r) => r.dolu === bas * 2);
+		iyi(z + ' bağlantı gelince afişler yerinde', [son.dolu, son.yer === ilk.yer, son.ayni], [bas * 2, true, true]);
+		await p.close();
+	}
+
 	/* şehirsiz ilk açılış */
 	p = await ac({ araclar: ['sinema'] });
 	iyi('kart yalnız film listesi ister', (await p.istekler()).filter((u) => /sinemalar\.com\/mobileweb|ktb/.test(u)), ['https://m.sinemalar.com/mobileweb/playingMovies']);

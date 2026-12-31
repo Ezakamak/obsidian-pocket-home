@@ -26,6 +26,9 @@ require('./ortak.cjs')(async ({ ac, iyi }) => {
 	/* yurt dışı ve arama */
 	await p.bas('[data-t2="namaz.ayar"]'); await p.yaz('[data-fm=namaz_ara]', 'musterst'); await p.gonder('[data-form="namaz.ara"]');
 	iyi('arama ülkeyi yazar', /Musterstadt Musterland, Almanya/.test(await p.yazi()));
+	/* Latin olmayan yazıda aramalar birbirinin sonucunu göstermez */
+	{ const n = (await p.istekler()).length; for (const q of ['Москва', 'Казань', 'القاهرة']) { await p.yaz('[data-fm=namaz_ara]', q); await p.gonder('[data-form="namaz.ara"]'); await p.ilerlet(800); }
+	iyi('Kiril ve Arap yazısı ayrı ayrı sorulur', (await p.istekler()).slice(n).map((u) => new URL(u).searchParams.get('q')), ['Москва', 'Казань', 'القاهرة']); }
 	await p.yaz('[data-fm=namaz_ara]', 'yokyer'); await p.gonder('[data-form="namaz.ara"]');
 	iyi('bulunamayan yer', /Bu adla yer bulunamadı/.test(await p.yazi()));
 	await p.yaz('[data-fm=namaz_ara]', 'alman'); await p.gonder('[data-form="namaz.ara"]');

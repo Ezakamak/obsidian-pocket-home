@@ -88,13 +88,13 @@ export const namaz = {
 		/* arka plan, ana ekrandaki gerçek gökyüzü fotoğraflarının o vakte uyanı */
 		const GOK = { gece: 'gece', imsak: 'safak', sabah: 'safak', ogle: 'gun', ikindi: 'gun', aksam: 'alaca' }, zemin = (faz) => `<i class="namaz-z" style="background-image:linear-gradient(#0b142640,#0b142666),url(${y.R['F_sky_acik_' + GOK[faz]]})"></i>`;
 		const serit = (z) => { const A = VAKIT(), { a, oruc } = z; return `<span class="namaz-s">${a.s.map((s, i) => `<span class="${i === a.simdi ? 'namaz-on' : ''}${oruc && (i === 0 || i === 4) ? ' namaz-rm' : ''}"><small>${oruc && i === 4 ? _t('İftar') : A[i]}</small><b>${s ?? '·'}</b></span>`).join('')}</span>`; };
-		const olcu = (b) => (b === 'w' ? [138, 32, 9] : [174, 25, 9]);
+		const olcu = (b) => (b === 'w' ? [138, 32, 9] : [174, 21, 9]);
 		const kart = (b) => {
 			const z = hal(), bosluk = (bas, alt) => `${zemin('gece')}${yol(ornek(), 'k' + b, ...olcu(b))}<strong class="m namaz-m">${bas}</strong><span class="namaz-a">${alt}</span>`;
 			if (!z) return bosluk(_t('Namaz vakitleri'), _t('Şehrini seç'));
 			if (!z.a) return bosluk(z.s.hata ? _t('Vakitler alınamadı') : esc(ad1(z.q)), z.s.hata ? _t('Bağlantı gelince yenilenir') : _t('Vakitler geliyor'));
 			const c = sayac(z), o = ozel(z, b !== 'w'), ram = !z.r ? '' : b === 'w' ? _t('Ramazan {0}. gün', z.r.n) : _t('{0}. gün', z.r.n), alt = z.hs ? _t('Hesaplanan vakit') : o || ram || esc(ad1(z.q));
-			return `${zemin(z.d.faz)}${yol(z.d, 'k' + b, ...olcu(b))}<span class="namaz-b">${b === 'w' ? c.ust : c.kisa}</span><strong class="namaz-k">${y.geri(c.t)}</strong>${b === 'w' ? `<span class="namaz-a"><b>${c.saat}</b>${alt}</span>${serit(z)}` : `<span class="namaz-a"><b>${c.saat}</b>${alt}</span>`}`;
+			return `${zemin(z.d.faz)}${yol(z.d, 'k' + b, ...olcu(b))}<span class="namaz-b">${b === 'w' ? c.ust : c.kisa}</span><strong class="namaz-k${y.sure(c.t - Date.now()).length > 9 ? ' uz' : ''}">${y.geri(c.t)}</strong>${b === 'w' ? `<span class="namaz-a"><b>${c.saat}</b><wbr>${alt}</span>${serit(z)}` : `<span class="namaz-a"><b>${c.saat}</b><wbr>${alt}</span>`}`;
 		};
 		/* veri yokken yalnız eğri: gece ile gündüzün eşit olduğu gün, vakit noktası konmaz */
 		const ornek = () => { const n = Date.now(), bas = new Date(n).setHours(0, 0, 0, 0); return { t: [null, bas + G / 4, null, null, bas + 3 * G / 4, null], n, bas, faz: 'gece' }; };
@@ -179,7 +179,7 @@ export const namaz = {
 			const q = yer(), hv = y.havaYeri(), hp = hv ? y.ilBul(hv.ad) : 0, hAd = hv ? (hp ? y.ilAdi(hp) : hv.ad.split(',')[0].trim()) : '';
 			const bas = `<p class="sub">${_t('İlçeni seç. Vakitler Diyanet\'ten alınır, konumun gönderilmez.')}</p>${y.arama('ara', 'ara', _t('İlçe ya da şehir ara'))}`;
 			if (T.q) {
-				const aranan = T.q, s = y.oku('ara/' + y.sade(T.q), { taze: 30 * G, omur: 60 * G }, async (al) => yerlerOku(await al(araUrl(aranan)))), k = y.sade(T.q), u = k.length > 1 ? ULKELER.filter((x) => y.sade(x[2]).startsWith(k) || y.sade(x[3]).startsWith(k)).slice(0, 5) : [];
+				const aranan = T.q, s = y.oku('ara/' + encodeURIComponent(T.q.trim().toLocaleLowerCase('tr')), { taze: 30 * G, omur: 60 * G }, async (al) => yerlerOku(await al(araUrl(aranan)))), k = y.sade(T.q), u = k.length > 1 ? ULKELER.filter((x) => y.sade(x[2]).startsWith(k) || y.sade(x[3]).startsWith(k)).slice(0, 5) : [];
 				return `${bas}<div class="cr"><button ${y.ey('kok')}>${_t('Bütün yerler')}</button><i>/</i><span>${esc(T.q)}</span></div>${u.map((x) => ileri('ulke', x[0], x[y.ingilizce() ? 3 : 2])).join('')}${s.deger ? s.deger.slice(0, 40).map((x) => yerSatir(x, [ilYazi(x) === ad1(x) ? '' : ilYazi(x), ulkeAd(x.ulke)].filter(Boolean).map(esc).join(', ') + (yerAlt(x) && '. ' + yerAlt(x)))).join('') || (u.length ? '' : `<p class="sub namaz-yb">${_t('Bu adla yer bulunamadı. İli ya da ülkeyi listeden seçebilirsin.')}</p>`) : y.hal(s, _t('Arama şu an yapılamıyor'))}`;
 			}
 			if (T.ilk) {
