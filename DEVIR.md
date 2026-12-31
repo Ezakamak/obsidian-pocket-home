@@ -71,7 +71,7 @@ Kodda ses üretilmez (osilatör, gürültü yok): sentez ses kullanıcıya çıt
 Kaynak metin Türkçedir ve anahtarın kendisidir: `_t('{0} kart var', n)`. İngilizcesi `src/en.ts`'de, kurallar `src/dil.ts` başında. `test/dil.test.ts` eksik çeviriyi, `tasma.cjs` İngilizce ekranda kalan Türkçeyi yakalar. Modül düzeyinde `_t` çağrılmaz, dil o sırada seçilmemiştir.
 
 ## Açık işler
-- 0.6.0 gönderildi, yayınlanmadı (Run workflow kullanıcıda). Son yayın 0.5.0.
+- Son yayın 0.6.0. Sonrası dalda, yayınlanmadı (Run workflow kullanıcıda).
 - iPhone'da doğrulanan: akort cihazı (keman), satranç botu, maçların gelmesi. Doğrulanacak: yeni sesler (kayıtlar kulakla dinlenmedi, ölçümle seçildi), haber görselleri, takım logoları, yüz renkleri, dosya listesi kısayolu, uyumlu tema, Album Gallery vitrinindeki düğmenin mağaza sayfasını açması.
 - Kullanıcının isteği: öteki kartlara da maçlardaki gibi özen. Yapılanlar: haber, zar, satranç, skor, tatil, döviz, klasör, sıradaki maç. Kalanlar: alışkanlık boşken, sözlük, tekrar kartları, QR, metronom, akort, hesap makinesi hâlâ simge ve yazı.
 - `main.js` yaklaşık 13,5 MB (resim, model, motor). Açılış yavaşsa önce resimler küçültülür.
