@@ -56,7 +56,7 @@ Sürüm numarası dört yerde aynı olmalı: `manifest.json`, `package.json`, `p
 `theme.css` depo kökündedir, derlemede `tema` modülüyle eklentinin içine de girer; `src/tema.ts` ayardaki düğmeyle kasaya yazar. Obsidian'ın tema yöneticisi (`app.customCss`) belgelenmemiştir, yoksa kullanıcı Görünüm ayarından seçer. Renk değişince `test/tema.test.ts` okunurluğu, `tasma.cjs` eklenti ekranının değişmediğini denetler. Topluluk dizinine verilecekse tema ayrı depo ister.
 
 ## Ses
-Kodda ses üretilmez (osilatör, gürültü yok): sentez ses kullanıcıya çıtırtı gibi geldi. Hepsi `src/ses` içinde CC0 gerçek kayıt, `src/ses.js` çalar. Zar her sekmede vuruş gücüne göre ayrı kayıt, para fırlarken `para_at`, ilk düşüşte `para_dus_*`. Yeni ses eklerken lisansı kaynağından oku ve `NOTICE.md`'ye yaz. `test/tarayici/ses.cjs` sentez kullanılırsa hata verir.
+Kodda ses üretilmez (osilatör, gürültü yok): sentez ses kullanıcıya çıtırtı gibi geldi. Hepsi `src/ses` içinde CC0 gerçek kayıt, `src/ses.js` çalar. Zar her sekmede vuruş gücüne göre ayrı kayıt, para fırlarken `para_at`, ilk düşüşte `para_dus_*`. Yeni ses eklerken lisansı kaynağından oku ve `NOTICE.md`'ye yaz. Kayıtlar zar aracı açılırken çözülür, atış da çözülmelerini bekler (`zses`, en çok 1,5 sn): sahne kurulurken telefon meşguldür, bekleme olmazsa fırlatma sesi geç kalıp hiç çalmaz. `test/tarayici/ses.cjs` sentez kullanılırsa hata verir.
 
 ## Kartlar
 `src/kartlar.js` ana ekran çizimlerini tutar (zar, skor, tatil, klasör, Album Gallery vitrini). İki sütunda tek kalan küçük kart `grid()` içinde genişletilir. Haber görseli `haberResim` ile seçilir, depoya ve kasaya kaydedilmez. Album Gallery topluluk dizinindedir; kurulu değilse `obsidian://show-plugin` sayfası açılır.
@@ -66,7 +66,6 @@ Kaynak metin Türkçedir ve anahtarın kendisidir: `_t('{0} kart var', n)`. İng
 
 ## Açık işler
 - 0.6.0 gönderildi, yayınlanmadı (Run workflow kullanıcıda). Son yayın 0.5.0.
-- `ses.cjs` içinde "para: çın, sonra düşüş" testi makine yük altındayken kalıyor: `para_at` kaydı 900 ms içinde çözülmezse çalınmıyor. Tek başına koşunca geçti. Kesin çözüm: zar aracı açılınca `sesHazir(sesAc(),'para','zar')` ile önceden çözmek.
 - iPhone'da doğrulanan: akort cihazı (keman), satranç botu, maçların gelmesi. Doğrulanacak: yeni sesler (kayıtlar kulakla dinlenmedi, ölçümle seçildi), haber görselleri, takım logoları, yüz renkleri, dosya listesi kısayolu, uyumlu tema, Album Gallery vitrinindeki düğmenin mağaza sayfasını açması.
 - Kullanıcının isteği: öteki kartlara da maçlardaki gibi özen. Yapılanlar: haber, zar, satranç, skor, tatil, döviz, klasör, sıradaki maç. Kalanlar: alışkanlık boşken, sözlük, tekrar kartları, QR, metronom, akort, hesap makinesi hâlâ simge ve yazı.
 - `main.js` yaklaşık 12 MB (resim, model, motor). Açılış yavaşsa önce resimler küçültülür.

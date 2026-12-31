@@ -5,7 +5,7 @@ import { AmbientLight, BufferGeometry, CanvasTexture, CylinderGeometry, Directio
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import * as K from 'cannon-es';
-import { sesCal, sesHazir, sesSec } from './ses.js';
+import { sesCal, sesSec } from './ses.js';
 
 const F = '-apple-system,system-ui,sans-serif';
 /* üçgenleri aynı düzlemde birleştirip köşeleri sıralı çokgenler çıkarır */
@@ -79,9 +79,9 @@ const parca = (t) => (onbellek[t] ??= t === 'para' ? para() : t === 6 ? alti() :
 let ses = null;
 /* her sekme kendi gücünde ve başka bir kayıtla duyulur */
 const guc = (v, tam) => Math.min(1, Math.max(0.06, (v / tam) ** 1.25)), oyna = () => 0.94 + Math.random() * 0.12;
-/** kutu: tuvalin ekleneceği yer. tur: 4, 6, 8, 10, 12, 20, 100 veya 'para'. Değerler durunca döner; kapat() sahneyi siler. */
+/** Kayıtları çağıran önceden çözer. kutu: tuvalin ekleneceği yer. tur: 4, 6, 8, 10, 12, 20, 100 veya 'para'. Değerler durunca döner; kapat() sahneyi siler. */
 export function firlat(kutu, tur, adet, sesB = null, pay = { ust: 0, alt: 0 }) {
-	ses = sesB; void sesHazir(ses, tur === 'para' ? 'para' : 'zar');
+	ses = sesB;
 	let dustu = 0;
 	const w = kutu.clientWidth, h = kutu.clientHeight, r = new WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
 	r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5)); r.setSize(w, h); r.shadowMap.enabled = true; r.shadowMap.type = PCFSoftShadowMap; r.toneMapping = ACESFilmicToneMapping; r.toneMappingExposure = 1; kutu.append(r.domElement);
@@ -121,7 +121,7 @@ export function firlat(kutu, tur, adet, sesB = null, pay = { ust: 0, alt: 0 }) {
 			const d = z.map((x) => oku(x)[0]), o = tur === 100 ? [...Array(adet)].map((_, i) => d[i * 2] * 10 + d[i * 2 + 1] || 100) : tur === 10 ? d.map((x) => x || 10) : d, f = bit; bit = null; f(o);
 		}
 	};
-	if (tur === 'para') sesCal(ses, 'para_at', { g: 0.6, hiz: 0.8, bekle: 900 });
+	if (tur === 'para') sesCal(ses, 'para_at', { g: 0.6, hiz: 0.8 });
 	const sonuc = new Promise((ok) => { bit = ok; }); af = requestAnimationFrame(kare);
 	return { sonuc, kapat() { dur = true; bit = null; cancelAnimationFrame(af); cevre.dispose(); pm.dispose(); od.dispose?.(); r.dispose(); r.forceContextLoss(); r.domElement.remove(); } };
 }
