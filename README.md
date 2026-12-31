@@ -39,7 +39,7 @@ Tools are off until you add them under *Araçlar*: lists, converter (about 150 c
 
 Dice fall onto the screen as 3D objects. The result is read from the face that lands on top; it is not chosen beforehand. The timer only rings while Obsidian is open on the screen; a plugin cannot wake the phone.
 
-The Moon in the forecast is drawn in its current phase.
+The Moon box in the forecast shows the current phase; the hourly icons use a plain full Moon.
 
 ## Special days
 
