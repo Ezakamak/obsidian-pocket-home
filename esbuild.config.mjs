@@ -19,8 +19,8 @@ export const resimler = { name: 'resimler', setup(b) {
 if (process.argv[1] === new URL(import.meta.url).pathname) {
 	const r = await build({ entryPoints: ['src/main.ts'], bundle: true, external: ['obsidian'], format: 'cjs', target: ['es2022', 'safari16'], outfile: 'main.js', minify: true, plugins: [resimler], metafile: true });
 	await build({ entryPoints: ['src/stil.css'], outfile: 'styles.css', target: 'safari16', minify: true });
-	/* canlı kartların biçimleri de aynı kapsayıcının içindedir; dosyalarında yalnız kendi sınıfları durur */
-	const kart = readdirSync('src/canli').filter((f) => f.endsWith('.css')).sort((a, b) => (b === 'ortak.css') - (a === 'ortak.css') || a.localeCompare(b)).map((f) => readFileSync('src/canli/' + f, 'utf8')).join('\n');
+	/* canlı kartların (src/canli) ve araçların (src/arac) biçimleri de aynı kapsayıcının içindedir; dosyalarında yalnız kendi sınıfları durur */
+	const kart = ['src/arac/', 'src/canli/'].flatMap((d) => readdirSync(d).filter((f) => f.endsWith('.css')).sort((a, b) => (b === 'ortak.css') - (a === 'ortak.css') || a.localeCompare(b)).map((f) => readFileSync(d + f, 'utf8'))).join('\n');
 	const canli = await build({ stdin: { contents: `@keyframes ph-bek{from{opacity:.45}}\n.pocket-home.ph-ekran{${kart}}`, loader: 'css' }, target: 'safari16', minify: true, write: false });
 	writeFileSync('styles.css', readFileSync('styles.css', 'utf8') + canli.outputFiles[0].text + readFileSync('src/kabuk.css', 'utf8'));
 	console.log(Object.entries(r.metafile.outputs).map(([k, v]) => `${k} ${Math.round(v.bytes / 1024)} KB`).join('\n'));
