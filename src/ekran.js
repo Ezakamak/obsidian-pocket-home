@@ -231,5 +231,5 @@ const X0={binis:t=>{const d=new Date(),k=t-d.getHours()*60-d.getMinutes()-walk()
 const gor=()=>!document.hidden&&c.clientWidth>0,z1=setInterval(()=>{if(gor())tick()},100);let hw0='';
 const yenile=()=>{if(!gor()||dr)return;const y=S.hw+S.yk;if(ed||open){return}const a=c.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName);if(a){esle();$('.hd',c).innerHTML=head()}else paint();scene();if(hw0!==S.hw+S.yk){hw0=S.hw+S.yk;fx.reset()}};
 const z2=setInterval(yenile,20000);yenile();
-return {yenile,git:m=>go(m),kapat(){X.leave();iptal.abort();clearInterval(z1);clearInterval(z2);clearTimeout(hold);ro.disconnect();c.replaceChildren()}};
+return {yenile,git:m=>go(m),kare:q=>X.sat.kare(q),kapat(){X.leave();X.kapat();iptal.abort();clearInterval(z1);clearInterval(z2);clearTimeout(hold);ro.disconnect();c.replaceChildren()}};
 }

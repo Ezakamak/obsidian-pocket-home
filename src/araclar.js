@@ -1,7 +1,9 @@
 import qrcode from 'qrcode-generator';
+import { satranc } from './satranc.js';
 /* Pocket Home araçları. Her araç: katalog kaydı + görünüm (view) + eylemler (act). */
 const G={ders:'Ders',gun:'Günlük',oyun:'Oyun',hesap:'Hesap ve ölçü'};
 const T={
+analiz:['Satranç','Analiz, bot, konum kurma, 3D masa','satranc',0,'oyun'],
 hata:['Hata tekrarı','Hata Defteri albümünden günde 3 soru','hata',0,'ders'],
 kart:['Tekrar kartları','Notundaki soru :: cevap satırları','kart',0,'ders'],
 ders:['Ders programı','Sıradaki ders ve otobüsü','ders',0,'ders'],
@@ -92,9 +94,10 @@ const qrb=()=>{if(!D.qr)return'';try{qrcode.stringToBytes=s=>[...new TextEncoder
 
 /* ---------------------------------------------------------------- bağlantı */
 const tick=()=>{if(D.nf.on&&x.tool()==='nefes'){const e=$('[data-nf]',c);if(e){const s=nfs(),big=s.a==='Al'?s.f:s.a==='Ver'?1-s.f:s.pv==='Al'?1:0,z=big*big*(3-2*big);e.innerHTML=`${s.a}<small>${s.k}</small>`;$$('.nf i',c).forEach((q,i)=>q.style.transform=`scale(${.42+z*(.34+i*.12)})`)}}if(D.mt.on&&x.tool()!=='metro')stopM()};
-return {view:V,val,after,tick,
+const sat=satranc({x,D,V,A,val,after,inp,go2,bar});
+return {view:V,val,after,tick(){tick();sat.tick()},sat,kapat(){stopM();sat.kapat()},
  act(t,a){A[t]?.(a);x.N.aracVeri(D)},
  submit(id){const m=/^fiyat(\d+)$/.exec(id);m?fiN(+m[1]):F[id]?.();x.N.aracVeri(D)},
- input(e){const k=e.dataset.fm;if(k){if(k[0]!=='@')D.fm[k]=e.value;else{const n=k.slice(1);if(n==='sz')D.sz=e.value;else if(n==='dv')D.dv.n=e.value;else if(n==='br')D.br.n=e.value;else if(n==='qr')D.qr=e.value;else if(n.startsWith('sk'))D.sk[+n.slice(2)][0]=e.value;Q[n]?.()}}else if('bpmr' in e.dataset){D.mt.b=+e.value;$('[data-bpm]',c).textContent=D.mt.b}else return false;x.N.aracVeri(D);return true},
- leave(){D.kq=0;stopM();D.nf.on=0}};
+ input(e){if(sat.input(e)){x.N.aracVeri(D);return true}const k=e.dataset.fm;if(k){if(k[0]!=='@')D.fm[k]=e.value;else{const n=k.slice(1);if(n==='sz')D.sz=e.value;else if(n==='dv')D.dv.n=e.value;else if(n==='br')D.br.n=e.value;else if(n==='qr')D.qr=e.value;else if(n.startsWith('sk'))D.sk[+n.slice(2)][0]=e.value;Q[n]?.()}}else if('bpmr' in e.dataset){D.mt.b=+e.value;$('[data-bpm]',c).textContent=D.mt.b}else return false;x.N.aracVeri(D);return true},
+ leave(){sat.leave();D.kq=0;stopM();D.nf.on=0}};
 }};

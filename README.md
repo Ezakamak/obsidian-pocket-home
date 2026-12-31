@@ -35,6 +35,10 @@ Layout, chosen tools and small tool data (timetable, score board, subscriptions 
 
 The plan has a month view. Holidays of the countries you choose are marked (red: public holiday, yellow: other), and every day lists what is celebrated around the world. Holiday data covers 207 countries from 2026 to 2036 and works offline.
 
+## Chess
+
+Turn on *Satranç* under Araçlar. It has a board with Stockfish analysis, a game review, a bot with an approximate strength from 400 to 3190, a position editor and a 3D table in the valley. The engine runs on the phone; nothing is sent. Finished games can be saved as a note in the `Satranç` folder. Use analysis for finished games only, not during a live game elsewhere.
+
 ## What it sends
 
 Nothing is sent until you turn the matching part on.
@@ -61,6 +65,8 @@ npm run build   # main.js and styles.css
 
 `node test/tarayici/kur.mjs` followed by the scripts in the same folder runs the plugin in a browser against a small in-memory vault (needs Playwright).
 
-## Credits
+## Licence
 
-Landscape rendered from NASA SRTM elevation data with CC0 assets from Poly Haven. Moon texture: NASA. Weather data by Open-Meteo, CC BY 4.0. QR codes: qrcode-generator (MIT). Holiday data (`src/veri/gunler.json`) is generated from [date-holidays](https://github.com/commenthol/date-holidays), CC BY-SA 4.0, with some names translated; that file is under the same licence.
+GNU General Public License v3.0. The chess engine is GPL software, so the whole plugin is distributed under the same licence. See [NOTICE.md](NOTICE.md) for third-party work.
+
+Weather data by [Open-Meteo](https://open-meteo.com), CC BY 4.0.

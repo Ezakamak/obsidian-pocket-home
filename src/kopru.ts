@@ -138,6 +138,7 @@ export class Kopru {
 		else await k.satirEkle(g.ertesi || !gun ? gunEkle(g.ertesi ? 1 : 0) : new Date(gun + 'T12:00'), 'plan', gorevSatiri(g.metin, g.saat));
 		await this.topla();
 	}
+	async notYaz(ad: string, govde: string, klasor: string): Promise<void> { await this.s.kasa.not(ad, govde, klasor); }
 	async kartEkle(q: string, a: string): Promise<void> {
 		const k = this.s.ayar.dersNotlari.trim(), yol = normalizePath(`${k ? k + '/' : ''}Kartlarım.md`), satir = `${q.replace(/\s+/g, ' ').replace(/::/g, ':').trim()} :: ${a.replace(/\s+/g, ' ').trim()}`, f = this.s.app.vault.getFileByPath(yol);
 		if (f) await this.s.app.vault.process(f, (m) => (m && !m.endsWith('\n') ? m + '\n' : m) + satir + '\n');

@@ -1,9 +1,14 @@
+import { gzipSync } from 'node:zlib';
 import { build } from 'esbuild';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 const D = new URL('./src/resim/', import.meta.url);
 /* Obsidian yalnız main.js, manifest.json ve styles.css indirir; resimler bu yüzden main.js içindedir. */
 export const resimler = { name: 'resimler', setup(b) {
 	b.onResolve({ filter: /^resimler$/ }, () => ({ path: 'resimler', namespace: 'resim' }));
+	const S = new URL('./src/satranc/', import.meta.url);
+	b.onResolve({ filter: /^satranc-varlik$/ }, () => ({ path: 'satranc-varlik', namespace: 'satranc' }));
+	/* ad -> [sıkıştırılmış mı, base64] */
+	b.onLoad({ filter: /.*/, namespace: 'satranc' }, () => ({ loader: 'json', contents: JSON.stringify(Object.fromEntries(readdirSync(S).map((f) => { const d = readFileSync(new URL(f, S)), g = !f.endsWith('.webp'); return [f, [g ? 1 : 0, (g ? gzipSync(d, { level: 9 }) : d).toString('base64')]]; }))) }));
 	b.onLoad({ filter: /.*/, namespace: 'resim' }, () => ({ loader: 'json', contents: JSON.stringify(Object.fromEntries(readdirSync(D).filter((f) => f.endsWith('.webp')).map((f) => [f.slice(0, -5), readFileSync(new URL(f, D)).toString('base64')]))) }));
 } };
 if (process.argv[1] === new URL(import.meta.url).pathname) {
