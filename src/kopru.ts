@@ -18,14 +18,15 @@ const FOTO = new Set(['jpg', 'jpeg', 'png', 'webp', 'gif', 'heic', 'avif']);
 export interface EkranGorev { id: number; d: string; t: string; h: string; ok: boolean; ham: Gorev; gun: Date }
 interface Madde { t: string; ok: boolean; satir: number; ham: string }
 export interface Liste { ad: string; yol: string; m: Madde[] }
+const GALERI = 'album-gallery';
 interface Klasor { ad: string; yol: string; sayi: number }
 interface Not { yol: string; t: string; w: string; d: string }
 export interface Durum {
 	hava: (Hava & { kar: number }) | null; t: EkranGorev[]; p: { id: number; t: string; n: number; ham: Harcama }[]; onceki: number; butce: number;
 	a: [string, string, number, number[]][]; mood: number; ozet: string; no: Not[]; klasor(yol: string): Klasor[]; notlar(yol: string): Not[];
 	durak: string; durakAd: string; bus: { kod: string; ad: string; varis: number[]; tarife: string }[];
-	mac: unknown[]; haber: [string, string, string, number][]; haberVar: boolean; kart: { soru: string; cevap: string; not: string }[];
-	hata: { id: string; src: string; ad: string }[]; foto: { yil: { src: string; ad: string; yil: number } | null; albumler: { ad: string; src: string; sayi: number; yol: string }[] };
+	mac: unknown[]; haber: [string, string, string, number, string][]; haberVar: boolean; kart: { soru: string; cevap: string; not: string }[];
+	hata: { id: string; src: string; ad: string }[]; foto: { yil: { src: string; ad: string; yil: number } | null; albumler: { ad: string; src: string; sayi: number; yol: string }[]; durum: 'yok' | 'kapali' | 'bos' };
 	sonra: unknown[]; bekliyor: boolean; macHata: boolean; ozelBugun: string; tatil: { ad: string; gun: number } | null; gizli: boolean; mobil: boolean;
 	liste: Liste[];
 	kur: { tarih: string; tl: Record<string, number>; altin: number | null } | null;
@@ -46,7 +47,7 @@ export class Kopru {
 	private mood = 0;
 	private kart: Durum['kart'] = [];
 	private liste: Liste[] = [];
-	private foto: Durum['foto'] = { yil: null, albumler: [] };
+	private foto: Omit<Durum['foto'], 'durum'> = { yil: null, albumler: [] };
 	private hata: Durum['hata'] = [];
 	private durakAd = '';
 	private sira = 0;
@@ -83,9 +84,18 @@ export class Kopru {
 	private ozet = '';
 	private durakSon = 0;
 	durakDegisti(): void { this.durakAd = ''; this.durakSon = 0; }
+	/** Album Gallery kurulu mu, açık mı. Eklenti listesi belgelenmemiş bir uçtur; yoksa kurulu değil sayılır. */
+	private galeri(): 'yok' | 'kapali' | 'bos' { const p = (this.s.app as unknown as { plugins?: { manifests?: Record<string, unknown>; enabledPlugins?: Set<string> } }).plugins; return !p?.manifests?.[GALERI] ? 'yok' : p.enabledPlugins?.has(GALERI) ? 'bos' : 'kapali'; }
+	/** Kuruluysa galeriyi açar, değilse Obsidian'ın eklenti sayfasını. Kurma kararı orada kullanıcınındır. */
+	albumGalerisi(): void {
+		const { app } = this.s;
+		if (this.galeri() !== 'bos') { window.open(`obsidian://show-plugin?id=${GALERI}`); return; }
+		const f = app.vault.getFiles().find((x) => x.extension === 'gallery');
+		if (f) void app.workspace.getLeaf('tab').openFile(f); else (app as unknown as { commands?: { executeCommandById(id: string): boolean } }).commands?.executeCommandById(`${GALERI}:create-gallery`);
+	}
 	private resimler(k: TFolder): TFile[] { const o: TFile[] = []; for (const c of k.children) if (c instanceof TFile) { if (FOTO.has(c.extension.toLowerCase())) o.push(c); } else if (c instanceof TFolder) o.push(...this.resimler(c)); return o; }
 	private fotoTopla(): void {
-		const { app, ayar } = this.s, bul = (y: string): TFolder | null => (y.trim() ? app.vault.getFolderByPath(normalizePath(y.trim())) : null), kok = bul(ayar.albumKoku), src = (f: TFile): string => app.vault.getResourcePath(f), b = new Date();
+		const { app, ayar } = this.s, bul = (y: string): TFolder | null => (y.trim() ? app.vault.getFolderByPath(normalizePath(y.trim())) : null), kok = bul(ayar.albumKoku) ?? app.vault.getMarkdownFiles().find((f) => f.name === 'album.md')?.parent?.parent ?? null, src = (f: TFile): string => app.vault.getResourcePath(f), b = new Date();
 		const albumler = (kok?.children ?? []).filter((c): c is TFolder => c instanceof TFolder).map((k) => {
 			const l = this.resimler(k), a = k.children.find((c): c is TFile => c instanceof TFile && c.name === 'album.md'), kp: unknown = a && app.metadataCache.getFileCache(a)?.frontmatter?.cover;
 			const kapak = typeof kp === 'string' ? app.metadataCache.getFirstLinkpathDest(kp.replace(/^!?\[\[|\]\]$/g, '').split('|')[0]!, a!.path) : null;
@@ -116,8 +126,8 @@ export class Kopru {
 			mac: this.satir(mac.filter(bugunMu), e), bekliyor: bekle.length > 0 && bekle.every(Boolean), macHata: bozuk.length > 0 && bozuk.every(Boolean),
 			sonra: this.satir(mac.filter((m) => m.durum === 'once' && m.zaman > Date.now() && !bugunMu(m)).sort((a, b) => a.zaman - b.zaman).slice(0, 40), e),
 			ozelBugun: ulkede(g0, u)[0]?.ad ?? '', tatil: siradaki(g0, u), gizli: ayar.cubukGizle, mobil: Platform.isMobile,
-			haberVar: ayar.haber.length > 0, haber: ayar.haber.length ? (hizmet.haberler().deger ?? []).map((x) => [x.kaynak, x.baslik, x.link, x.zaman / 1000]) : [],
-			kart: this.kart, liste: this.liste, hata: this.hata, foto: this.foto, kur: var_('doviz') ? hizmet.kur().deger : null,
+			haberVar: ayar.haber.length > 0, haber: ayar.haber.length ? (hizmet.haberler().deger ?? []).map((x) => [x.kaynak, x.baslik, x.link, x.zaman / 1000, x.resim ?? '']) : [],
+			kart: this.kart, liste: this.liste, hata: this.hata, foto: { ...this.foto, durum: this.galeri() }, kur: var_('doviz') ? hizmet.kur().deger : null,
 		};
 	}
 	private canli = new Set<string>();

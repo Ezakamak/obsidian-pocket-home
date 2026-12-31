@@ -5,6 +5,7 @@ import { AmbientLight, BufferGeometry, CanvasTexture, CylinderGeometry, Directio
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import * as K from 'cannon-es';
+import { sesCal, sesHazir, sesSec } from './ses.js';
 
 const F = '-apple-system,system-ui,sans-serif';
 /* üçgenleri aynı düzlemde birleştirip köşeleri sıralı çokgenler çıkarır */
@@ -76,14 +77,12 @@ function para() {
 const parca = (t) => (onbellek[t] ??= t === 'para' ? para() : t === 6 ? alti() : t === '10x' ? cokyuzlu(10, true) : cokyuzlu(t));
 
 let ses = null;
-function tik(g) {
-	if (!ses || ses.state !== 'running') return;
-	const n = ses.sampleRate * 0.05, b = ses.createBuffer(1, n, ses.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (n * 0.12));
-	const s = ses.createBufferSource(), f = ses.createBiquadFilter(), k = ses.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = 1500 + Math.random() * 1500; f.Q.value = 1.1; k.gain.value = Math.min(0.5, g); s.connect(f).connect(k).connect(ses.destination); s.start();
-}
+/* her sekme kendi gücünde ve başka bir kayıtla duyulur */
+const guc = (v, tam) => Math.min(1, Math.max(0.06, (v / tam) ** 1.25)), oyna = () => 0.94 + Math.random() * 0.12;
 /** kutu: tuvalin ekleneceği yer. tur: 4, 6, 8, 10, 12, 20, 100 veya 'para'. Değerler durunca döner; kapat() sahneyi siler. */
 export function firlat(kutu, tur, adet, sesB = null, pay = { ust: 0, alt: 0 }) {
-	ses = sesB;
+	ses = sesB; void sesHazir(ses, tur === 'para' ? 'para' : 'zar');
+	let dustu = 0;
 	const w = kutu.clientWidth, h = kutu.clientHeight, r = new WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
 	r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5)); r.setSize(w, h); r.shadowMap.enabled = true; r.shadowMap.type = PCFSoftShadowMap; r.toneMapping = ACESFilmicToneMapping; r.toneMappingExposure = 1; kutu.append(r.domElement);
 	const s = new Scene(), G = 10.4, D = G * h / w, fov = 26, H = D / 2 / Math.tan(fov * Math.PI / 360), cam = new PerspectiveCamera(fov, w / h, 1, H + 10), pm = new PMREMGenerator(r), od = new RoomEnvironment(), cevre = pm.fromScene(od, 0.03).texture;
@@ -100,7 +99,12 @@ export function firlat(kutu, tur, adet, sesB = null, pay = { ust: 0, alt: 0 }) {
 		if (B !== 1) g = g instanceof K.Box ? new K.Box(g.halfExtents.scale(B)) : g instanceof K.Cylinder ? g : new K.ConvexPolyhedron({ vertices: g.vertices.map((v) => v.scale(B)), faces: g.faces });
 		b.addShape(g); b.position.set(((i % 3) - 1) * 2.7 * B + R(0.5), 9 + Math.floor(i / 3) * 3 + R(1), D * 0.12 + R(1.5)); b.quaternion.setFromEuler(R(6.28), R(6.28), R(6.28)); b.velocity.set(R(9), -6, -13 - Math.random() * 9); b.angularVelocity.set(R(34), R(24), R(34));
 		if (tur === 'para') { b.position.set(R(2), 4, D * 0.08); b.velocity.set(R(3), 24, -5); b.quaternion.setFromEuler(Math.random() < 0.5 ? 0 : Math.PI, R(6.28), 0); b.angularVelocity.set(26 + Math.random() * 14, R(3), R(5)); }
-		let son = 0; b.addEventListener('collide', (e) => { const v = Math.abs(e.contact.getImpactVelocityAlongNormal()), n = performance.now(); if (v > 2.5 && n - son > 55) { son = n; tik(v / 55); } });
+		let son = 0; b.addEventListener('collide', (e) => {
+			const v = Math.abs(e.contact.getImpactVelocityAlongNormal()), n = performance.now(); if (v < 1.6 || n - son < 45) return; son = n;
+			if (tur !== 'para') { const zara = e.body.mass > 0; if (!zara || b.id < e.body.id) sesCal(ses, sesSec(zara ? 'zarzar_' : 'zar_'), { g: guc(v, zara ? 20 : 26) * (adet > 4 ? 0.7 : 0.95), hiz: oyna() * (B < 1 ? 1.06 : 1) }); return; }
+			/* ilk düşüş, paranın masada titreyip durduğu kaydın tamamıdır; sonraki sert sekmeler tek vuruş */
+			if (!dustu) { dustu = n; sesCal(ses, sesSec('para_dus_'), { g: 0.95 }); } else if (n - dustu > 750 && v > 6) sesCal(ses, 'para_sek', { g: guc(v, 26), hiz: oyna() });
+		});
 		dn.addBody(b); s.add(m); return { b, m, p, t, it: 0 };
 	});
 	let af = 0, once = 0, sure = 0, bit = null, dur = false; const up = new Vector3(), q = new K.Vec3();
@@ -117,6 +121,7 @@ export function firlat(kutu, tur, adet, sesB = null, pay = { ust: 0, alt: 0 }) {
 			const d = z.map((x) => oku(x)[0]), o = tur === 100 ? [...Array(adet)].map((_, i) => d[i * 2] * 10 + d[i * 2 + 1] || 100) : tur === 10 ? d.map((x) => x || 10) : d, f = bit; bit = null; f(o);
 		}
 	};
+	if (tur === 'para') sesCal(ses, 'para_at', { g: 0.6, hiz: 0.8, bekle: 900 });
 	const sonuc = new Promise((ok) => { bit = ok; }); af = requestAnimationFrame(kare);
 	return { sonuc, kapat() { dur = true; bit = null; cancelAnimationFrame(af); cevre.dispose(); pm.dispose(); od.dispose?.(); r.dispose(); r.forceContextLoss(); r.domElement.remove(); } };
 }

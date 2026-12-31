@@ -13,6 +13,7 @@ export class Vault extends Olay {
 	getAbstractFileByPath(p: string) { return this.m.get(p) ?? null; }
 	getFileByPath(p: string) { const f = this.m.get(p); return f instanceof TFile ? f : null; }
 	getFolderByPath(p: string) { const f = this.m.get(p); return f instanceof TFolder ? f : null; }
+	getFiles() { return [...this.m.values()].filter((f) => f instanceof TFile); }
 	getMarkdownFiles() { return [...this.m.values()].filter((f) => f instanceof TFile && f.extension === 'md'); }
 	getResourcePath(f: TFile) { return 'resim/w_folder.webp?' + encodeURIComponent(f.path); }
 	private ko(f: any) { const u = f.path.split('/').slice(0, -1).join('/') || '/'; const p = this.m.get(u); if (!p) throw Error('üst klasör yok: ' + u); f.parent = p; p.children.push(f); this.m.set(f.path, f); }
@@ -21,7 +22,7 @@ export class Vault extends Olay {
 	async cachedRead(f: TFile) { return this.d.get(f.path) ?? ''; }
 	async process(f: TFile, is: (s: string) => string) { const y = is(this.d.get(f.path)!); this.d.set(f.path, y); f.stat.mtime = Date.now(); this.trigger('modify', f); return y; }
 }
-export const app: any = { vault: new Vault(), customCss: { theme: '', setTheme(a: string) { this.theme = a; } }, metadataCache: Object.assign(new Olay(), { getFileCache(f: TFile) { const m = /^---\n([\s\S]*?)\n---/.exec(app.vault.d.get(f.path) ?? ''); return { frontmatter: m ? Object.fromEntries(m[1]!.split('\n').map((x) => { const [k, ...v] = x.split(':'); const s = v.join(':').trim(); return [k, /^\d+$/.test(s) ? +s : s]; })) : undefined }; }, getFirstLinkpathDest: () => null }),
+export const app: any = { vault: new Vault(), plugins: { manifests: {} as Record<string, unknown>, enabledPlugins: new Set<string>() }, commands: { executeCommandById(k: string) { (globalThis as any).KOMUT = k; return true; } }, customCss: { theme: '', setTheme(a: string) { this.theme = a; } }, metadataCache: Object.assign(new Olay(), { getFileCache(f: TFile) { const m = /^---\n([\s\S]*?)\n---/.exec(app.vault.d.get(f.path) ?? ''); return { frontmatter: m ? Object.fromEntries(m[1]!.split('\n').map((x) => { const [k, ...v] = x.split(':'); const s = v.join(':').trim(); return [k, /^\d+$/.test(s) ? +s : s]; })) : undefined }; }, getFirstLinkpathDest: () => null }),
 	fileManager: { async processFrontMatter(f: TFile, is: any) { await app.vault.process(f, (s: string) => { const m = /^---\n([\s\S]*?)\n---\n?/.exec(s), o: any = app.metadataCache.getFileCache(f).frontmatter ?? {}; is(o); return `---\n${Object.entries(o).map(([k, v]) => `${k}: ${v}`).join('\n')}\n---\n` + (m ? s.slice(m[0].length) : s); }); } },
 	internalPlugins: { getPluginById: () => ({ instance: { options: { folder: 'Günlük', format: 'YYYY-MM-DD' } } }) },
 	workspace: Object.assign(new Olay(), { acilan: [] as string[], yaprak: null as any, leftSplit: { collapse() { (globalThis as any).PANEL = 'kapandı'; } }, activeLeaf: null, onLayoutReady: (f: any) => f(), getLeavesOfType() { return app.workspace.yaprak ? [app.workspace.yaprak] : []; }, async revealLeaf() {}, getLeaf() { const y: any = { async openFile(f: TFile) { app.workspace.acilan.push(f.path); }, async setViewState({ type }: any) { app.workspace.yaprak = y; y.view = (globalThis as any).KAYIT[type](y); await y.view.onOpen(); } }; return y; } }) };

@@ -57,6 +57,8 @@ const name=()=>{const g=pos();return !over(g)?'':g.isCheckmate()?(g.turn()==='w'
 /* simgeli düğme: yazı yalnız ekran okuyucuya */
 const sb=(t,a,ik,ad,on)=>`<button data-t2="${t}" data-a2="${a}" aria-label="${ad}" title="${ad}" ${on===undefined?'':`aria-pressed="${!!on}"`}>${I(ik)}</button>`,anah=(k,ad,ac)=>`<button class="rw" data-t2="ayr" data-a2="${k}" aria-pressed="${!!Z[k]}" style="text-decoration:none"><span style="opacity:1;text-decoration:none">${ad}${ac?`<small>${ac}</small>`:''}</span><u class="sw"></u></button>`;
 const gez=()=>sb('nav','0','cbas',_t('Başa'))+sb('nav','-','cgeri',_t('Geri'))+sb('nav','+','cileri',_t('İleri'))+sb('nav','9','cson',_t('Sona'));
+/* ana ekran kartı: tahtanın o anki hali */
+const mini=()=>{const g=Z.mod==='kur'?null:pos(),b=g?g.board():null,ters=Z.mod==='bot'&&Z.me==='b',l=[];for(let r=0;r<8;r++)for(let f=0;f<8;f++){const p=b?.[ters?7-r:r][ters?7-f:f];l.push(`<u class="${(r+f)%2?'k':''} ${p?`p2${p.color}${p.type}`:''}"></u>`)}const n=Math.ceil(Z.i/2);return [`<div class="bmn" aria-hidden="true">${l.join('')}</div>`,_t('Satranç'),Z.mod==='bot'&&Z.mv.length?over(g)?name():g.turn()===Z.me?_t('Sıra sende'):_t('Sıra botta'):Z.mod==='analiz'&&n?_t('{0} hamle',n):_t('Bot ve analiz')]};
 /* oyun bitti kartı: tahtanın ortasında, kapatılana kadar durur; açılış canlandırması yalnız ilk çizimde */
 let bitKap='',bitGor='';const bitis=()=>{const g=pos(),k=Z.f0+Z.mv.join();if(Z.mod!=='bot'||!over(g)||bitKap===k)return '';const ilk=bitGor!==k;bitGor=k;const m=g.isCheckmate(),kz=m&&g.turn()!==Z.me;return `<div class="bts ${ilk?'ilk':''} ${m?(kz?'kz':'ky'):''}" role="status"><button class="bts-x" data-t2="bkap" aria-label="${_t('Kapat')}">${I('kapa')}</button><i class="p2${m?(g.turn()==='w'?'b':'w'):Z.me}k"></i><strong>${m?(kz?_t('Kazandın'):_t('Kaybettin')):_t('Berabere')}</strong><span>${m?_t('Şah mat, {0} hamle',Math.ceil(Z.i/2)):name()}</span><div class="tb nv ik"><button class="p" data-t2="yeni" data-a2="${Z.me}">${I('yeni')}${_t('Yeni oyun')}</button><button data-t2="kok2">${I('grafik')}${_t('Analiz')}</button></div></div>`};
 A.bkap=()=>{bitKap=Z.f0+Z.mv.join();paint()};
@@ -175,7 +177,7 @@ let pro=null;const prom=()=>`<p>${_t('Piyon ne olsun?')}</p><div class="pal" sty
 
 Object.assign(Z_,{tick(){if(g3?.on)sky3()},
  input(e){if(!('relo' in e.dataset))return false;Z.elo=+e.value;$('[data-elo]',c).textContent=Z.elo;$('[data-elos]',c).textContent=guc();$('[data-elo3]',c).textContent=Z.elo;return true},
- leave(){drop3();Z.d3=false;pro=null;onh=null;onc=null;an=null;anK='';live=null;runId++;halt();thinking=false;Z.pr=null;sel=null},
+ mini,leave(){drop3();Z.d3=false;pro=null;onh=null;onc=null;an=null;anK='';live=null;runId++;halt();thinking=false;Z.pr=null;sel=null},
  kapat(){runId++;eq=[];cur=null;eng?.then(w=>w.terminate(),()=>{});eng=null;clearTimeout(dur3);cancelAnimationFrame(kr3);if(g3){g3.on=false;g3.ct.dispose();g3.r.dispose();g3.r.forceContextLoss?.();g3=null;g3w=null}}});
 return Z_;
 }

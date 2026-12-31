@@ -88,16 +88,34 @@ export function dunyaKur(metin: string, tl: Record<string, number>): Record<stri
 export const gramAltin = (metin: string, dolar: number): number | null => { const p = say(js(metin)?.price); return p && p > 0 ? (p / 31.1034768) * dolar : null; };
 
 /* ---- Haber: RSS ---- */
-export interface Haber { baslik: string; link: string; zaman: number; kaynak: string }
+export interface Haber { baslik: string; link: string; zaman: number; kaynak: string; resim?: string }
 const HTML: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 const coz = (s: string): string => s.replace(/&(#x[\da-f]+|#\d+|\w+);/gi, (h, k: string) => { if (k[0] !== '#') return HTML[k.toLowerCase()] ?? h; const n = /^#x/i.test(k) ? parseInt(k.slice(2), 16) : Number(k.slice(1)); return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : ''; });
 const duz = (s: string): string => { const c = /^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/.exec(s)?.[1]; return coz(coz(c ?? s).replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim(); };
+/* Kaynaklar aynı görselin telefona fazla büyük halini verir; adresindeki ölçü bilinenlerde küçüğü istenir. */
+const kucult = (u: string): string => u
+	.replace(/(ichef\.bbci\.co\.uk\/ace\/\w+)\/240\//, '$1/640/').replace(/(im\.haberturk\.com\/.+\/jpg)\/1920x1080$/, '$1/640x360')
+	.replace(/(npr\.brightspotcdn\.com\/.+?\/resize)\/(\d+)x(\d+)!/, (_, a: string, g: string, y: string) => `${a}/800x${Math.round((800 * Number(y)) / Number(g))}!`)
+	.replace(/^(https:\/\/images\.ntv\.com\.tr\/[^?]+)$/, '$1?width=640')
+	.replace(/^(https:\/\/platform\.theverge\.com\/[^?]+\?)(?!.*[?&]w=)/, '$1w=800&');
+/** Haberin görseli: ölçüsü yazanlardan karta yeten en küçüğü, yoksa ilk bulunan. İzleme pikselleri ve https olmayanlar alınmaz. */
+export function haberResim(g: string): string {
+	const l: [string, number][] = [], ek = (u: string | undefined, en = 0): void => { const a = adres(coz(u ?? '').trim()); if (a.startsWith('https:') && !/pixel|\.gif(?:$|\?)|\.svg(?:$|\?)|\.mp[34](?:$|\?)/i.test(a)) l.push([a, en]); };
+	for (const m of g.matchAll(/<(media:content|media:thumbnail|enclosure)\b([^>]*)>/g)) {
+		const n = (ad: string): string | undefined => new RegExp(`\\b${ad}="([^"]*)"`).exec(m[2]!)?.[1], tur = `${n('type') ?? ''} ${n('medium') ?? ''}`.trim();
+		if (!tur || /image/.test(tur)) ek(n('url'), Number(n('width')) || 0);
+	}
+	if (!l.length) for (const m of g.matchAll(/<(image|imageUrl|ipimage)>\s*(?:<!\[CDATA\[)?\s*(https?:[^<\]\s]+)/g)) ek(m[2]);
+	if (!l.length) for (const m of coz(g).matchAll(/<img\b[^>]*?\bsrc=["']([^"']+)["']/g)) ek(m[1]);
+	const o = l.filter((x) => x[1]).sort((a, b) => a[1] - b[1]);
+	return kucult((o.find((x) => x[1] >= 440) ?? (l.some((x) => !x[1]) ? l.find((x) => !x[1]) : o.at(-1)))?.[0] ?? '');
+}
 export function haberOku(xml: string, kaynak: string): Haber[] {
 	const o: Haber[] = [];
 	for (const m of xml.matchAll(/<(item|entry)\b[^>]*>([\s\S]*?)<\/\1>/g)) {
 		const g = m[2]!, al = (ad: string): string => duz(new RegExp(`<${ad}\\b[^>]*>([\\s\\S]*?)</${ad}>`).exec(g)?.[1] ?? '');
 		const link = adres(al('link') || coz(/<link\b[^>]*\bhref="([^"]+)"/.exec(g)?.[1] ?? '')), b = al('title'), z = Date.parse(al('pubDate') || al('updated') || al('published') || al('dc:date'));
-		if (b && link) o.push({ baslik: b, link, zaman: Number.isFinite(z) ? z : 0, kaynak });
+		if (b && link) { const r = haberResim(g); o.push({ baslik: b, link, zaman: Number.isFinite(z) ? z : 0, kaynak, ...(r ? { resim: r } : {}) }); }
 	}
 	return o;
 }

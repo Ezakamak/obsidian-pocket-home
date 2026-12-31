@@ -5,6 +5,9 @@ const D = new URL('./src/resim/', import.meta.url);
 /* Obsidian yalnız main.js, manifest.json ve styles.css indirir; resimler bu yüzden main.js içindedir. */
 export const resimler = { name: 'resimler', setup(b) {
 	b.onResolve({ filter: /^resimler$/ }, () => ({ path: 'resimler', namespace: 'resim' }));
+	const M = new URL('./src/ses/', import.meta.url);
+	b.onResolve({ filter: /^sesler$/ }, () => ({ path: 'sesler', namespace: 'ses' }));
+	b.onLoad({ filter: /.*/, namespace: 'ses' }, () => ({ loader: 'json', contents: JSON.stringify(Object.fromEntries(readdirSync(M).map((f) => [f.slice(0, -4), readFileSync(new URL(f, M)).toString('base64')]))) }));
 	b.onResolve({ filter: /^tema$/ }, () => ({ path: 'tema', namespace: 'tema' }));
 	b.onLoad({ filter: /.*/, namespace: 'tema' }, () => { const oku = (f) => readFileSync(new URL(f, import.meta.url), 'utf8'), { name, version, minAppVersion, author, authorUrl } = JSON.parse(oku('./manifest.json')); return { loader: 'json', contents: JSON.stringify({ css: oku('./theme.css'), manifest: { name, version, minAppVersion, author, authorUrl } }) }; });
 	const S = new URL('./src/satranc/', import.meta.url);

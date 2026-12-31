@@ -30,3 +30,13 @@ test('lig maçları: gün bitmişse takvimdeki sıradaki gün sorulur', async ()
 	eq.equal(a.yedekUrl(a.macUrl('tur.1')), 'https://site.web.api.espn.com/apis/site/v2/sports/soccer/tur.1/scoreboard');
 	eq.equal(a.yedekUrl(a.KUR_URL), a.KUR_URL);
 });
+
+test('haber görseli: ölçüye göre seçim, piksel ve http elenir', () => {
+	const r = (x: string): string | undefined => a.haberOku(`<item><title>a</title><link>https://x.y/</link>${x}</item>`, 'k')[0]!.resim;
+	eq.equal(r('<media:content width="140" url="https://x.y/140.jpg"/><media:content width="460" url="https://x.y/460.jpg?a=1&amp;b=2"/><media:content width="1200" url="https://x.y/1200.jpg"/>'), 'https://x.y/460.jpg?a=1&b=2');
+	eq.equal(r('<media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/standard/240/c/a.jpg"/>'), 'https://ichef.bbci.co.uk/ace/standard/640/c/a.jpg');
+	eq.equal(r('<enclosure url="https://x.y/a.mp3" type="audio/mpeg"/>'), undefined);
+	eq.equal(r('<description>&lt;img src="https://x.y/pixel.png"/&gt;&lt;img src="https://x.y/b.jpg"&gt; metin</description>'), 'https://x.y/b.jpg');
+	eq.equal(r('<image>http://x.y/a.jpg</image>'), undefined);
+	eq.equal(r('<image>https://x.y/a.jpg</image>'), 'https://x.y/a.jpg');
+});

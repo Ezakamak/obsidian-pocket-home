@@ -69,7 +69,7 @@ Nothing is sent until you turn the matching part on.
 | --- | --- | --- |
 | Weather, city search | open-meteo.com | The city name you search; coordinates rounded to two decimals |
 | Buses (Ankara) | egocptsrvand.ego.gov.tr | Stop and line number |
-| News | The sources you choose | A plain request |
+| News | The sources you choose, and the image addresses in their feeds | A plain request |
 | Matches | site.api.espn.com, site.web.api.espn.com; club logos are shown from a.espncdn.com | League and date |
 | Currency, gold | tcmb.gov.tr, api.gold-api.com, cdn.jsdelivr.net | A plain request |
 | Dictionary | sozluk.gov.tr | The word you look up |
