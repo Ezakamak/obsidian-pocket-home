@@ -75,6 +75,8 @@ npm run build   # main.js and styles.css
 
 `node test/tarayici/kur.mjs` followed by the scripts in the same folder runs the plugin in a browser against a small in-memory vault (needs Playwright).
 
+`goz.cjs` draws chosen screens with sample data for a look by eye, for example `node test/tarayici/goz.cjs 20 0 ana yatay:arac:skor`.
+
 ## Licence
 
 GNU General Public License v3.0. The chess engine is GPL software, so the whole plugin is distributed under the same licence. See [NOTICE.md](NOTICE.md) for third-party work.
