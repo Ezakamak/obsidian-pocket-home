@@ -97,7 +97,7 @@ export class Kopru {
 	al(): Durum {
 		const { ayar, hizmet, kasa, app } = this.s, var_ = (k: string): boolean => ayar.araclar.includes(k), bugun = this.gunler[0]?.gun, h = hizmet.hava()?.deger ?? null;
 		const mac: Mac[] = [], bekle: boolean[] = [], bozuk: boolean[] = [];
-		if (var_('mac')) for (const lig of ayar.ligler) { const r = hizmet.maclar(lig, this.canli.has(lig)), l = r.deger ?? []; bekle.push(r.deger === null); bozuk.push(r.deger === null && r.hata); mac.push(...l); if (l.some((m) => m.durum === 'canli' || (m.durum === 'once' && m.zaman < Date.now() + 6e5 && m.zaman > Date.now() - 108e5))) this.canli.add(lig); else this.canli.delete(lig); }
+		if (var_('mac')) for (const lig of ayar.ligler) { const r = hizmet.maclar(lig, this.canli.has(lig)), l = r.deger ?? []; bekle.push(r.deger === null); bozuk.push(r.deger === null && r.hata); if (r.hata && r.neden) this.macNeden = r.neden; mac.push(...l); if (l.some((m) => m.durum === 'canli' || (m.durum === 'once' && m.zaman < Date.now() + 6e5 && m.zaman > Date.now() - 108e5))) this.canli.add(lig); else this.canli.delete(lig); }
 		const e = (s: string): string => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 		const bugunMu = (m: Mac): boolean => m.durum === 'canli' || new Date(m.zaman).toDateString() === new Date().toDateString(), u = ulkelerim(ayar), g0 = iso(new Date());
 		return {
@@ -123,7 +123,6 @@ export class Kopru {
 	}
 	ligAdlari(): Record<string, string> { return LIGLER; }
 	/** Dünya sekmesi açılınca sorulur. null: yükleniyor ya da ulaşılamadı. */
-	macYeniden(): void { this.s.hizmet.yeniden('mac/'); }
 	macNeden = '';
 	dunyaMac(): unknown[] | null | 'hata' { const r = this.s.hizmet.dunyaMaclari(), l = r.deger; if (!l) { this.macNeden = r.neden; return r.hata ? 'hata' : null; } return this.satir(l.filter((m) => m.durum === 'canli' || new Date(m.zaman).toDateString() === new Date().toDateString()), (x) => x.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)); }
 	ozel(gun: string): { bizim: { ad: string; resmi: boolean }[]; ulus: string[]; dunya: { ad: string; ulkeler: string[] }[] } {
@@ -157,7 +156,7 @@ export class Kopru {
 		const k = this.s.kasa;
 		if (g.tur === 'not') await k.not(g.metin, '', this.s.ayar.gelenKutusu);
 		else if (g.tur === 'para') await k.satirEkle(new Date(), 'harcama', harcamaSatiri(g.metin, g.tutar, this.s.ayar.birim));
-		else await k.satirEkle(g.ertesi || !gun ? gunEkle(g.ertesi ? 1 : 0) : new Date(gun + 'T12:00'), 'plan', gorevSatiri(g.metin, g.saat));
+		else await k.satirEkle(g.gun !== null || !gun ? gunEkle(g.gun ?? 0) : new Date(gun + 'T12:00'), 'plan', gorevSatiri(g.metin, g.saat));
 		await this.topla();
 	}
 	async listeAc(ad: string): Promise<string> { const f = await this.s.kasa.not(ad, '', this.s.ayar.listeKlasoru); await this.topla(); return f.path; }

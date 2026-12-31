@@ -12,6 +12,10 @@ The interface is in Turkish for now. English is planned.
 2. In BRAT choose *Add beta plugin* and enter `Ezakamak/obsidian-pocket-home`.
 3. Turn on *Pocket Home* under community plugins, then run the command *Pocket Home: Aç*.
 
+## Quick add
+
+Type a line and it becomes a task, an expense or a note. Days, dates and times are understood in Turkish and English: `salı 15:00 dişçi`, `akşam 8'de maç`, `3 ocak sınav`, `friday 6pm gym`, `market 125 tl`, `not: fikir`.
+
 ## What it writes
 
 Everything goes into plain Markdown, in the daily note that Obsidian's own *Daily notes* settings point to:
@@ -35,9 +39,11 @@ Layout, chosen tools and small tool data (score board, timers, chess position an
 
 ## Tools
 
-Tools are off until you add them under *Araçlar*: lists, converter (about 150 currencies, gold, length, weight, temperature and more), clock (timer, stopwatch, pomodoro), dice, chess, flashcards, score board, dictionary, metronome, calculator, QR code, habits, spending, matches, albums and Ankara buses.
+Tools are off until you add them under *Araçlar*: lists, converter (about 150 currencies, gold, length, weight, temperature and more), clock (timer, stopwatch, pomodoro), instrument tuner, dice, chess, flashcards, score board, dictionary, metronome, calculator, QR code, habits, spending, matches, albums and Ankara buses.
 
 Dice fall onto the screen as 3D objects. The result is read from the face that lands on top; it is not chosen beforehand. The timer only rings while Obsidian is open on the screen; a plugin cannot wake the phone.
+
+The tuner covers bağlama (five tunings), guitar, ukulele, bass, violin and a chromatic mode. It needs microphone permission; the sound is analysed on the phone, never recorded or sent, and the microphone is released when you leave the screen.
 
 The Moon box in the forecast shows the current phase; the hourly icons use a plain full Moon.
 
@@ -47,7 +53,7 @@ The plan has a month view. Holidays of the countries you choose are marked (red:
 
 ## Chess
 
-Turn on *Satranç* under Araçlar. It has a board with Stockfish analysis, a game review, a bot with an approximate strength from 400 to 3190, a position editor and a two-player clock and a 3D table outdoors. The engine runs on the phone; nothing is sent. Finished games can be saved as a note in the `Satranç` folder. Use analysis for finished games only, not during a live game elsewhere.
+Turn on *Satranç* under Araçlar. It has a board with Stockfish analysis, a game review, a bot with an approximate strength from 400 to 3190 (you can set one premove while it thinks), a position editor and a two-player clock and a 3D table outdoors. The engine runs on the phone; nothing is sent. Finished games can be saved as a note in the `Satranç` folder. Use analysis for finished games only, not during a live game elsewhere.
 
 ## What it sends
 
@@ -58,7 +64,7 @@ Nothing is sent until you turn the matching part on.
 | Weather, city search | open-meteo.com | The city name you search; coordinates rounded to two decimals |
 | Buses (Ankara) | egocptsrvand.ego.gov.tr | Stop and line number |
 | News | The sources you choose | A plain request |
-| Matches | site.api.espn.com | League and date |
+| Matches | site.api.espn.com, site.web.api.espn.com | League and date |
 | Currency, gold | tcmb.gov.tr, api.gold-api.com, cdn.jsdelivr.net | A plain request |
 | Dictionary | sozluk.gov.tr | The word you look up |
 

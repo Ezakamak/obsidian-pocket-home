@@ -113,6 +113,8 @@ export interface Takim { ad: string; kisa: string; gol: string; renk: string; re
 const ymd = (d: Date): string => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
 /* Kaynak tek gün kabul eder, tarih aralığına 400 döner. Tarihsiz istek o günü, maç yoksa en yakın maç gününü verir. */
 export const macUrl = (lig: string, gun?: Date): string => `https://site.api.espn.com/apis/site/v2/sports/soccer/${encodeURIComponent(lig)}/scoreboard${gun ? `?dates=${ymd(gun)}&limit=400` : ''}`;
+/** Aynı veriyi veren, ayrı altyapıdaki ikinci adres. Bazı hatlardan birincisine ulaşılamıyor. */
+export const yedekUrl = (url: string): string => url.replace('//site.api.espn.com/', '//site.web.api.espn.com/');
 const LIG_ID = new Map(Object.entries(ligler as unknown as Record<string, [number, string]>).map(([k, v]) => [String(v[0]), k]));
 export const LIGLER = Object.fromEntries(Object.entries(ligler as unknown as Record<string, [number, string]>).map(([k, v]) => [k, v[1]]));
 export function macOku(metin: string, lig: string): Mac[] | null {

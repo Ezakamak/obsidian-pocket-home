@@ -13,6 +13,8 @@ Projeye yeni başlayan (insan ya da yapay zekâ) için kısa harita. Kullanıcı
 | `src/araclar.js` | Araç kataloğu: her araç `T` kaydı + `V` görünüm + `A` eylem |
 | `src/satranc.js`, `src/tasses.js`, `src/uc.js` | Satranç, taş sesi, three.js dışa aktarımları |
 | `src/zar3.js` | Ekrana düşen zarlar |
+| `src/akort.js`, `src/veri/akortlar.ts`, `src/veri/pitch.ts` | Akort cihazı: ekran ve mikrofon, düzenler ve nota hesabı, ses çözücü (başkasının MIT kodu, değiştirilmez) |
+| `src/ayrikla.ts` | Hızlı ekle: gün, saat, tutar ayıklama (Türkçe ve İngilizce) |
 | `src/resim`, `src/satranc` | Resim, 3D model ve motor. `main.js` içine gömülür |
 | `betik/` | Tatil ve lig verisini, `betik/manzara` fotoğrafları yeniden üretir (Poly Haven kaynakları ayrıca indirilir) |
 
@@ -24,6 +26,7 @@ node test/tarayici/dene.cjs     # genel akış
 node test/tarayici/zor.cjs      # ağ hatası, bozuk veri, hız
 node test/tarayici/tasma.cjs    # beş ekran boyunda taşma
 node test/tarayici/satranc.cjs  # satranç ve 3D
+node test/tarayici/akort.cjs    # akort cihazı, sahte mikrofonla
 node test/tarayici/goz.cjs 21 0 ana arac:analiz yatay:arac:skor   # gözle bakmak için resim çizer: test/cikti/g0.png…
 ```
 Testler ayrı kapı kullanır, birlikte koşabilir. `goz.cjs` aynı anda bir kez.
@@ -45,4 +48,10 @@ Sürüm numarası dört yerde aynı olmalı: `manifest.json`, `package.json`, `p
 - `⏮ ▶` gibi karakterler emojiye döner: simgeler SVG'dir.
 - Obsidian'ın genel stilleri `img`, `button`, `input` üstüne yazar; sıfırlama `stil.css` başındadır. Kısa sınıf adları çakışabilir, yeni bileşene kendine özgü ad verilir.
 - Kutuya yazarken düğmeye basmak odağı bozmaz; arka plan yenilemesi odak varken paneli çizmez, eylem kendisi `paint()` çağırır.
+- Mikrofon: izin dokunuşla istenir, ses bağlamı mikrofondan sonra kurulur, çıkarken ikisi de kapatılır (yoksa telefon arama modunda kalır).
 - WebGL üstünde bulanık cam kullanılmaz; 3D sahne yalnız değişince çizilir.
+
+## Açık işler
+- iPhone'da doğrulanacaklar: 3D satrancın akıcılığı, akort cihazının mikrofon izni ve duyarlılığı, maç kaynağına ulaşım (olmazsa Maçlar ekranında küçük satırda sebep yazar).
+- Arayüz yalnız Türkçe. İngilizce için metinler `src/ekran.js`, `src/araclar.js`, `src/satranc.js`, `src/akort.js`, `src/main.ts` içinden bir sözlüğe taşınmalı; hızlı ekle iki dili zaten anlar.
+- `main.js` yaklaşık 12 MB (resim, model, motor). Açılış yavaşsa önce resimler küçültülür.

@@ -11,6 +11,7 @@ Pocket Home is licensed under the GNU General Public License v3.0 (see `LICENSE`
 | qrcode-generator 2.0.4 | dependency | MIT | https://github.com/kazuhikoarase/qrcode-generator |
 | Holiday data generated from date-holidays 3.40.1, some names translated | `src/veri/gunler.json` | CC BY-SA 4.0 | https://github.com/commenthol/date-holidays |
 | Landscape photographs "Champagne Castle 1" and "Stierberg Sunrise", skies and the 3D chess set, cropped and relit | `src/satranc`, `src/resim` | CC0 | https://polyhaven.com |
+| Pitch detection from obsidian-chromatic-tuner, Copyright (c) 2026 Damian Evans | `src/veri/pitch.ts`, licence text in the file and in `main.js` | MIT | https://github.com/Damianeire/obsidian-chromatic-tuner |
 | cannon-es 0.20.0 | dependency | MIT | https://github.com/pmndrs/cannon-es |
 | Currency rates outside the Turkish central bank list, fetched at run time | not included | CC0 | https://github.com/fawazahmed0/exchange-api |
 | Moon map | `src/resim/ay.webp` | public domain | NASA |

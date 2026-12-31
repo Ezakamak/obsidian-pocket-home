@@ -27,4 +27,6 @@ test('lig maçları: gün bitmişse takvimdeki sıradaki gün sorulur', async ()
 	eq.deepEqual(m?.map((x) => x.id), ['1', '2']); eq.deepEqual(sorulan, ['scoreboard', 'scoreboard?dates=20270115&limit=400']);
 	eq.equal(await a.ligMaclari(() => Promise.resolve('{"code":400}'), 'x'), null);
 	eq.ok(!a.macUrl('all', new Date()).includes('-'));
+	eq.equal(a.yedekUrl(a.macUrl('tur.1')), 'https://site.web.api.espn.com/apis/site/v2/sports/soccer/tur.1/scoreboard');
+	eq.equal(a.yedekUrl(a.KUR_URL), a.KUR_URL);
 });

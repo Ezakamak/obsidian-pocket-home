@@ -17,16 +17,19 @@ export class Hizmet {
 		this.acik++;
 		try { return await this.sor(url); } finally { this.acik--; this.sirada.shift()?.(); }
 	}
-	/** Kopan bağlantı ve sunucu hatası bir kez hemen yeniden denenir; yanıt gelmezse 20 saniyede bırakılır. */
+	/** Kopan bağlantı ve sunucu hatası bir kez hemen yeniden denenir, varsa ikinci adresten. Yanıt gelmezse 12 saniyede bırakılır. */
+	private yedek = false;
 	private async sor(url: string, son = false): Promise<string> {
 		let kod = 0;
+		const y = ag.yedekUrl(url), ilk = this.yedek ? y : url;
+		url = son && y !== ilk ? y : ilk;
 		try {
-			const r = await Promise.race([requestUrl({ url, throw: false }), new Promise<never>((_, no) => { setTimeout(() => no(new Error('zaman aşımı')), 20000); })]);
+			const r = await Promise.race([requestUrl({ url, throw: false }), new Promise<never>((_, no) => { setTimeout(() => no(new Error('zaman aşımı')), 12000); })]);
 			kod = r.status;
-			if (kod >= 200 && kod < 300) return r.text;
+			if (kod >= 200 && kod < 300) { if (son && url === y && url !== ilk) this.yedek = true; return r.text; }
 			throw new Error(`HTTP ${kod}`);
 		} catch (e) {
-			if (son || (kod >= 400 && kod < 500)) throw e;
+			if (son || (kod >= 400 && kod < 500 && y === url)) { if (son) this.yedek = false; throw e; }
 			await new Promise((ok) => { setTimeout(ok, 1200); });
 			return this.sor(url, true);
 		}
@@ -44,8 +47,6 @@ export class Hizmet {
 		return { deger: n - g.zaman > omur ? null : g.deger, zaman: g.zaman, eski: n - g.zaman > taze * 2, hata: g.hata > 0, neden: g.neden };
 	}
 	temizle(): void { this.k.clear(); }
-	/** Beklemeden yeniden sorulsun diye hatalı kayıtlar silinir. */
-	yeniden(on: string): void { for (const [k, e] of this.k) if (k.startsWith(on) && e.hata && !e.is) this.k.delete(k); this.degisti(); }
 	hava(): Sonuc<ag.Hava> | null { const y = this.ayar().konum; return y && this.oku(`hava/${y.en}/${y.boy}`, 30 * DK, 180 * DK, async () => ag.havaOku(await this.al(ag.havaUrl(y.en, y.boy)))); }
 	hat(hat: string): Sonuc<ag.Pano> | null {
 		const d = this.ayar().otobus.durak;
