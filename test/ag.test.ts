@@ -20,3 +20,11 @@ test('kur: birim 100 olan para', () => {
 test('bozuk cevaplar çökertmez', () => {
 	for (const s of ['', 'x', 'null', '[]', '{}', '{"events":[null,{}]}', '{"current":{}}']) { a.havaOku(s); a.macOku(s, 'x'); a.sozlukOku(s); a.durakAdi(s); a.hatlar(s); }
 });
+test('lig maçları: gün bitmişse takvimdeki sıradaki gün sorulur', async () => {
+	const o = (id: string, state: string, date: string): object => ({ id, date, status: { type: { state } }, competitions: [{ competitors: [{ homeAway: 'home', team: {} }, { homeAway: 'away', team: {} }] }] }), sorulan: string[] = [];
+	const al = (u: string): Promise<string> => { sorulan.push(u.split('/').pop()!); return Promise.resolve(JSON.stringify(u.includes('dates') ? { events: [o('2', 'pre', '2027-01-15T17:00Z')] } : { leagues: [{ calendar: ['2026-12-21T08:00Z', '2027-01-15T08:00Z', '2027-01-16T08:00Z'] }], events: [o('1', 'post', '2026-12-21T17:00Z')] })); };
+	const m = await a.ligMaclari(al, 'tur.1', Date.parse('2026-12-31T16:00Z'));
+	eq.deepEqual(m?.map((x) => x.id), ['1', '2']); eq.deepEqual(sorulan, ['scoreboard', 'scoreboard?dates=20270115&limit=400']);
+	eq.equal(await a.ligMaclari(() => Promise.resolve('{"code":400}'), 'x'), null);
+	eq.ok(!a.macUrl('all', new Date()).includes('-'));
+});

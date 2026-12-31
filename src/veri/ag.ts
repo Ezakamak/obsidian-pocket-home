@@ -102,7 +102,8 @@ export function harmanla(l: Haber[][], en = 10): Haber[] {
 export interface Mac { id: string; lig: string; ligAd: string; zaman: number; durum: 'once' | 'canli' | 'bitti'; dakika: string; ev: Takim; dep: Takim; link: string }
 export interface Takim { ad: string; kisa: string; gol: string; renk: string; renk2: string }
 const ymd = (d: Date): string => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
-export const macUrl = (lig: string, bas: Date, son = bas): string => `https://site.api.espn.com/apis/site/v2/sports/soccer/${encodeURIComponent(lig)}/scoreboard?dates=${ymd(bas)}${ymd(son) === ymd(bas) ? '' : '-' + ymd(son)}&limit=400`;
+/* Kaynak tek gün kabul eder, tarih aralığına 400 döner. Tarihsiz istek o günü, maç yoksa en yakın maç gününü verir. */
+export const macUrl = (lig: string, gun?: Date): string => `https://site.api.espn.com/apis/site/v2/sports/soccer/${encodeURIComponent(lig)}/scoreboard${gun ? `?dates=${ymd(gun)}&limit=400` : ''}`;
 const LIG_ID = new Map(Object.entries(ligler as unknown as Record<string, [number, string]>).map(([k, v]) => [String(v[0]), k]));
 export const LIGLER = Object.fromEntries(Object.entries(ligler as unknown as Record<string, [number, string]>).map(([k, v]) => [k, v[1]]));
 export function macOku(metin: string, lig: string): Mac[] | null {
@@ -116,6 +117,25 @@ export function macOku(metin: string, lig: string): Mac[] | null {
 		const l = lig === 'all' ? (LIG_ID.get(/\bl:(\d+)/.exec(yaz(e.uid))?.[1] ?? '') ?? 'diger') : lig;
 		return [{ id: yaz(e.id), lig: l, ligAd: LIGLER[l] ?? ligAd, zaman: Date.parse(yaz(e.date)) || 0, durum: st === 'in' ? 'canli' : st === 'post' ? 'bitti' : 'once', dakika: yaz(e.status?.type?.shortDetail) || yaz(e.status?.displayClock), ev: tk(ev), dep: tk(dep), link: adres(yaz(dizi(e.links)[0]?.href)) }];
 	});
+}
+
+/** Lig takvimindeki sıradaki maç günü; takvim gün gün değilse null. */
+export function sonrakiGun(metin: string, simdi: number): Date | null {
+	const l = dizi(js(metin)?.leagues?.[0]?.calendar).filter((x): x is string => typeof x === 'string').map((x) => Date.parse(x)).filter((t) => t > simdi - 12 * 36e5).sort((a, b) => a - b);
+	return l[0] === undefined ? null : new Date(l[0]);
+}
+type Al = (url: string) => Promise<string>;
+/** Bir ligin bugünkü ve sıradaki maçları. */
+export async function ligMaclari(al: Al, lig: string, simdi = Date.now()): Promise<Mac[] | null> {
+	const m = await al(macUrl(lig)), l = macOku(m, lig);
+	if (!l || l.some((x) => x.durum !== 'bitti')) return l;
+	const g = sonrakiGun(m, simdi), t = g && macOku(await al(macUrl(lig, new Date(g.getUTCFullYear(), g.getUTCMonth(), g.getUTCDate()))).catch(() => ''), lig);
+	return t ? [...l, ...t.filter((x) => !l.some((y) => y.id === x.id))] : l;
+}
+/** Dünyadaki maçlar. Kaynağın günü ABD saatiyledir; sabah saatlerinde bir önceki gün de sorulur. */
+export async function dunyaMaclari(al: Al, simdi = new Date()): Promise<Mac[] | null> {
+	const gunler = [simdi, ...(simdi.getHours() < 12 ? [new Date(+simdi - 864e5)] : [])], l = await Promise.all(gunler.map((g) => al(macUrl('all', g)).then((m) => macOku(m, 'all')).catch(() => null)));
+	return l.every((x) => x === null) ? null : [...new Map(l.flatMap((x) => x ?? []).map((x) => [x.id, x])).values()];
 }
 
 /* ---- Sözlük: TDK ---- */

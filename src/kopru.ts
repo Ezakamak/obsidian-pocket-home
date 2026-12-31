@@ -21,7 +21,7 @@ export interface Durum {
 	durak: string; durakAd: string; bus: { kod: string; ad: string; varis: number[]; tarife: string }[];
 	mac: unknown[]; haber: [string, string, string, number][]; haberVar: boolean; kart: { soru: string; cevap: string; not: string }[];
 	hata: { id: string; src: string; ad: string }[]; foto: { yil: { src: string; ad: string; yil: number } | null; albumler: { ad: string; src: string; sayi: number; yol: string }[] };
-	sonra: unknown[]; bekliyor: boolean; ozelBugun: string; tatil: { ad: string; gun: number } | null; gizli: boolean;
+	sonra: unknown[]; bekliyor: boolean; macHata: boolean; ozelBugun: string; tatil: { ad: string; gun: number } | null; gizli: boolean;
 	kur: { tarih: string; tl: Record<string, number>; altin: number | null } | null;
 }
 /** Cihazın bölgesi; bulunamazsa dilinden. */
@@ -90,8 +90,8 @@ export class Kopru {
 
 	al(): Durum {
 		const { ayar, hizmet, kasa, app } = this.s, var_ = (k: string): boolean => ayar.araclar.includes(k), bugun = this.gunler[0]?.gun, h = hizmet.hava()?.deger ?? null;
-		const mac: Mac[] = [], bekle: boolean[] = [];
-		if (var_('mac')) for (const lig of ayar.ligler) { const r = hizmet.maclar(lig, this.canli.has(lig)), l = r.deger ?? []; bekle.push(r.deger === null); mac.push(...l); if (l.some((m) => m.durum === 'canli' || (m.durum === 'once' && m.zaman < Date.now() + 6e5 && m.zaman > Date.now() - 108e5))) this.canli.add(lig); else this.canli.delete(lig); }
+		const mac: Mac[] = [], bekle: boolean[] = [], bozuk: boolean[] = [];
+		if (var_('mac')) for (const lig of ayar.ligler) { const r = hizmet.maclar(lig, this.canli.has(lig)), l = r.deger ?? []; bekle.push(r.deger === null); bozuk.push(r.deger === null && r.hata); mac.push(...l); if (l.some((m) => m.durum === 'canli' || (m.durum === 'once' && m.zaman < Date.now() + 6e5 && m.zaman > Date.now() - 108e5))) this.canli.add(lig); else this.canli.delete(lig); }
 		const e = (s: string): string => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 		const bugunMu = (m: Mac): boolean => m.durum === 'canli' || new Date(m.zaman).toDateString() === new Date().toDateString(), u = ulkelerim(ayar), g0 = iso(new Date());
 		return {
@@ -103,7 +103,7 @@ export class Kopru {
 			notlar: (y) => (app.vault.getFolderByPath(y)?.children ?? []).filter((c): c is TFile => c instanceof TFile && c.extension === 'md').sort((a, b) => b.stat.mtime - a.stat.mtime).slice(0, 100).map(this.not),
 			durak: ayar.otobus.durak, durakAd: this.durakAd,
 			bus: var_('bus') && ayar.otobus.durak ? ayar.otobus.hatlar.map((kod) => { const p = hizmet.hat(kod)?.deger; return { kod, ad: p?.ad ?? '', varis: p?.araclar.map((a) => a.varis) ?? [], tarife: p?.tarife ?? '' }; }) : [],
-			mac: this.satir(mac.filter(bugunMu), e), bekliyor: bekle.length > 0 && bekle.every(Boolean),
+			mac: this.satir(mac.filter(bugunMu), e), bekliyor: bekle.length > 0 && bekle.every(Boolean), macHata: bozuk.length > 0 && bozuk.every(Boolean),
 			sonra: this.satir(mac.filter((m) => m.durum === 'once' && m.zaman > Date.now() && !bugunMu(m)).sort((a, b) => a.zaman - b.zaman).slice(0, 40), e),
 			ozelBugun: ulkede(g0, u)[0]?.ad ?? '', tatil: siradaki(g0, u), gizli: ayar.cubukGizle,
 			haberVar: ayar.haber.length > 0, haber: ayar.haber.length ? (hizmet.haberler().deger ?? []).map((x) => [x.kaynak, x.baslik, x.link, x.zaman / 1000]) : [],
@@ -117,7 +117,7 @@ export class Kopru {
 	}
 	ligAdlari(): Record<string, string> { return LIGLER; }
 	/** Dünya sekmesi açılınca sorulur. null: yükleniyor ya da ulaşılamadı. */
-	dunyaMac(): unknown[] | null { const l = this.s.hizmet.dunyaMaclari().deger; return l && this.satir(l.filter((m) => m.durum === 'canli' || new Date(m.zaman).toDateString() === new Date().toDateString()), (x) => x.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)); }
+	dunyaMac(): unknown[] | null | 'hata' { const r = this.s.hizmet.dunyaMaclari(), l = r.deger; if (!l) return r.hata ? 'hata' : null; return this.satir(l.filter((m) => m.durum === 'canli' || new Date(m.zaman).toDateString() === new Date().toDateString()), (x) => x.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)); }
 	ozel(gun: string): { bizim: { ad: string; resmi: boolean }[]; ulus: string[]; dunya: { ad: string; ulkeler: string[] }[] } {
 		const u = ulkelerim(this.s.ayar), bizim = ulkede(gun, u);
 		return { bizim, ulus: this.s.ayar.uluslararasi ? uluslararasi(gun).filter((a) => !bizim.some((b) => b.ad === a)) : [], dunya: dunyada(gun).map((x) => ({ ad: x.ad, ulkeler: x.ulkeler.map(ulkeAdi).sort((a, b) => a.localeCompare(b, 'tr')) })) };

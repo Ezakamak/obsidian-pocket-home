@@ -1,7 +1,7 @@
 {
 	"id": "pocket-home",
 	"name": "Pocket Home",
-	"version": "0.1.2",
+	"version": "0.1.3",
 	"minAppVersion": "1.8.0",
 	"description": "A living home screen for your vault: today's plan, habits, spending, news, matches and buses over a landscape that follows the weather.",
 	"author": "Emir Aksu",

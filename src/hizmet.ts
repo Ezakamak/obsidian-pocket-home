@@ -3,13 +3,21 @@ import * as ag from './veri/ag.ts';
 import type { Ayar } from './ayar.ts';
 
 interface Kayit<T> { zaman: number; deger: T | null; hata: number; is: Promise<T | null> | null; son: number }
-export interface Sonuc<T> { deger: T | null; zaman: number; eski: boolean }
-const DK = 60000, gunSonra = (n: number): Date => new Date(Date.now() + n * 864e5);
+export interface Sonuc<T> { deger: T | null; zaman: number; eski: boolean; hata: boolean }
+const DK = 60000;
 /** Ağ istekleri: her kaynak kendi süresinde tazelenir, aynı anda bir kez sorulur, hata olunca seyrekleşir. */
 export class Hizmet {
 	private k = new Map<string, Kayit<unknown>>();
 	constructor(private ayar: () => Ayar, private degisti: () => void) {}
+	private acik = 0;
+	private sirada: (() => void)[] = [];
+	/** Aynı anda en çok 5 istek: çok lig seçilince telefon ağı tıkanmasın. */
 	private async al(url: string): Promise<string> {
+		if (this.acik >= 5) await new Promise<void>((ok) => this.sirada.push(ok));
+		this.acik++;
+		try { return await this.sor(url); } finally { this.acik--; this.sirada.shift()?.(); }
+	}
+	private async sor(url: string): Promise<string> {
 		const r = await requestUrl({ url, throw: false });
 		if (r.status < 200 || r.status > 299) throw new Error(`HTTP ${r.status}`);
 		return r.text;
@@ -23,7 +31,7 @@ export class Hizmet {
 			g.son = n;
 			g.is = cek().catch(() => null).then((d) => { if (d === null) g.hata++; else { g.deger = d; g.zaman = Date.now(); g.hata = 0; } g.is = null; g.son = Date.now(); this.degisti(); return d; });
 		}
-		return { deger: n - g.zaman > omur ? null : g.deger, zaman: g.zaman, eski: n - g.zaman > taze * 2 };
+		return { deger: n - g.zaman > omur ? null : g.deger, zaman: g.zaman, eski: n - g.zaman > taze * 2, hata: g.hata > 0 };
 	}
 	temizle(): void { this.k.clear(); }
 	hava(): Sonuc<ag.Hava> | null { const y = this.ayar().konum; return y && this.oku(`hava/${y.en}/${y.boy}`, 30 * DK, 180 * DK, async () => ag.havaOku(await this.al(ag.havaUrl(y.en, y.boy)))); }
@@ -43,9 +51,8 @@ export class Hizmet {
 		const l = this.ayar().haber;
 		return this.oku('haber/' + l.map((h) => h.url).join(' '), 15 * DK, 24 * 60 * DK, async () => { const r = await Promise.all(l.map((h) => this.al(h.url).then((m) => ag.haberOku(m, h.ad)).catch(() => null))); return l.length && r.every((x) => x === null) ? null : ag.harmanla(r.map((x) => x ?? [])); });
 	}
-	/** Dünden iki hafta sonrasına; "sıradaki maçlar" ayrı istek istemez. */
-	maclar(lig: string, canli: boolean): Sonuc<ag.Mac[]> { return this.oku(`mac/${lig}/${new Date().toDateString()}`, canli ? 30000 : 15 * DK, 24 * 60 * DK, async () => ag.macOku(await this.al(ag.macUrl(lig, gunSonra(-1), gunSonra(14))), lig)); }
-	dunyaMaclari(): Sonuc<ag.Mac[]> { return this.oku(`mac/all/${new Date().toDateString()}`, 60000, 60 * DK, async () => ag.macOku(await this.al(ag.macUrl('all', gunSonra(-1), gunSonra(1))), 'all')); }
+	maclar(lig: string, canli: boolean): Sonuc<ag.Mac[]> { return this.oku(`mac/${lig}/${new Date().toDateString()}`, canli ? 30000 : 15 * DK, 24 * 60 * DK, () => ag.ligMaclari((u) => this.al(u), lig)); }
+	dunyaMaclari(): Sonuc<ag.Mac[]> { return this.oku(`mac/all/${new Date().toDateString()}`, 60000, 60 * DK, () => ag.dunyaMaclari((u) => this.al(u))); }
 	async sozluk(k: string): Promise<{ kelime: string; anlamlar: string[] } | null | 'hata'> { try { return ag.sozlukOku(await this.al(ag.sozlukUrl(k))); } catch { return 'hata'; } }
 	async yerAra(ad: string, dil: string): Promise<{ ad: string; en: number; boy: number }[] | null> {
 		try { const d = JSON.parse(await this.al(`https://geocoding-api.open-meteo.com/v1/search?count=6&language=${dil}&name=${encodeURIComponent(ad)}`)) as { results?: { name: string; admin1?: string; country?: string; latitude: number; longitude: number }[] }; return (d.results ?? []).map((r) => ({ ad: [r.name, r.admin1 !== r.name ? r.admin1 : '', r.country].filter(Boolean).join(', '), en: Math.round(r.latitude * 100) / 100, boy: Math.round(r.longitude * 100) / 100 })); } catch { return null; }
