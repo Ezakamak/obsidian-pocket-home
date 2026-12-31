@@ -133,6 +133,8 @@ export default class PocketHomePlugin extends Plugin {
 		if (eski && eski !== d) this.her((v) => void v.yenidenKur());
 	}
 	kaydet(): void { void this.saveData(this.ayar).catch(() => new Notice(_t('Pocket Home ayarları kaydedilemedi.'))); }
+	/** Yalnız görünüşü değiştiren ayar: önbellek boşalmaz, ağa çıkılmaz. */
+	yenile(): void { this.her((v) => v.yenile()); }
 	ayarAc(): void { const s = (this.app as unknown as { setting?: { open(): void; openTabById(id: string): void } }).setting; s?.open(); s?.openTabById(this.manifest.id); }
 	ayarDegisti(): void { this.kaydet(); this.hizmet.temizle(); this.her((v) => { v.kopru.durakDegisti(); void v.kopru.topla(true); }); }
 }
@@ -145,6 +147,7 @@ class AyarSekmesi extends PluginSettingTab {
 		const metin = (ad: string, ac: string, al: () => string, yaz: (v: string) => void, yer = ''): void => { new Setting(c).setName(ad).setDesc(ac).addText((t) => t.setPlaceholder(yer).setValue(al()).onChange((v) => { yaz(v.trim()); bitti(); })); };
 		new Setting(c).setName(_t('Dil')).addDropdown((d) => d.addOption('oto', _t('Obsidian ile aynı')).addOption('tr', 'Türkçe').addOption('en', 'English').setValue(a.dil).onChange((v) => { a.dil = v as Dil; p.dilKur(); p.ayarDegisti(); this.display(); }));
 		new Setting(c).setName(_t('Obsidian açılınca göster')).setDesc(_t('Uygulama açıldığında ilk gördüğün ekran burası olur.')).addToggle((t) => t.setValue(a.acilista).onChange((v) => { a.acilista = v; p.kaydet(); }));
+		new Setting(c).setName(_t('Hareketli arka plan')).setDesc(_t('Bulutlar, yıldızlar ve otlar hafifçe kıpırdar. Pil kullanımını biraz artırır.')).addToggle((t) => t.setValue(a.hareketli).onChange((v) => { a.hareketli = v; p.kaydet(); p.yenile(); }));
 
 		const tm = new Setting(c).setName(_t('Uyumlu tema')).setDesc(_t('Notlar, dosya listesi ve ayarlar da ana ekranın renklerini ve köşelerini alır.'));
 		void temaDurum(this.app).then((d) => {

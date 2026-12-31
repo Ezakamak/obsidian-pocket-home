@@ -200,6 +200,7 @@ export class Kopru {
 	/** EGO durağını arar; hatları seçmek için döner. */
 	durakHat: { kod: string; ad: string; hatlar: { kod: string; ad: string }[] } | null = null;
 	async durakAra(kod: string): Promise<boolean> { const b = await this.s.hizmet.durakBilgi(kod); if (!b) return false; this.durakHat = { kod, ...b }; const o = this.s.ayar.otobus; if (o.durak !== kod) { o.durak = kod; o.hatlar = b.hatlar.slice(0, 3).map((h) => h.kod); this.s.ayarDegisti(); } return true; }
+	hareketli(): boolean { return this.s.ayar.hareketli; }
 	hatlar(): string[] { return this.s.ayar.otobus.hatlar; }
 	hat(kod: string): void { const o = this.s.ayar.otobus; o.hatlar = o.hatlar.includes(kod) ? o.hatlar.filter((x) => x !== kod) : [...o.hatlar, kod]; this.s.ayarDegisti(); }
 	butce(n: number): void { this.s.ayar.butce = n; this.s.kaydet(); void this.topla(); }

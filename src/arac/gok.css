@@ -1,1 +1,2 @@
 /* hareketli arka plan: derlemede .pocket-home.ph-ekran{…} içine girer. @keyframes src/stil.css başına yazılır (ph- önekiyle). */
+.gok-t{position:absolute;z-index:40;opacity:0;pointer-events:none}.gok-hz{opacity:1;transition:opacity .5s}

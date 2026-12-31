@@ -7,7 +7,7 @@ export interface Ayar {
 	ligler: string[]; haber: { ad: string; url: string }[];
 	gelenKutusu: string; dersNotlari: string; hataKlasoru: string; listeKlasoru: string; albumKoku: string; butce: number;
 	/** Takvimde öne çıkan ülkeler; null: henüz seçilmedi, cihazın bölgesi kullanılır. */
-	ulkeler: string[] | null; uluslararasi: boolean; cubukGizle: boolean;
+	ulkeler: string[] | null; uluslararasi: boolean; cubukGizle: boolean; hareketli: boolean;
 	/** Tekrar kutuları: kart sorusu -> { kutu, sonraki gün }. */
 	kartlar: Record<string, { k: number; g: string }>;
 	/** Araçların kendi verisi; araç kimliği -> düz JSON. */
@@ -15,7 +15,7 @@ export interface Ayar {
 }
 export const VARSAYILAN: Ayar = {
 	surum: 2, dil: 'oto', acilista: false, konum: null, birim: 'TL', aliskanliklar: [], araclar: ['liste', 'zaman', 'zar'], yerlesim: [['hava', 'w'], ['is', 'w'], ['liste', 's'], ['zaman', 's'], ['kls', 'w'], ['haber', 'w'], ['not', 's'], ['yb', 's']],
-	otobus: { durak: '', hatlar: [], yurume: 5 }, ligler: [], haber: [], gelenKutusu: '', dersNotlari: '', hataKlasoru: '', listeKlasoru: 'Listeler', albumKoku: 'Albümler', butce: 0, ulkeler: null, uluslararasi: true, cubukGizle: false, kartlar: {}, veri: {},
+	otobus: { durak: '', hatlar: [], yurume: 5 }, ligler: [], haber: [], gelenKutusu: '', dersNotlari: '', hataKlasoru: '', listeKlasoru: 'Listeler', albumKoku: 'Albümler', butce: 0, ulkeler: null, uluslararasi: true, cubukGizle: false, hareketli: true, kartlar: {}, veri: {},
 };
 const ESKI: Record<string, string[]> = { birim: ['doviz'], abone: ['liste'], fiyat: ['liste'], dinle: ['liste'], tally: ['skor'], satranc: ['analiz'], krono: ['zaman'], say: ['zaman'], pomo: ['zaman'], sinav: [], ders: [], hata: [], nefes: [], cark: [], ortak: [] };
 const nesne = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -29,6 +29,7 @@ export function ayarOku(ham: unknown): Ayar {
 	o.acilista = h.acilista === true;
 	o.cubukGizle = h.cubukGizle === true;
 	o.uluslararasi = h.uluslararasi !== false;
+	o.hareketli = h.hareketli !== false;
 	if (Array.isArray(h.ulkeler)) o.ulkeler = [...new Set(m(h.ulkeler))].filter((x) => /^[A-Z]{2}$/.test(x));
 	if (typeof h.butce === 'number' && h.butce >= 0) o.butce = h.butce;
 	const k = h.konum;
