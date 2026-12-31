@@ -8,7 +8,7 @@ export const resimler = { name: 'resimler', setup(b) {
 	const S = new URL('./src/satranc/', import.meta.url);
 	b.onResolve({ filter: /^satranc-varlik$/ }, () => ({ path: 'satranc-varlik', namespace: 'satranc' }));
 	/* ad -> [sıkıştırılmış mı, base64] */
-	b.onLoad({ filter: /.*/, namespace: 'satranc' }, () => ({ loader: 'json', contents: JSON.stringify(Object.fromEntries(readdirSync(S).map((f) => { const d = readFileSync(new URL(f, S)), g = !f.endsWith('.webp'); return [f, [g ? 1 : 0, (g ? gzipSync(d, { level: 9 }) : d).toString('base64')]]; }))) }));
+	b.onLoad({ filter: /.*/, namespace: 'satranc' }, () => ({ loader: 'json', contents: JSON.stringify(Object.fromEntries(readdirSync(S).map((f) => { const d = readFileSync(new URL(f, S)), g = !/\.(webp|mp3)$/.test(f); return [f, [g ? 1 : 0, (g ? gzipSync(d, { level: 9 }) : d).toString('base64')]]; }))) }));
 	b.onLoad({ filter: /.*/, namespace: 'resim' }, () => ({ loader: 'json', contents: JSON.stringify(Object.fromEntries(readdirSync(D).filter((f) => f.endsWith('.webp')).map((f) => [f.slice(0, -5), readFileSync(new URL(f, D)).toString('base64')]))) }));
 } };
 if (process.argv[1] === new URL(import.meta.url).pathname) {

@@ -5,7 +5,7 @@
 import { Chess } from 'chess.js';
 import varlik from 'satranc-varlik';
 import { onHamle } from './veri/onhamle.ts';
-import { tasSesi } from './tasses.js';
+import { sesHazirla, tasSesi } from './tasses.js';
 const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const OPERA='1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8#';
 
@@ -51,7 +51,7 @@ const kiyas=(a,b,l)=>{const git=Object.keys(a).filter(s=>a[s]!==b[s]),har=[],uz=
 const kos=()=>{if(!an)return;const t=performance.now()-an.t,fl=flip();if(t>=SURE){an=null;return}const k=s=>$(`.bd2 [data-a2="${s}"]`,c);
  for(const [s,p] of an.al){const h=k(s);if(!h)continue;const e=document.createElement('i');e.className='p2'+p;h.prepend(e);const q=e.animate([{opacity:1},{opacity:0}],{duration:SURE,easing:'ease-in',fill:'forwards'});q.currentTime=t;q.onfinish=()=>e.remove()}
  for(const [f,s] of an.har){const h=k(s),e=h&&$('i:last-of-type',h);if(!e)continue;const a=sq2(f,fl),b=sq2(s,fl);h.style.zIndex=2;const q=e.animate([{transform:`translate(${(a[0]-b[0])*100}%,${(a[1]-b[1])*100}%)`},{transform:'none'}],{duration:SURE,easing:'cubic-bezier(.3,.05,.2,1)'});q.currentTime=t;q.onfinish=()=>{h.style.zIndex=''}}};
-const gecis=()=>{if(Z.mod==='kur'){onc=null;an=null;return}const h=harita(),y=Z.f0+flip(),o=onc,n=Z.i-(o?.i??0);onc={h,y,i:Z.i};if(!o||o.y!==y)an=null;else{const l=sonH(),d=kiyas(o.h,h,n===1?l:null);if(d.har.length||d.al.length){if(!calm.matches)an={...d,t:performance.now()};if(Z.ses&&d.har.length&&d.har.length<3){const A_=x.sesAc(),g=Z.d3&&!calm.matches?.24:.07;tasSesi(A_,n===1&&l.captured?'al':'oy',g);if(n===1&&over(pos()))tasSesi(A_,'son',g+.35)}}}if(!Z.d3)kos()};
+const gecis=()=>{if(Z.mod==='kur'){onc=null;an=null;return}const h=harita(),y=Z.f0+flip(),o=onc,n=Z.i-(o?.i??0);onc={h,y,i:Z.i};if(!o||o.y!==y)an=null;else{const l=sonH(),d=kiyas(o.h,h,n===1?l:null);if(d.har.length||d.al.length){if(!calm.matches)an={...d,t:performance.now()};if(Z.ses&&d.har.length&&d.har.length<3){const A_=x.sesAc(),g=Z.d3&&!calm.matches?.24:.07;tasSesi(A_,n===1&&l.captured?'al':'oy',g);if(n===1){const q=pos();if(over(q))tasSesi(A_,!q.isCheckmate()?'berabere':Z.mod==='bot'&&q.turn()===Z.me?'kaybetti':'kazandi',g+.3);else if(q.inCheck())tasSesi(A_,'sah',g+.12)}}}}if(!Z.d3)kos()};
 const name=()=>{const g=pos();return !over(g)?'':g.isCheckmate()?(g.turn()==='w'?'Siyah kazandı, mat':'Beyaz kazandı, mat'):g.isStalemate()?'Pat, berabere':g.isInsufficientMaterial()?'Yetersiz taş, berabere':g.isDraw()?'Berabere':''};
 /* simgeli düğme: yazı yalnız ekran okuyucuya */
 const sb=(t,a,ik,ad,on)=>`<button data-t2="${t}" data-a2="${a}" aria-label="${ad}" title="${ad}" ${on===undefined?'':`aria-pressed="${!!on}"`}>${I(ik)}</button>`,anah=(k,ad,ac)=>`<button class="rw" data-t2="ayr" data-a2="${k}" aria-pressed="${!!Z[k]}" style="text-decoration:none"><span style="opacity:1;text-decoration:none">${ad}${ac?`<small>${ac}</small>`:''}</span><u class="sw"></u></button>`;
@@ -85,7 +85,7 @@ const botMove=async()=>{const g=pos();if(g.isGameOver()||g.turn()===Z.me||thinki
  if(Z.elo>=1320){m=(await ask(f,'movetime 700',['UCI_LimitStrength value true','UCI_Elo value '+Z.elo])).best}
  else{const {r}=await ask(f,'depth 5',['MultiPV value 12']);if(id!==runId)return;const l=r.filter(Boolean),b=l[0]?.cp??0,T_=60+(1320-Z.elo)/920*330,ws=l.map(q=>Math.exp(-(Math.max(0,b-(q.cp??(q.mt>0?2e3:-2e3))))/T_));let k=Math.random()*ws.reduce((a,b)=>a+b,0),i=0;while(i<ws.length-1&&(k-=ws[i])>0)i++;m=l[i]?.pv[0];const all=pos().moves({verbose:true});if(Math.random()<(1320-Z.elo)/920*.22){const q=all[Math.floor(Math.random()*all.length)];m=q.from+q.to+(q.promotion||'')}}
  await new Promise(q=>setTimeout(q,Math.max(0,520-(Date.now()-t0))));if(id!==runId)return;thinking=false;if(Z.mod!=='bot'||pos().fen()!==f)return paint();if(m){const q=sel,o=onh;push(dene({from:m.slice(0,2),to:m.slice(2,4),promotion:m[4]}));if(q&&pos().get(q)?.color===Z.me)sel=q;onh=o}if(x.tool()==='analiz'&&!S.st)paint();if(onh)setTimeout(onOyna,calm.matches?0:SURE+30)};
-A.sq=s=>{if(Z.mod==='kur'){const p=Z.kur.p;Z.kur.fen='';if(Z.kur.t&&p[s]!==Z.kur.t)p[s]=Z.kur.t;else delete p[s];Z.kur.e='';return paint()}const g=pos();if(Z.ses)x.sesAc();if(over(g))return;const p=g.get(s);
+A.sq=s=>{if(Z.mod==='kur'){const p=Z.kur.p;Z.kur.fen='';if(Z.kur.t&&p[s]!==Z.kur.t)p[s]=Z.kur.t;else delete p[s];Z.kur.e='';return paint()}const g=pos();if(Z.ses)sesHazirla(x.sesAc());if(over(g))return;const p=g.get(s);
  if(onSira()){if(!Z.oh)return;if(sel&&sel!==s&&onKare(sel).includes(s)){onh={from:sel,to:s};sel=null}else{onh=null;sel=p&&p.color===Z.me&&sel!==s?s:null}return paint()}
  onh=null;if(sel){const m=g.moves({square:sel,verbose:true}).find(m=>m.to===s);if(m){if(m.promotion){pro={from:sel,to:s};return paint()}push(m.san);return after_()}}sel=p&&p.color===g.turn()&&sel!==s?s:null;paint()};
 A.mod=m=>{if(m==='saat'){S.st=1;Z.d3=false;return paint()}if(S.st){S.st=0;if(m===Z.mod)return after_()}birak();anK='';live=null;runId++;halt();thinking=false;sel=null;if(m==='kur'){const g=pos(),p={};g.board().flat().forEach(q=>{if(q)p[q.square]=q.color+q.type});Z.kur={p,s:g.turn(),t:'wp',e:'',fen:g.fen()}}Z.mod=m;after_()};

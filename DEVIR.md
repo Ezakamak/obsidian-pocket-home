@@ -11,7 +11,7 @@ Projeye yeni başlayan (insan ya da yapay zekâ) için kısa harita. Kullanıcı
 | `src/hizmet.ts` | İstekler: önbellek, sıra, bir kez hemen yeniden deneme, hata olunca seyrekleşme |
 | `src/ekran.js`, `src/stil.css` | Arayüzün kendisi |
 | `src/araclar.js` | Araç kataloğu: her araç `T` kaydı + `V` görünüm + `A` eylem |
-| `src/satranc.js`, `src/tasses.js`, `src/uc.js` | Satranç, taş sesi, three.js dışa aktarımları |
+| `src/satranc.js`, `src/tasses.js`, `src/uc.js` | Satranç, sesleri (Lichess SFX takımı; varsayılan Lichess sesleri özgür değildir), three.js dışa aktarımları |
 | `src/zar3.js` | Ekrana düşen zarlar |
 | `src/akort.js`, `src/veri/akortlar.ts`, `src/veri/pitch.ts` | Akort cihazı: ekran ve mikrofon, düzenler ve nota hesabı, ses çözücü (başkasının MIT kodu, değiştirilmez) |
 | `src/ayrikla.ts` | Hızlı ekle: gün, saat, tutar ayıklama (Türkçe ve İngilizce) |
