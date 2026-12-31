@@ -3,7 +3,7 @@ import { notOzeti } from './veri/gunluk.ts';
 import { type App, Notice, TFile, TFolder, normalizePath, Platform } from 'obsidian';
 import type { Ayar } from './ayar.ts';
 import { type Giris, ayrikla } from './ayrikla.ts';
-import type { Hizmet } from './hizmet.ts';
+import type { CanliAl, Hizmet, Secenek, Sonuc } from './hizmet.ts';
 import type { Kasa } from './kasa.ts';
 import { type Gorev, type Gun, type Harcama, gorevSatiri, harcamaSatiri, isaretle, sil } from './veri/gunluk.ts';
 import { type Hava, LIGLER, type Mac } from './veri/ag.ts';
@@ -56,6 +56,10 @@ export class Kopru {
 
 	ilk(): Record<string, unknown> { const a = this.s.ayar; return { lay: a.yerlesim.map((x) => [...x]), tl: [...a.araclar], lg: [...a.ligler], walk: a.otobus.yurume, d: structuredClone(a.veri) }; }
 	konum(): string { return this.s.ayar.konum?.ad.split(',')[0] ?? ''; }
+	/** Havanın şehri, varsa. Canlı kartlar ilk seçimi önermek için okur. */
+	yer(): { ad: string; en: number; boy: number } | null { const k = this.s.ayar.konum; return k && { ...k }; }
+	kartOku<T>(ad: string, s: Secenek, cek: (al: CanliAl) => Promise<T | null>): Sonuc<T> { return this.s.hizmet.canli(ad, s, cek); }
+	yeniden(on: string, en?: number): void { this.s.hizmet.yeniden(on, en); }
 	coz(q: string | undefined): Giris | null { return ayrikla(q ?? ''); }
 	ayar(): void { this.s.ayarAc(); }
 
@@ -193,7 +197,7 @@ export class Kopru {
 	album(i: number): void { const a = this.foto.albumler[i]; if (!a) return; const n = `${a.yol}/album.md`; if (this.s.app.vault.getFileByPath(n)) this.ac(n); else { const k = this.s.app.vault.getFolderByPath(a.yol), f = k && this.resimler(k)[0]; if (f) this.ac(f.path); } }
 	sozluk(k: string): ReturnType<Hizmet['sozluk']> { return this.s.hizmet.sozluk(k); }
 	yerlesim(l: Ayar['yerlesim']): void { this.s.ayar.yerlesim = l.map((x) => [x[0], x[1]]); this.s.kaydet(); }
-	araclar(l: string[]): void { this.s.ayar.araclar = [...l]; this.s.kaydet(); void this.topla(); }
+	araclar(l: string[]): void { for (const k of this.s.ayar.araclar) if (!l.includes(k)) this.s.hizmet.unut(k + '/'); this.s.ayar.araclar = [...l]; this.s.kaydet(); void this.topla(); }
 	ligler(l: string[]): void { this.s.ayar.ligler = [...l]; this.s.kaydet(); }
 	yurume(n: number): void { this.s.ayar.otobus.yurume = n; this.s.kaydet(); }
 	aracVeri(d: Record<string, unknown>): void { window.clearTimeout(this.kayit); this.kayit = window.setTimeout(() => { this.s.ayar.veri = JSON.parse(JSON.stringify(d)) as Record<string, unknown>; this.s.kaydet(); }, 600); }

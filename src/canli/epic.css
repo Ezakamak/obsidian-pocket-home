@@ -1,0 +1,50 @@
+/* ---- kart ---- */
+.epic-g,.epic-c{position:absolute;inset:0;font-style:normal}
+.epic-g{background:linear-gradient(0deg,#070b18f7 4%,#070b18d1 34%,#070b1833 68%,#070b1859)}
+.epic-s{position:relative;display:block;overflow:hidden;font-style:normal;background:#1c2540}
+.wd .epic-s{position:absolute;inset:0}.wd .epic-s.bos{background:none}
+.epic-r{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+/* kapaktaki oyun logosu çoğu kez alttadır: yatay resim biraz büyütülür ki yazının altında kalmasın */
+.wd .epic-r.en{height:116%}.wd:not(.w) .epic-r.en{height:128%}
+.epic-bl{position:absolute;inset:-14%;width:128%;height:128%;object-fit:cover;filter:blur(16px) saturate(1.2) brightness(.8)}
+.epic-di{position:absolute;top:8%;height:84%;left:50%;translate:-50% 0;aspect-ratio:3/4;object-fit:cover;border-radius:12px;box-shadow:0 12px 28px #0008}
+/* kapağı açıklanmamış oyun */
+.epic-s.sur:before,.epic-so:before{content:"?"}.epic-s.sur:before,.wd .epic-c b.epic-so{position:absolute;inset:0;display:grid;place-items:center;font-size:52px;font-weight:650;line-height:1;opacity:.9}.epic-n .epic-s.sur:before{font-size:30px}.wd .epic-s.sur:before{place-items:start end;padding:22px 26px}.wd:not(.w) .epic-s.sur:before{padding:16px 20px}.wd .epic-c b.epic-so{z-index:0;padding-bottom:36px}
+.wd.w .epic-di{left:auto;right:0;top:0;height:134%;translate:0;border-radius:0;-webkit-mask:linear-gradient(90deg,#0000,#000 34%);mask:linear-gradient(90deg,#0000,#000 34%)}
+.wd .epic-b{position:relative;margin:auto 0 0;font-size:27px;line-height:1.08;font-weight:700;letter-spacing:-.025em;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding-bottom:1px;text-wrap:balance}.wd .epic-b.uz{font-size:21px;line-height:1.12}
+.wd:not(.w) .epic-b{font-size:21px}.wd:not(.w) .epic-b.uz{font-size:17px;-webkit-line-clamp:3}
+.wd .epic-k{font-size:15px;font-weight:600;margin-top:3px}.wd:not(.w) .epic-k{font-size:14px;font-variant-numeric:tabular-nums}
+.wd .epic-p,.wd .epic-e{display:flex;align-items:center;gap:6px;height:28px;border-radius:14px;padding:0 11px;font-size:14px;font-weight:650;width:max-content;max-width:100%;text-shadow:none}
+.wd .epic-p{position:absolute;right:14px;top:14px;padding-left:7px;background:#0a1020b8;box-shadow:inset 0 0 0 1px #ffffff2e}.wd .epic-e{margin:-1px 0 0 -2px;background:#fff;color:#1b2440;flex:none}
+/* küçük kartta etiket altta durur: dikey kapağın üstünde çoğu kez oyunun logosu vardır */
+.wd:not(.w) .epic-e{height:23px;margin:auto 0 5px -1px;padding:0 9px;font-size:13px}.wd:not(.w) .epic-b{margin-top:0}
+.epic-ha{width:18px;height:18px;flex:none;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round}.epic-ha circle:first-child{opacity:.28}
+.epic-c{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;background:#070b18}.epic-c>i{position:relative;overflow:hidden;font-style:normal;background:#1c2540}
+.wd .epic-c b{position:absolute;z-index:1;left:14px;right:8px;bottom:13px;font-size:17px;line-height:1.14;font-weight:700;letter-spacing:-.02em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.epic-c:has(>:nth-child(3)) b{font-size:15px;left:11px}.epic-c>i:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#070b18eb,#070b1880 40%,#070b1800 70%)}
+/* ---- ekran ---- */
+.epic-o{border-radius:26px;overflow:hidden;background:#0c132899;box-shadow:inset 0 0 0 1px #ffffff1f,0 12px 28px #060a1640}.epic-o+.epic-o{margin-top:14px}
+.epic-o>.epic-s{aspect-ratio:16/9;-webkit-mask:linear-gradient(#000 82%,#0000);mask:linear-gradient(#000 82%,#0000)}.epic-i{padding:8px 18px 18px}
+.epic-i h2{margin:0;font-size:29px;line-height:1.1;font-weight:750;letter-spacing:-.03em;overflow-wrap:anywhere;text-wrap:balance}.epic-i>small{display:block;margin-top:3px;font-size:14px;font-weight:550;opacity:.82}
+.epic-i p{margin:0}.epic-f{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;padding-top:8px;font-size:19px}.epic-f b{font-weight:700;color:#8df0b0}.epic-f s{font-weight:600;opacity:.8;text-decoration-thickness:1.5px}.epic-f small{font-size:13px;opacity:.8}
+.epic-i .epic-a{display:block;margin-top:14px;font-size:15px;line-height:1.42;opacity:.92}
+.epic-o:not(.tek) h2{font-size:25px}.epic-o .epic-a[aria-expanded=false] span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.epic-t{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:14px}.epic-t>span{display:grid;justify-items:center;padding:9px 4px 8px;border-radius:18px;background:#ffffff1a;font-size:13px;font-weight:600;line-height:1.2}.epic-t b{font-size:32px;line-height:1.05;font-weight:650;letter-spacing:-.03em}
+.epic-l{display:flex;align-items:center;gap:8px;font-weight:650;font-variant-numeric:tabular-nums}.epic-i .epic-l{margin-top:12px}.epic-l small.epic-bt{margin-left:auto;text-align:right}.epic-l small{display:block;font-size:13px;font-weight:550;opacity:.85}
+.epic-i>.epic-bt{margin-top:8px;font-size:14px;font-weight:550;opacity:.85}
+.epic-m{display:flex;align-items:center;justify-content:center;gap:4px;min-height:50px;margin-top:14px;border-radius:25px;background:#fff;color:#1b2440;font-weight:650}.epic-m .i,.epic-x .i{width:20px;height:20px;stroke-width:2.200}
+.epic-x{display:inline-flex;align-items:center;gap:3px;min-height:42px;padding:0 10px 0 16px;border-radius:21px;background:#ffffff2b;color:inherit;font-weight:650;font-size:15px}
+.epic-n{display:flex;align-items:center;gap:14px;color:inherit;min-height:76px}.epic-n+.epic-n{margin-top:12px;padding-top:12px;border-top:1px solid var(--l)}.epic-n .epic-s{flex:none;width:57px;height:76px;border-radius:12px;box-shadow:0 5px 12px #0000004d}
+.epic-n span{flex:1;line-height:1.28}.epic-n b{display:block;font-size:17px;font-weight:650;overflow-wrap:anywhere}.epic-n small{display:block;font-size:14px;font-weight:550;opacity:.85}.epic-n .i{width:20px;height:20px;opacity:.7}
+.epic-ks{display:flex;gap:12px;margin-top:10px}.epic-kr{display:block;width:232px;color:inherit}.epic-kr .epic-s{aspect-ratio:16/9;border-radius:20px;box-shadow:0 8px 18px #060a1640}.epic-kr span{display:block;padding:8px 4px 0;line-height:1.28}.epic-kr b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:16px;font-weight:650}.epic-kr small{display:block;font-size:14px;font-weight:500;opacity:.85}
+.epic-yok{display:flex;gap:14px}.epic-yok b{display:block;font-size:17px;font-weight:650}.epic-yok a{margin-top:10px}.epic-yok small{display:block;margin-top:2px;font-size:14px;line-height:1.38;font-weight:500;opacity:.88}
+.epic-bs{display:grid;justify-items:center;gap:12px;padding:26px 12px 18px;text-align:center}.epic-bs b{font-size:21px;font-weight:650}
+.kt.epic-ay{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;margin-top:20px;font-weight:600}.epic-ay span{flex:1}.epic-ay b{font-weight:550;opacity:.85}.epic-ay .i{width:18px;height:18px;opacity:.7}
+/* metin bağlantısı parmakla tutulsun, satır aralığı değişmesin */
+.epic-w .cn-k a{display:inline-block;padding:10px 0;margin:-10px 0}
+.epic-uy{display:block;margin-top:8px;font-size:12px;line-height:1.4}
+.epic-2>.epic-yok{margin-top:16px;align-items:center}
+/* telefon yan: solda oyun, sağda gerisi */
+.yt .epic-1:has(>.epic-bs){position:sticky;top:30px}
+.yt .epic-w{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:0 20px;align-items:start}.yt .epic-w>.cn-k{grid-column:1/-1}.yt .epic-2 section:first-child h3,.yt .epic-2>.kt:first-child{margin-top:0}
+.yt .epic-ks{display:block;margin:10px 0 0;padding:0;overflow:visible}.yt .epic-kr{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;align-items:center;width:auto}.yt .epic-kr+.epic-kr{margin-top:10px}.yt .epic-kr .epic-s{border-radius:14px}.yt .epic-kr span{padding:0}
+.yt .epic-o>.epic-s{aspect-ratio:2.1}.yt .epic-o>.epic-s .epic-r{object-position:50% 90%}.yt .epic-o h2{font-size:24px}.yt .epic-o:not(.tek) h2{font-size:22px}.yt .epic-t{margin-top:10px}.yt .epic-t b{font-size:27px}.yt .epic-t>span{padding:6px 4px}.yt .epic-f{padding-top:5px}

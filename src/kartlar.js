@@ -1,21 +1,12 @@
 /* Ana ekran kartlarının çizimleri. Hepsi veriden çizilir: son atılan zar, son skor, sıradaki tatil, klasörün içi. */
 import { _t } from './dil.ts';
 
-/* ---- zar: son atılan yüz ---- */
-const cokgen = (n, r, a0 = -90) => [...Array(n)].map((_, i) => { const a = (a0 + i * 360 / n) * Math.PI / 180; return [50 + r * Math.cos(a), 50 + r * Math.sin(a)].map((x) => x.toFixed(1)).join(' '); });
-const BENEK = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] };
-export function zarYuz(d, n) {
-	const kenar = 'stroke="#fff" stroke-opacity=".34" stroke-width="1.5" stroke-linejoin="round"', poli = (p, dolgu) => `<path d="M${p.join('L')}Z" fill="${dolgu}" ${kenar}/>`;
-	let s;
-	if (d === 6) s = `<rect x="10" y="10" width="80" height="80" rx="19" fill="url(#ph-zr)" ${kenar}/>${(BENEK[n] ?? BENEK[5]).map(([x, y]) => `<circle cx="${50 + x * 21}" cy="${50 + y * 21}" r="7.6" fill="#fff"/>`).join('')}`;
-	else {
-		const dis = d === 4 ? cokgen(3, 50) : d === 8 ? cokgen(4, 47) : d === 12 ? cokgen(10, 46) : cokgen(6, 47), ic = d === 4 ? null : d === 12 ? cokgen(5, 29) : d === 8 ? ['50 12', '80 62', '20 62'] : cokgen(3, 30);
-		s = poli(dis, 'url(#ph-zr)');
-		if (ic) s += dis.map((p) => { const [x, y] = p.split(' ').map(Number), yk = [...ic].sort((a, b) => Math.hypot(...a.split(' ').map((v, k) => v - [x, y][k])) - Math.hypot(...b.split(' ').map((v, k) => v - [x, y][k]))).slice(0, d === 12 ? 1 : 2); return yk.map((q) => `<path d="M${p}L${q}" ${kenar}/>`).join(''); }).join('') + poli(ic, '#ffffff1f');
-		s += `<text x="50" y="${d === 4 ? 64 : d === 8 ? 53 : 58.5}" text-anchor="middle" font-size="${d === 12 ? 27 : 23}" font-weight="700" fill="#fff">${n}</text>`;
-	}
-	return `<svg class="o zry" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="ph-zr" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#f0525f"/><stop offset="1" stop-color="#8f1322"/></linearGradient></defs>${s}</svg>`;
-}
+/* ---- zar: son atılan zarlar, camda düşen 3B zarın kendi resmi (betik/zar_resim.mjs) ---- */
+/* yüzlük iki zardır: onluk ve birlik */
+const zarAd = (d, n) => (d === 100 ? [`10x_${Math.floor(n % 100 / 10)}`, `10_${n % 10}`] : [`${d}_${d === 10 ? n % 10 : n}`]);
+export const zarResim = (R, d, n, ad = '') => zarAd(d, n).map((q, i) => `<img src="${R['zar_' + q]}" alt="${i ? '' : ad}">`).join('');
+/** l: atılan sayılar, disi: avantajda sayılmayan zarın sırası. Zar çoğaldıkça küçülür, soldaki sayının üstüne binmez. */
+export const zarKart = (R, d, l, disi = -1) => `<span class="zry z${l.length > (d === 100 ? 1 : 4) ? 4 : l.length > 2 ? 3 : d === 100 ? 2 : l.length}" aria-hidden="true">${l.slice(0, d === 100 ? 4 : 8).map((n, i) => (i === disi ? `<s>${zarResim(R, d, n)}</s>` : zarResim(R, d, n))).join('')}</span>`;
 
 /* ---- skor: her oyuncu kendi renginde ---- */
 const RENK = ['#e8622c', '#2f74e6', '#249a53', '#a045d6'];

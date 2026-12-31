@@ -24,7 +24,7 @@ function sirala(V, s, n) {
 }
 function on() {
 	const V = [...Array(10)].map((_, i) => new Vector3(Math.cos(i * Math.PI / 5), (i % 2 ? 1 : -1) * 0.105573, Math.sin(i * Math.PI / 5))); V.push(new Vector3(0, -1, 0), new Vector3(0, 1, 0));
-	return { V, F: [...Array(10)].map((_, i) => { const s = [i, (i + 1) % 10, (i + 2) % 10, i % 2 ? 11 : 10], a = V[s[0]], n = V[s[2]].clone().sub(a).cross(V[s[3]].clone().sub(a)).normalize(); if (n.dot(a) < 0) n.negate(); const f = sirala(V, s, n); f.m = s.slice(0, 3).reduce((q, k) => q.add(V[k]), new Vector3()).divideScalar(3).lerp(V[s[3]], 0.25); f.ust = s[1]; return f; }) };
+	return { V, F: [...Array(10)].map((_, i) => { const s = [i, (i + 1) % 10, (i + 2) % 10, i % 2 ? 11 : 10], a = V[s[0]], n = V[s[2]].clone().sub(a).cross(V[s[3]].clone().sub(a)).normalize(); if (n.dot(a) < 0) n.negate(); const f = sirala(V, [...s], n); f.m = s.slice(0, 3).reduce((q, k) => q.add(V[k]), new Vector3()).divideScalar(3).lerp(V[s[3]], 0.25); f.ust = s[1]; return f; }) };
 }
 const SEKIL = { 4: () => yuzler(new TetrahedronGeometry(1.35)), 8: () => yuzler(new OctahedronGeometry(1.15)), 10: on, 12: () => yuzler(new DodecahedronGeometry(1.1)), 20: () => yuzler(new IcosahedronGeometry(1.2)) };
 /* karşılıklı yüzlerin toplamı sabit */
@@ -45,25 +45,36 @@ function alti() {
 		for (const [x, y] of BENEK[n]) { const r = n === 1 ? 36 : 25, X = b / 2 + x * 62, Y = b / 2 + y * 62, a = g.createLinearGradient(X - r, Y - r, X + r, Y + r); a.addColorStop(0, '#000'); a.addColorStop(1, n === 1 ? '#e0322f' : '#40434c'); g.beginPath(); g.arc(X, Y, r, 0, 7); g.fillStyle = a; g.fill(); g.beginPath(); g.arc(X, Y, r - 3, 0, 7); g.fillStyle = n === 1 ? '#c41f26' : '#15171c'; g.fill(); }
 	})));
 	const N = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].map((v) => new Vector3(...v));
-	return { geo: new RoundedBoxGeometry(1.55, 1.55, 1.55, 5, 0.24), mat, sekil: () => new K.Box(new K.Vec3(0.775, 0.775, 0.775)), oku: (up) => { let b = -2, i = 0; N.forEach((n, k) => { const q = n.dot(up); if (q > b) { b = q; i = k; } }); return [yuz[i], b]; } };
+	return { geo: new RoundedBoxGeometry(1.55, 1.55, 1.55, 5, 0.24), mat, durus: (n) => { const i = yuz.indexOf(n); return [N[i], N[(i + 2) % 6]]; }, sekil: () => new K.Box(new K.Vec3(0.775, 0.775, 0.775)), oku: (up) => { let b = -2, i = 0; N.forEach((n, k) => { const q = n.dot(up); if (q > b) { b = q; i = k; } }); return [yuz[i], b]; } };
 }
+const PAH = 0.055;
 function cokyuzlu(d, onluk) {
 	const { V, F: Y } = SEKIL[d](), no = d === 4 ? null : numarala(Y, d), poz = [], nor = [], uv = [], n = Math.ceil(Math.sqrt(Y.length)), B = 192, kose = d === 4 ? V.map((_, i) => i + 1) : null;
 	const doku = kaplama(n * B, (g) => {
-		const z = g.createLinearGradient(0, 0, n * B, n * B); z.addColorStop(0, onluk ? '#23509e' : '#b3172a'); z.addColorStop(1, onluk ? '#122c63' : '#7d0c1c'); g.fillStyle = z; g.fillRect(0, 0, n * B, n * B); g.textAlign = 'center'; g.textBaseline = 'middle';
+		g.fillStyle = onluk ? '#1d4796' : '#a81428'; g.fillRect(0, 0, n * B, n * B); g.textAlign = 'center'; g.textBaseline = 'middle';
 		Y.forEach((f, i) => {
 			const up = V[f.ust ?? f.v[0]].clone().sub(f.m).normalize(), sag = up.clone().cross(f.n), R = Math.max(...f.v.map((k) => V[k].distanceTo(f.m))) * 1.06, cx = (i % n + 0.5) * B, cy = (Math.floor(i / n) + 0.5) * B, iz = (v) => { const q = v.clone().sub(f.m); return [q.dot(sag) / R * B / 2, q.dot(up) / R * B / 2]; };
-			f.k = f.v.map((k) => { const [x, y] = iz(V[k]); return [(cx + x) / (n * B), 1 - (cy - y) / (n * B)]; });
-			g.save(); g.translate(cx, cy); g.beginPath(); f.v.forEach((k, j) => { const [x, y] = iz(V[k]); j ? g.lineTo(x, -y) : g.moveTo(x, -y); }); g.closePath(); g.strokeStyle = '#ffffff59'; g.lineWidth = 5; g.stroke();
+			/* yüz, kenarlarından PAH kadar içeri çekilir */
+			f.s = f.v.map((k, j) => { const v = V[k], a = V[f.v.at(j - 1)].clone().sub(v).normalize(), b = V[f.v[(j + 1) % f.v.length]].clone().sub(v).normalize(); return v.clone().addScaledVector(a.clone().add(b).normalize(), PAH / Math.sin(a.angleTo(b) / 2)); });
+			f.k = f.s.map((v) => { const [x, y] = iz(v); return [(cx + x) / (n * B), 1 - (cy - y) / (n * B)]; });
+			g.save(); g.translate(cx, cy);
 			g.fillStyle = '#fff'; const yaz = (t, b) => { g.font = `700 ${b}px ${F}`; g.fillText(t, 0, 0); if (t === '6' || t === '9') g.fillRect(-b * 0.2, b * 0.42, b * 0.4, b * 0.07); };
 			if (d === 4) f.v.forEach((k) => { const [x, y] = iz(V[k]); g.save(); g.translate(x * 0.5, -y * 0.5); g.rotate(Math.atan2(x, y)); yaz(String(kose[k]), 46); g.restore(); });
 			else yaz(onluk ? String(no[i]) + '0' : String(no[i]), { 8: 66, 10: onluk ? 50 : 62, 12: 70, 20: 48 }[d]);
 			g.restore();
 		});
 	});
-	for (const f of Y) for (let j = 1; j < f.v.length - 1; j++) for (const q of [0, j, j + 1]) { poz.push(...V[f.v[q]].toArray()); nor.push(...f.n.toArray()); uv.push(...f.k[q]); }
+	/* l: [yüz, köşe]; kenar ve köşe parçaları iki yanındaki yüzlerin yönünü taşır, ışık arada döner */
+	const yelpaze = (l, k) => { for (let j = 1; j < l.length - 1; j++) for (const [f, v] of [l[0], l[j], l[j + 1]]) { const i = f.v.indexOf(v); poz.push(...f.s[i].toArray()); nor.push(...f.n.toArray()); uv.push(...(k ?? f.k[i])); } };
+	for (const f of Y) {
+		yelpaze(f.v.map((v) => [f, v]));
+		f.v.forEach((a, j) => { const b = f.v[(j + 1) % f.v.length], g = Y.find((q) => q !== f && q.v.includes(a) && q.v.includes(b)); if (a < b) yelpaze([[f, a], [g, a], [g, b], [f, b]], f.k[j]); });
+	}
+	V.forEach((v, k) => { const l = Y.filter((f) => f.v.includes(k)), e = v.clone().normalize(), u = l[0].m.clone().sub(v).cross(e).normalize(), w = e.clone().cross(u), aci = (f) => Math.atan2(f.m.clone().sub(v).dot(w), f.m.clone().sub(v).dot(u)); yelpaze(l.sort((a, b) => aci(a) - aci(b)).map((f) => [f, k]), l[0].k[l[0].v.indexOf(k)]); });
 	const geo = new BufferGeometry(); geo.setAttribute('position', new Float32BufferAttribute(poz, 3)); geo.setAttribute('normal', new Float32BufferAttribute(nor, 3)); geo.setAttribute('uv', new Float32BufferAttribute(uv, 2));
-	return { geo, mat: malzeme(doku), sekil: () => new K.ConvexPolyhedron({ vertices: V.map((v) => new K.Vec3(v.x, v.y, v.z)), faces: Y.map((f) => [...f.v]) }), oku: (up) => { let b = -2, i = 0; const s = d === 4 ? -1 : 1; Y.forEach((f, k) => { const q = f.n.dot(up) * s; if (q > b) { b = q; i = k; } }); return [d === 4 ? kose[V.findIndex((_, k) => !Y[i].v.includes(k))] : no[i], b]; } };
+	/* n üste gelince: üstteki yön ve yazının başının baktığı yön */
+	const durus = (n) => { if (d === 4) { const k = kose.indexOf(n), f = Y.find((q) => q.v.includes(k)); return [V[k].clone().normalize(), f.n.clone().negate()]; } const f = Y[no.indexOf(n)]; return [f.n, V[f.ust ?? f.v[0]].clone().sub(f.m)]; };
+	return { geo, durus, mat: malzeme(doku), sekil: () => new K.ConvexPolyhedron({ vertices: V.map((v) => new K.Vec3(v.x, v.y, v.z)), faces: Y.map((f) => [...f.v]) }), oku: (up) => { let b = -2, i = 0; const s = d === 4 ? -1 : 1; Y.forEach((f, k) => { const q = f.n.dot(up) * s; if (q > b) { b = q; i = k; } }); return [d === 4 ? kose[V.findIndex((_, k) => !Y[i].v.includes(k))] : no[i], b]; } };
 }
 function para() {
 	const yuz = (yazi) => kaplama(512, (g, b) => {
@@ -74,7 +85,7 @@ function para() {
 	}), m = (t) => malzeme(t, { metalness: 0.75, roughness: 0.3, clearcoat: 0.3 });
 	return { geo: new CylinderGeometry(1.45, 1.45, 0.2, 64), mat: [malzeme(null, { color: '#c4953c', metalness: 0.85, roughness: 0.35 }), m(yuz(true)), m(yuz(false))], sekil: () => new K.Cylinder(1.45, 1.45, 0.2, 24), oku: (up) => [up.y > 0 ? 1 : 0, Math.abs(up.y)] };
 }
-const parca = (t) => (onbellek[t] ??= t === 'para' ? para() : t === 6 ? alti() : t === '10x' ? cokyuzlu(10, true) : cokyuzlu(t));
+export const parca = (t) => (onbellek[t] ??= t === 'para' ? para() : t === 6 ? alti() : t === '10x' ? cokyuzlu(10, true) : cokyuzlu(t));
 
 let ses = null;
 /* her sekme kendi gücünde ve başka bir kayıtla duyulur */

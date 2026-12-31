@@ -1,5 +1,14 @@
 /* İngilizce metinler. Anahtar, koddaki Türkçe metnin aynısıdır. test/dil.test.ts eksik ve artık anahtarı yakalar. */
+import { EN_ECZANE } from './canli/eczane.en.ts';
+import { EN_EPIC } from './canli/epic.en.ts';
+import { EN_F1 } from './canli/f1.en.ts';
+import { EN_NAMAZ } from './canli/namaz.en.ts';
+import { EN_SINEMA } from './canli/sinema.en.ts';
+import { EN_YAKIT } from './canli/yakit.en.ts';
 export const EN: Record<string, string> = {
+	...EN_ECZANE, ...EN_EPIC, ...EN_F1, ...EN_NAMAZ, ...EN_SINEMA, ...EN_YAKIT,
+	/* canlı bilgi kartlarının ortak metinleri (canli/ortak.js) */
+	'Canlı bilgi': 'Live info', '{0} kaldı': '{0} left', 'Konum alınamadı': 'Could not get your location', 'Şu an gösterilemiyor': 'Can\'t be shown right now', '{0} gün': '{0} day{0||s}', '{0} gün {1} sa': '{0} d {1} h', 'Yeniden dene': 'Try again', 'Bilgi şu an alınamıyor': 'No data right now', 'Bağlantı gelince kendiliğinden yenilenir': 'Updates by itself when you are back online', 'Kaynak: {0}': 'Source: {0}', 'Şu an yenilenemiyor, bilgi {0} alındı': 'Can\'t refresh right now, data from {0}', '{0} yenilendi': 'Updated {0}', '{0} m': '{0} m', '{0} km': '{0} km',
 	/* hava */
 	'Açık': 'Clear', 'Güneşli': 'Sunny', 'Az bulutlu': 'Partly cloudy', 'Bulutlu': 'Cloudy', 'Sis': 'Fog', 'Sisli': 'Foggy', 'Yağmur': 'Rain', 'Yağmurlu': 'Rainy', 'Fırtına': 'Storm', 'Gök gürültülü': 'Thunderstorm', 'Kar': 'Snow', 'Karlı': 'Snowy',
 	'Hava': 'Weather', 'Hava durumunu aç': 'Open the forecast', 'Hava alınamadı': 'No forecast', 'Konum seç': 'Choose a place', 'Şimdi': 'Now', 'Şehrini seç': 'Choose your city', 'Bağlantı gelince yenilenir': 'Updates when you are back online', 'Manzara gerçek havana göre değişir': 'The scenery follows your real weather',

@@ -7,7 +7,7 @@ import { CALGILAR } from '../src/veri/akortlar.ts';
 import { ayarOku } from '../src/ayar.ts';
 import { dunyada, uluslararasi } from '../src/veri/ozel.ts';
 import { EN as BEN, TR, notOzeti, oku, uygun } from '../src/veri/gunluk.ts';
-const K = new URL('../src/', import.meta.url), dosyalar = [...readdirSync(K), ...readdirSync(new URL('veri/', K)).map((f) => 'veri/' + f)].filter((f) => /\.(js|ts)$/.test(f) && f !== 'en.ts');
+const K = new URL('../src/', import.meta.url), dosyalar = [...readdirSync(K), ...readdirSync(new URL('veri/', K)).map((f) => 'veri/' + f), ...readdirSync(new URL('canli/', K)).map((f) => 'canli/' + f)].filter((f) => /\.(js|ts)$/.test(f) && !/(^|\.)en\.ts$/.test(f));
 test('her metnin İngilizcesi var, yer tutucular tutuyor', () => {
 	const k = new Set<string>();
 	for (const f of dosyalar) for (const m of readFileSync(new URL(f, K), 'utf8').matchAll(/_t\('((?:[^'\\]|\\.)*)'/g)) k.add(m[1]!.replace(/\\n/g, '\n').replace(/\\(.)/g, '$1'));
@@ -16,6 +16,11 @@ test('her metnin İngilizcesi var, yer tutucular tutuyor', () => {
 	assert.deepEqual([...k].filter((x) => !(x in EN)), []);
 	const yer = (s: string): string => [...new Set([...s.matchAll(/\{(\d)/g)].map((m) => m[1]))].sort().join('');
 	assert.deepEqual(Object.entries(EN).filter(([a, b]) => yer(a) !== yer(b)).map(([a]) => a), []);
+});
+test('kartların çevirileri birbirini ezmiyor', async () => {
+	const g = new Map<string, string>(), cakisan: string[] = [];
+	for (const f of readdirSync(new URL('canli/', K)).filter((x) => x.endsWith('.en.ts'))) for (const m of Object.values((await import(new URL('canli/' + f, K).href)) as Record<string, Record<string, string>>)) for (const [k, v] of Object.entries(m)) { if ((g.get(k) ?? EN[k]) !== v) cakisan.push(`${f}: ${k}`); g.set(k, v); }
+	assert.deepEqual(cakisan, []);
 });
 test('çeviri: anlam ayracı, çoğul, dil değişimi', () => {
 	assert.equal(_t('At|taş'), 'At'); assert.equal(_t('{0} öğe', 3), '3 öğe');

@@ -2,52 +2,65 @@ import { requestUrl } from 'obsidian';
 import { _t } from './dil.ts';
 import * as ag from './veri/ag.ts';
 import type { Ayar } from './ayar.ts';
+import type { Depo } from './depo.ts';
 
 interface Kayit<T> { zaman: number; deger: T | null; hata: number; is: Promise<T | null> | null; son: number; neden: string }
 export interface Sonuc<T> { deger: T | null; zaman: number; eski: boolean; hata: boolean; neden: string }
+/** Düz GET dışındaki istekler. tekrar: false → sunucu ikinci kez hemen rahatsız edilmez. bos: "kayıt yok" anlamına gelen durum kodları, boş metin döner. harf: UTF-8 olmayan sayfanın karakter kümesi. */
+export interface Istek { govde?: string; tur?: string; baslik?: Record<string, string>; tekrar?: boolean; sure?: number; bos?: number[]; harf?: string }
+export type CanliAl = (url: string, i?: Istek) => Promise<string>;
+/** taze, omur, bekle: ms. bekle: hata sonrası en az bekleme. bicim: saklanan değerin biçim numarası. */
+export interface Secenek { taze: number; omur: number; bekle?: number; bicim?: number }
 const DK = 60000;
 /** Ağ istekleri: her kaynak kendi süresinde tazelenir, aynı anda bir kez sorulur, hata olunca seyrekleşir. */
 export class Hizmet {
 	private k = new Map<string, Kayit<unknown>>();
-	constructor(private ayar: () => Ayar, private degisti: () => void) {}
+	constructor(private ayar: () => Ayar, private degisti: () => void, private depo: Depo | null = null) {}
 	private acik = 0;
 	private sirada: (() => void)[] = [];
 	/** Aynı anda en çok 5 istek: çok lig seçilince telefon ağı tıkanmasın. */
-	private async al(url: string): Promise<string> {
+	private async al(url: string, i?: Istek): Promise<string> {
 		if (this.acik >= 5) await new Promise<void>((ok) => this.sirada.push(ok));
 		this.acik++;
-		try { return await this.sor(url); } finally { this.acik--; this.sirada.shift()?.(); }
+		try { return await this.sor(url, false, i); } finally { this.acik--; this.sirada.shift()?.(); }
 	}
 	/** Kopan bağlantı ve sunucu hatası bir kez hemen yeniden denenir, varsa ikinci adresten. Yanıt gelmezse 12 saniyede bırakılır. */
 	private yedek = false;
-	private async sor(url: string, son = false): Promise<string> {
+	private async sor(url: string, son = false, i: Istek = {}): Promise<string> {
 		let kod = 0;
 		const y = ag.yedekUrl(url), ilk = this.yedek ? y : url;
 		url = son && y !== ilk ? y : ilk;
 		try {
-			const r = await Promise.race([requestUrl({ url, throw: false }), new Promise<never>((_, no) => { setTimeout(() => no(new Error(_t('zaman aşımı'))), 12000); })]);
+			const r = await Promise.race([requestUrl({ url, throw: false, ...(i.govde === undefined ? {} : { method: 'POST', body: i.govde, contentType: i.tur ?? 'application/x-www-form-urlencoded' }), ...(i.baslik && { headers: i.baslik }) }), new Promise<never>((_, no) => { setTimeout(() => no(new Error(_t('zaman aşımı'))), i.sure ?? 12000); })]);
 			kod = r.status;
+			if (i.bos?.includes(kod)) return '';
+			if (kod >= 200 && kod < 300 && i.harf) return new TextDecoder(i.harf).decode(r.arrayBuffer);
 			if (kod >= 200 && kod < 300) { if (son && url === y && url !== ilk) this.yedek = true; return r.text; }
 			throw new Error(`HTTP ${kod}`);
 		} catch (e) {
-			if (son || (kod >= 400 && kod < 500 && y === url)) { if (son) this.yedek = false; throw e; }
+			if (son || i.tekrar === false || (kod >= 400 && kod < 500 && y === url)) { if (son) this.yedek = false; throw e; }
 			await new Promise((ok) => { setTimeout(ok, 1200); });
-			return this.sor(url, true);
+			return this.sor(url, true, i);
 		}
 	}
 	/** Eldeki değeri hemen verir, süresi geçtiyse arkada yeniler. */
-	private oku<T>(ad: string, taze: number, omur: number, cek: () => Promise<T | null>): Sonuc<T> {
+	private oku<T>(ad: string, taze: number, omur: number, cek: () => Promise<T | null>, kalici?: Secenek): Sonuc<T> {
 		let e = this.k.get(ad) as Kayit<T> | undefined;
-		if (!e) { e = { zaman: 0, deger: null, hata: 0, is: null, son: 0, neden: '' }; this.k.set(ad, e as Kayit<unknown>); }
-		const g = e, n = Date.now(), bekle = g.hata ? Math.min(15 * DK, 20000 * 2 ** Math.min(g.hata, 6)) : taze;
+		if (!e) { const s = kalici ? this.depo?.oku<T>(ad, kalici.bicim ?? 1) : null; e = { zaman: s?.zaman ?? 0, deger: s?.deger ?? null, hata: 0, is: null, son: s?.zaman ?? 0, neden: '' }; this.k.set(ad, e as Kayit<unknown>); }
+		const g = e, n = Date.now(), bekle = g.hata ? Math.max(kalici?.bekle ?? 0, Math.min(15 * DK, 20000 * 2 ** Math.min(g.hata, 6))) : taze;
 		if (!g.is && (n - g.son >= bekle || g.son > n)) {
 			g.son = n;
 			g.neden = '';
-			g.is = cek().catch((h: unknown) => { g.neden = h instanceof Error ? h.message : String(h); return null; }).then((d) => { if (d === null) { g.hata++; g.neden ||= _t('yanıt okunamadı'); } else { g.deger = d; g.zaman = Date.now(); g.hata = 0; } g.is = null; g.son = Date.now(); this.degisti(); return d; });
+			g.is = cek().catch((h: unknown) => { g.neden = h instanceof Error ? h.message : String(h); return null; }).then((d) => { if (d === null) { g.hata++; g.neden ||= _t('yanıt okunamadı'); } else { g.deger = d; g.zaman = Date.now(); g.hata = 0; if (kalici && this.k.get(ad) === (g as Kayit<unknown>)) this.depo?.yaz(ad, kalici.bicim ?? 1, g.zaman, omur, d); } g.is = null; g.son = Date.now(); this.degisti(); return d; });
 		}
 		return { deger: n - g.zaman > omur ? null : g.deger, zaman: g.zaman, eski: n - g.zaman > taze * 2, hata: g.hata > 0, neden: g.neden };
 	}
 	temizle(): void { this.k.clear(); }
+	/** Canlı bilgi kartlarının (src/canli) ağ kapısı. Ad "kart/…" biçimindedir. */
+	canli<T>(ad: string, s: Secenek, cek: (al: CanliAl) => Promise<T | null>): Sonuc<T> { return this.oku(ad, s.taze, s.omur, () => cek((u, i) => this.al(u, i)), s); }
+	/** "Yeniden dene": bekleme süresini beklemeden bir kez daha sorar. en: iki sorgu arasında en az süre. */
+	yeniden(on: string, en = 5000): void { for (const [k, g] of this.k) if (k.startsWith(on) && !g.is && Date.now() - g.son >= en) { g.son = 0; } this.degisti(); }
+	unut(on: string): void { for (const k of [...this.k.keys()]) if (k.startsWith(on)) this.k.delete(k); this.depo?.sil(on); }
 	hava(): Sonuc<ag.Hava> | null { const y = this.ayar().konum; return y && this.oku(`hava/${y.en}/${y.boy}`, 30 * DK, 180 * DK, async () => ag.havaOku(await this.al(ag.havaUrl(y.en, y.boy)))); }
 	hat(hat: string): Sonuc<ag.Pano> | null {
 		const d = this.ayar().otobus.durak;

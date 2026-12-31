@@ -1,0 +1,51 @@
+.yakit-z{position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background:#0f1a30a6}
+.wd .yakit-s{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 6px;font-size:16px;line-height:20px;white-space:nowrap}.yakit-s b{font-weight:650;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis}.yakit-s small{font-size:14px;font-weight:550;opacity:.82;overflow:hidden;text-overflow:ellipsis;flex:none;max-width:60%}
+.wd strong.yakit-bs{margin:6px 0 4px;font-size:19.5px;line-height:1.15;letter-spacing:-.02em}.wd.w strong.yakit-bs{font-size:25px}.yakit-ba{font-size:14px}.wd.w .yakit-ba{font-size:15px}
+@media(max-width:350px){.wd:not(.w) strong.yakit-bs{font-size:15px;letter-spacing:-.03em}.wd:not(.w) .yakit-ba{font-size:13px}}
+/* her yakıt bir sütun, adının başında tabancasının rengi */
+.yakit-u{container-type:inline-size;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}.wd .yakit-u{flex:1}
+.yakit-t{display:flex;flex-direction:column;align-items:flex-start;position:relative;padding:11px 10px 9px 12px;border-radius:18px;}
+.wd .yakit-u{gap:0;align-items:stretch}.wd .yakit-u .yakit-t{padding:8px 4px 0 14px;border-radius:0}.wd .yakit-u .yakit-t:first-child{padding-left:0}.wd .yakit-u .yakit-t+.yakit-t{border-left:1px solid #ffffff2b}
+/* değişim bilinmiyorsa altta boşluk kalmaz */
+.wd .yakit-u:not(:has(.yakit-g)) .yakit-t{justify-content:center;padding-top:0}.wd .yakit-u:not(:has(.yakit-g)) .yakit-f:not(.yakit-uz){font-size:min(46px,14cqw)}
+.yakit-t>small{font-size:13px;font-weight:600;line-height:1.2;opacity:.92}
+.yakit-f{display:block;white-space:nowrap;margin:4px 0 0 -1px;font-size:min(40px,12.2cqw);line-height:.98;font-weight:650;letter-spacing:-.045em;font-variant-numeric:tabular-nums}.yakit-f i{vertical-align:top;font-style:normal;font-size:.5em;line-height:1.16;letter-spacing:-.03em;font-weight:650}
+.yakit-f.yakit-uz{font-size:min(32px,9.8cqw)}.yakit-t .yakit-f.yakit-yok{font-size:22px;line-height:40px;margin-top:4px;letter-spacing:-.02em;font-weight:600;opacity:.75}
+.yakit-iu .yakit-f:not(.yakit-uz){font-size:min(48px,14.7cqw);margin-top:2px}
+.yakit-g{display:inline-flex;align-items:center;gap:4px;margin-top:auto;font-style:normal;font-size:14px;font-weight:650;line-height:18px;font-variant-numeric:tabular-nums;white-space:nowrap;color:#dfe6f2}.wd em.yakit-g{font-size:14px}.yakit-art{color:#ffab9b}.yakit-az{color:#7be3ae}
+.yakit-ok{width:10px;height:10px;fill:currentColor;flex:none}
+.yakit-gz{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* küçük kart: seçili yakıt büyük, öbürü alt satırda */
+.wd .yakit-tek{container-type:inline-size;padding:0;flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;align-items:center;column-gap:6px}
+.yakit-t>small{display:flex;align-items:center;gap:6px}.yakit-tek>small{gap:min(6px,4.4cqw);font-size:min(14px,12cqw)}.yakit-t>small:before,.yakit-a small:before{content:"";width:9px;height:9px;border-radius:3px;background:var(--y);flex:none}
+.yakit-tek .yakit-f{grid-area:2/1/3/3;font-size:min(56px,50cqw);margin-top:2px}.yakit-tek .yakit-f.yakit-uz{font-size:min(43px,38cqw)}.wd .yakit-tek .yakit-g{margin:0;gap:3px;font-size:min(14px,12cqw)}
+.wd .yakit-a{container-type:inline-size;display:flex;gap:4px;align-items:center;justify-content:space-between;border-top:1px solid #ffffff2b;padding-top:7px;line-height:18px}.yakit-a small{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600}.yakit-a b{font-size:18px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.yakit-a.yakit-uz small{gap:4px;font-size:min(14px,11cqw)}.yakit-a.yakit-uz b{font-size:min(18px,12.8cqw)}
+/* ekran: telefon dikken tek sütun, depo sonda */
+.yakit-iki{display:flex;flex-direction:column}.yakit-iki>div{display:contents}.yakit-dk{order:1}.yakit-iki .cn-k{order:2}
+.ci .yakit-c{margin-top:0;margin-bottom:12px}.yakit-c button{display:inline-flex;align-items:center;gap:8px}.yakit-c .yakit-r{margin-left:-6px}
+.yakit-r{display:grid;place-items:center;width:26px;height:26px;border-radius:9px;flex:none;font-style:normal;font-size:14px;font-weight:750;color:#fff;background:linear-gradient(160deg,color-mix(in srgb,var(--m),#fff 20%),var(--m) 60%,color-mix(in srgb,var(--m),#000 14%));box-shadow:inset 0 1px 0 #ffffff4d}
+.yakit-by .yakit-t{min-height:126px;padding:15px 8px 12px 12px;border-radius:22px;background:#0b142659;transition:background .2s}.yakit-by .yakit-t>small{font-size:15px}.yakit-by .yakit-f:not(.yakit-yok){font-size:min(42px,12.9cqw);margin-top:8px}.yakit-by .yakit-f.yakit-uz:not(.yakit-yok){font-size:min(33px,10.2cqw)}.yakit-by .yakit-g{font-size:15px}
+.yakit-by [aria-selected=true]{background:#fff;color:#28304a;box-shadow:0 8px 20px #0a122840}.yakit-by [aria-selected=true] .yakit-g{color:#4a5470}.yakit-by [aria-selected=true] .yakit-art{color:#c0341f}.yakit-by [aria-selected=true] .yakit-az{color:#0d7a4c}
+.yakit-hy{margin-top:9px;font-size:15px;line-height:1.25;font-weight:550;opacity:.8;text-align:left}
+.yakit-n{margin:10px 2px 0;font-size:13px;line-height:1.4;font-weight:500;opacity:.85}
+.yakit-k h4{font-size:15px;opacity:1;font-weight:650}
+.yakit-sr{display:flex;align-items:center;gap:11px;width:calc(100% + 16px);min-height:50px;margin:0 -8px;padding:5px 8px;border-radius:14px}.yakit-sr[aria-pressed=true]{background:#ffffff2b}
+.yakit-sr .yakit-r{width:30px;height:30px;border-radius:10px;font-size:15px}
+.yakit-m{flex:1;display:grid;gap:5px}.yakit-m span{font-size:16px;font-weight:600;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.yakit-m u{display:block;height:5px;border-radius:3px;background:#0b14264d;text-decoration:none}.yakit-m i{display:block;height:100%;border-radius:3px;background:var(--y);box-shadow:inset 0 0 0 5px #ffffff26}
+.yakit-p{text-align:right;line-height:1.2;font-variant-numeric:tabular-nums}.yakit-p b{display:block;font-size:17px;font-weight:650}.yakit-p small{font-size:13px;opacity:.82}
+.yakit-tm{display:block;width:100%;min-height:44px;margin-top:4px;text-align:center;font-size:15px;font-weight:600;border-top:1px solid #ffffff24}
+.yakit-h{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}.yakit-h>div{display:grid;justify-items:start;gap:2px;font-size:13px}.yakit-h small{font-size:13px;opacity:.82}.yakit-h .yakit-g{font-size:18px;line-height:24px;gap:5px;margin:0}.yakit-h .yakit-ok{width:12px;height:12px}
+.yakit-h b{font-size:19px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.yakit-h small i{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:3px;background:var(--y)}
+.yakit-dp{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;text-align:center}.yakit-dp b{display:block;font-size:20px;font-weight:650;line-height:1.2}.yakit-dp small{font-size:13px;opacity:.82}
+.yakit-e{display:block;width:100%;height:auto;margin:14px 0 0;padding:6px 4px 2px;border-radius:16px;background:#0b142659;overflow:visible}.yakit-e text{fill:#fff;font-size:10.500px;font-weight:550;opacity:.85;font-variant-numeric:tabular-nums}.yakit-iz{stroke:#ffffff2e;stroke-width:1}.yakit-dl{fill:var(--y);opacity:.16}.yakit-ck,.yakit-ck2{fill:none;stroke:color-mix(in srgb,var(--y),#fff 18%);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.yakit-ck2{stroke:#fff;stroke-width:1.500;opacity:.75;stroke-dasharray:1 4}.yakit-e circle{fill:color-mix(in srgb,var(--y),#fff 18%)}.yakit-e .yakit-uc{stroke:#182238;stroke-width:2;fill:#fff}.yakit-im{stroke:#ffffff8c;stroke-width:1}.yakit-eb{fill:#fff}.yakit-e .yakit-ey{fill:#28304a;opacity:1;font-size:11.500px;font-weight:700}.yakit-e rect[role=button]{cursor:pointer;outline-offset:-2px}
+.yakit-l{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 0;font-size:13px;font-weight:500;opacity:.88}.yakit-l span{display:inline-flex;align-items:center;gap:7px}.yakit-l i{width:16px;height:3px;border-radius:2px;background:color-mix(in srgb,var(--y),#fff 18%)}.yakit-l .yakit-iki2 i{background:repeating-linear-gradient(90deg,#fff 0 2px,#0000 2px 5px)}
+/* kaynak bağlantısı: yazı küçük, dokunma alanı 40 px */
+.yakit-ky a{display:inline-block;padding:11px 8px;margin:-11px -8px}
+/* il seçimi */
+.yakit-b{margin:4px 2px 8px;font-size:15px;font-weight:650}.ci .yakit-sg{margin-bottom:20px}.yakit-sg [aria-selected=true]{background:#fff;color:#28304a}
+.yakit-il{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.yakit-i{min-height:46px;padding:4px 10px 4px 14px;overflow-wrap:anywhere;border-radius:15px;background:#ffffff21;font-size:16px;font-weight:600;line-height:1.2}.yakit-i[aria-pressed=true]{background:#fff;color:#28304a}.yakit-oz{display:grid;gap:8px;margin-top:10px}.yakit-on{background:#fff;color:#28304a;text-align:center;border-radius:23px}
+/* telefon yan: solda fiyatlar ve depo, sağda değişim ve markalar */
+.yt .yakit-iki{display:grid;grid-template-columns:minmax(0,47%) minmax(0,1fr);gap:0 18px;align-items:start}.yt .yakit-iki>div{display:block}.yt .yakit-iki>div:first-child{position:sticky;top:-2px}.yt .yakit-iki>div+div>.kt:first-child{margin-top:0}.yt .yakit-iki .cn-y{margin-top:-12px;margin-bottom:2px}
+.yt .yakit-iki .yakit-c{margin:0 0 10px;padding:0 18px 0 0;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 26px),#0000);mask:linear-gradient(90deg,#000 calc(100% - 26px),#0000)}
+.yt .yakit-by{gap:7px}.yt .yakit-by .yakit-t{min-height:104px;padding:13px 4px 10px 10px;border-radius:19px}.yt .yakit-by .yakit-f:not(.yakit-yok){margin-top:4px}.yt .yakit-n{margin-top:8px}
+.yt .yakit-oz{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.yt .yakit-il{grid-template-columns:repeat(4,minmax(0,1fr))}

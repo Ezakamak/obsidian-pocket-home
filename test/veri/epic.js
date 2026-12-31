@@ -1,0 +1,19 @@
+/* Uydurma oyunlar ve Fab duyurusu; adlar, satıcılar ve kapak adresleri gerçek değildir. */
+(globalThis.CANLI_CEVAP ??= []).push((url) => {
+	const G = 864e5, gun = Math.floor(Date.now() / G) * G + 16 * 36e5, iso = (t) => new Date(t).toISOString(), kapak = (a) => ['Tall', 'Wide'].map((t) => ({ type: 'OfferImage' + t, url: `https://cdn1.epicgames.com/ornek/${a}-${t}.jpg` }));
+	const teklif = (a, b, y = 0) => ({ promotionalOffers: [{ startDate: iso(a), endDate: iso(b), discountSetting: { discountType: 'PERCENTAGE', discountPercentage: y } }] });
+	const oyun = (id, title, o = {}) => ({ id, title, description: title, offerType: 'BASE_GAME', productSlug: null, urlSlug: 'f00', keyImages: kapak(id), seller: { name: 'Northlight Example Studio' }, categories: [{ path: 'games' }], catalogNs: { mappings: [{ pageSlug: id, pageType: 'productHome' }] }, offerMappings: [], price: { totalPrice: { originalPrice: 49900, currencyCode: /country=TR/.test(url) ? 'TRY' : 'USD', currencyInfo: { decimals: 2 } } }, promotions: { promotionalOffers: [], upcomingPromotionalOffers: [] }, ...o });
+	if (url.includes('freeGamesPromotions')) return { errors: [{ message: 'CatalogOffer/offerMappings' }], data: { Catalog: { searchStore: { elements: [
+		oyun('lantern-harbor', 'Lantern Harbor', { description: 'Repair a forgotten lighthouse, chart the bay and guide the night boats home in a quiet game about light, weather and patience.', promotions: { promotionalOffers: [teklif(gun - 2 * G, gun + 5 * G)], upcomingPromotionalOffers: [teklif(gun + 20 * G, gun + 30 * G, 50)] } }),
+		oyun('paper-rocket', 'Paper Rocket Rally: The Extraordinarily Long Championship Edition', { offerType: 'BUNDLE', productSlug: 'paper-rocket/home', keyImages: kapak('paper-rocket').slice(0, 1), price: { totalPrice: { originalPrice: 0, currencyCode: 'TRY', currencyInfo: { decimals: 2 } } }, promotions: { promotionalOffers: [teklif(gun - 2 * G, gun + 5 * G)], upcomingPromotionalOffers: [] } }),
+		oyun('half-price', 'Half Price Only', { promotions: { promotionalOffers: [teklif(gun - 2 * G, gun + 5 * G, 50)], upcomingPromotionalOffers: [] } }),
+		oyun('tin-orchard', 'Tin Orchard', { promotions: { promotionalOffers: [], upcomingPromotionalOffers: [teklif(gun + 5 * G, gun + 12 * G)] } }),
+		oyun('gizli', 'Mystery Game Day 3', { offerType: 'OTHERS', productSlug: '[]', catalogNs: { mappings: [] }, promotions: { promotionalOffers: [], upcomingPromotionalOffers: [teklif(gun + 5 * G, gun + 6 * G)] } }),
+	] } } } };
+	if (url.includes('gamerpower.com')) return [{ title: 'Paper Rocket Rally: The Extraordinarily Long Championship Edition (Epic Games) Giveaway', worth: '$14.99' }];
+	if (url.includes('forums.unrealengine.com/t/')) {
+		const parca = (n, ad, satici) => `<p><a href="https://www.fab.com/listings/0000000${n}-0000-4000-8000-000000000000">${ad}</a> by <a href="https://www.fab.com/sellers/x">${satici}</a></p><p><a class="lightbox" href="https://d0.cloudfront.net/original/${n}.png"><img src="https://d0.cloudfront.net/optimized/${n}_2_690x388.png" alt="image"></a></p>`, tarih = (k, t) => `<span class="discourse-local-date" data-date="x" data-range="${k}" data-timezone="US/Eastern">${iso(t).slice(0, 19)}Z</span>`;
+		return { id: 2738884, closed: true, user_id: 1, post_stream: { posts: [{ post_number: 9, created_at: iso(gun - 3 * G), staff: true, user_id: 2, cooked: `<p>Free from ${tarih('from', gun - 3 * G)} to ${tarih('to', gun + 11 * G)}</p>${parca(1, 'Moss &amp; Stone Ruins', 'Example Atelier')}${parca(2, 'Adaptive Inventory Framework with Crafting, Trading and Replication', 'Sample Systems')}${parca(3, 'Harbor Props', 'Example Atelier')}` }] } };
+	}
+	if (url.includes('forums.unrealengine.com/c/')) return { topic_list: { topics: [{ id: 2738884, title: 'Fab Limited-Time Free Content', pinned: true }] } };
+});

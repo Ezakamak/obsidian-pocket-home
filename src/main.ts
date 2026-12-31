@@ -1,6 +1,7 @@
 import { ItemView, Notice, Plugin, PluginSettingTab, Setting, type App, type WorkspaceLeaf, debounce, Platform, TFolder, normalizePath } from 'obsidian';
 import { type Ayar, type Dil, ayarOku } from './ayar.ts';
 import { type Ekran, ekran } from './ekran.js';
+import { Depo } from './depo.ts';
 import { Hizmet } from './hizmet.ts';
 import { Kasa } from './kasa.ts';
 import { Kopru, ulkeAdi, ulkelerim } from './kopru.ts';
@@ -78,7 +79,7 @@ export default class PocketHomePlugin extends Plugin {
 		/* ilk kurulumda klasör adları ve para birimi de dile uyar */
 		if (!ham && ingilizce()) Object.assign(this.ayar, { listeKlasoru: 'Lists', albumKoku: 'Albums', birim: 'USD' });
 		this.kasa = new Kasa(this.app, () => (ingilizce() ? EN : TR));
-		this.hizmet = new Hizmet(() => this.ayar, debounce(() => this.her((v) => v.yenile()), 150));
+		this.hizmet = new Hizmet(() => this.ayar, debounce(() => this.her((v) => v.yenile()), 150), this.depo());
 		this.registerView(GORUNUM, (leaf) => new PocketHomeView(leaf, this));
 		this.addRibbonIcon('house', 'Pocket Home', () => void this.ac());
 		this.addCommand({ id: 'open', name: _t('Aç'), callback: () => void this.ac() });
@@ -100,6 +101,11 @@ export default class PocketHomePlugin extends Plugin {
 		let gun = new Date().toDateString();
 		this.registerInterval(window.setInterval(() => { const g = new Date().toDateString(); if (g !== gun) { gun = g; topla(); } }, 30000));
 		this.registerDomEvent(document, 'visibilitychange', () => { if (!document.hidden) topla(); });
+	}
+	/** Obsidian'ın bu cihaza ve kasaya özel saklama alanı. Eski sürümde yoksa önbellek yalnız bellekte kalır. */
+	private depo(): Depo | null {
+		const a = this.app as unknown as { loadLocalStorage?(k: string): unknown; saveLocalStorage?(k: string, v: string | null): void };
+		return a.loadLocalStorage && a.saveLocalStorage ? new Depo({ al: (k) => a.loadLocalStorage!(k), yaz: (k, v) => a.saveLocalStorage!(k, v) }) : null;
 	}
 	onunload(): void { for (const u of Object.values(this.adresler ?? {})) URL.revokeObjectURL(u); }
 	/** Gömülü resimler ilk açılışta bir kez açılır; her çizimde uzun metin taşınmaz. */
