@@ -80,7 +80,36 @@ export class Hizmet {
 	}
 	maclar(lig: string, canli: boolean): Sonuc<ag.Mac[]> { return this.oku(`mac/${lig}/${new Date().toDateString()}`, canli ? 30000 : 15 * DK, 24 * 60 * DK, () => ag.ligMaclari((u) => this.al(u), lig)); }
 	dunyaMaclari(): Sonuc<ag.Mac[]> { return this.oku(`mac/all/${new Date().toDateString()}`, 60000, 60 * DK, () => ag.dunyaMaclari((u) => this.al(u))); }
-	async sozluk(k: string): Promise<{ kelime: string; anlamlar: string[] } | null | 'hata'> { try { return ag.sozlukOku(await this.al(ag.sozlukUrl(k))); } catch { return 'hata'; } }
+	/* sözlük: bakılan son maddeler cihazda durur (sozluk/son); geri dönünce ve bağlantı yokken yeniden sorulmaz */
+	private szSon(): [ad: string, l: ag.Madde[], zaman: number][] {
+		let e = this.k.get('sozluk/son');
+		if (!e) { const d = this.depo?.oku<unknown>('sozluk/son', 1)?.deger; e = { zaman: 0, deger: Array.isArray(d) ? d : [], hata: 0, is: null, son: 0, neden: '' }; this.k.set('sozluk/son', e); }
+		return e.deger as [string, ag.Madde[], number][];
+	}
+	sozlukVar(k: string): ag.Madde[] | null { const a = ag.sozlukAnahtar(k); return this.szSon().find((q) => q[0] === a)?.[1] ?? null; }
+	/** null: sözlükte yok. */
+	async sozluk(k: string): Promise<ag.Madde[] | null | 'hata'> {
+		const a = ag.sozlukAnahtar(k), l = this.szSon(), v = l.find((q) => q[0] === a);
+		if (v && Date.now() - v[2] < 30 * 24 * 60 * DK) return v[1];
+		let r: ag.Madde[] | null = null;
+		try { r = ag.sozlukOku(await this.al(ag.sozlukUrl(k))); } catch { /* bağlantı yok: eldeki gösterilir */ }
+		if (!r) return v?.[1] ?? 'hata';
+		if (!r.length) return null;
+		if (v) l.splice(l.indexOf(v), 1);
+		l.unshift([a, r, Date.now()]);
+		let t = 0;
+		l.splice(0, l.length, ...l.filter((q, i) => !i || (i < 20 && (t += JSON.stringify(q).length) < 150000)));
+		this.depo?.yaz('sozluk/son', 1, Date.now(), 90 * 24 * 60 * DK, l);
+		return r;
+	}
+	/** Bulunamayan yazılışa yakın biçimlerden sözlükte gerçekten olanlar. En çok 5 istek; yalnız kullanıcının araması boş dönünce. */
+	async sozlukYakin(k: string): Promise<ag.Madde[]> { return (await Promise.all(ag.sozlukAdaylari(k).map((q) => this.al(ag.sozlukUrl(q)).then((m) => ag.sozlukOku(m)?.[0]).catch(() => undefined)))).filter((m) => m !== undefined).slice(0, 3); }
+	/** TDK'nin günlük köşesi, günde bir istek. iste: false → yalnız eldeki (ana ekran kartı istek göndermez). */
+	sozlukGun(iste: boolean): Sonuc<ag.SozlukGun> {
+		const e = this.k.get('sozluk/gun') as Kayit<ag.SozlukGun> | undefined, s: Secenek = { taze: 24 * 60 * DK, omur: 10 * 24 * 60 * DK, bekle: 30 * DK };
+		if (!iste) return { deger: e?.deger ?? this.depo?.oku<ag.SozlukGun>('sozluk/gun', 1)?.deger ?? null, zaman: e?.zaman ?? 0, eski: false, hata: false, neden: '' };
+		return this.oku('sozluk/gun', s.taze, s.omur, async () => ag.sozlukGunOku(await this.al(ag.SOZLUK_GUN_URL)), s);
+	}
 	async yerAra(ad: string, dil: string): Promise<{ ad: string; en: number; boy: number }[] | null> {
 		try { const d = JSON.parse(await this.al(`https://geocoding-api.open-meteo.com/v1/search?count=6&language=${dil}&name=${encodeURIComponent(ad)}`)) as { results?: { name: string; admin1?: string; country?: string; latitude: number; longitude: number }[] }; return (d.results ?? []).map((r) => ({ ad: [r.name, r.admin1 !== r.name ? r.admin1 : '', r.country].filter(Boolean).join(', '), en: Math.round(r.latitude * 100) / 100, boy: Math.round(r.longitude * 100) / 100 })); } catch { return null; }
 	}

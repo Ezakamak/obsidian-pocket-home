@@ -8,9 +8,7 @@ export const zarResim = (R, d, n, ad = '') => zarAd(d, n).map((q, i) => `<img sr
 /** l: atılan sayılar, disi: avantajda sayılmayan zarın sırası. Zar çoğaldıkça küçülür, soldaki sayının üstüne binmez. */
 export const zarKart = (R, d, l, disi = -1) => `<span class="zry z${l.length > (d === 100 ? 1 : 4) ? 4 : l.length > 2 ? 3 : d === 100 ? 2 : l.length}" aria-hidden="true">${l.slice(0, d === 100 ? 4 : 8).map((n, i) => (i === disi ? `<s>${zarResim(R, d, n)}</s>` : zarResim(R, d, n))).join('')}</span>`;
 
-/* ---- skor: her oyuncu kendi renginde ---- */
-const RENK = ['#e8622c', '#2f74e6', '#249a53', '#a045d6'];
-export const skorKart = (l, esc) => `<div class="skb">${l.slice(0, 4).map((q, i) => `<div style="background:linear-gradient(160deg,${RENK[i]},${RENK[i]}8c)"><b>${esc(q[1])}</b><small>${esc(q[0])}</small></div>`).join('')}</div>`;
+export { listeKart, skorKart } from './arac/liste.js';
 
 /* ---- sıradaki tatil ---- */
 const yildiz = (x, y, r, a = -90) => `M${[...Array(10)].map((_, i) => { const k = (a + i * 36) * Math.PI / 180, q = i % 2 ? r * 0.4 : r; return `${(x + q * Math.cos(k)).toFixed(1)} ${(y + q * Math.sin(k)).toFixed(1)}`; }).join('L')}Z`;

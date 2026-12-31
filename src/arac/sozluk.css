@@ -1,1 +1,85 @@
-/* sözlük: derlemede .pocket-home.ph-ekran{…} içine girer. @keyframes src/stil.css başına yazılır (ph- önekiyle). */
+/* sözlük: derlemede .pocket-home.ph-ekran{…} içine girer. @keyframes src/stil.css başına yazılır (ph- önekiyle).
+ * Sözcük ve örnek cümle serifli (iPhone'da New York), geri kalan uygulamanın kendi yazısı. */
+.sozluk-m,.sozluk-r b,.sozluk-kr b,.sozluk-l blockquote,.sozluk-l em,.sozluk-w>b,.sozluk-w q{font-family:ui-serif,'New York','Iowan Old Style',Georgia,'Times New Roman',serif}
+.fr.sozluk-ara{margin:0}
+.sozluk-ara>span{position:relative;flex:1;min-width:0}
+.sozluk-ara input{width:100%;padding-right:46px}
+.sozluk-ara span button{position:absolute;right:2px;top:50%;translate:0 -50%;width:44px;height:44px;display:grid;place-items:center;opacity:.75}
+.sozluk-ara span .i{width:18px;height:18px;padding:2px;border-radius:50%;background:#ffffff38;stroke-width:3;box-sizing:content-box}
+.sozluk-ara input:placeholder-shown+button{display:none}
+
+.sozluk-ad{display:flex;align-items:center;gap:12px;margin-top:20px}
+.sozluk-m{flex:1;min-width:0;margin:0;font-weight:600;line-height:1.04;letter-spacing:-.022em;font-size:33px;overflow-wrap:anywhere;text-wrap:balance}
+.sozluk-m[data-boy=x]{font-size:54px}.sozluk-m[data-boy=l]{font-size:42px}.sozluk-m[data-boy=s]{font-size:26px;line-height:1.14}
+.sozluk-m small{font-size:.44em;font-weight:500;letter-spacing:0;opacity:.72;white-space:nowrap}
+.sozluk-sn{opacity:.72}
+.sozluk-ad .ib[aria-pressed=true]{background:#fff;color:#28304a}
+.sozluk-bi{display:flex;flex-wrap:wrap;gap:2px 14px;margin:9px 0 0;font-size:16px;font-weight:500;opacity:.86}
+.sozluk-es{margin:16px 0 0}
+.sozluk-es sup{margin-left:-1px;font-size:.72em;line-height:0;opacity:.75}
+
+.sozluk-t{display:flex;align-items:center;gap:12px;margin:22px 0 2px;font-size:14px;font-weight:650;letter-spacing:0}
+.sozluk-t:after{content:"";flex:1;height:1px;background:var(--l)}
+.sozluk-gn>h3{margin-bottom:-6px}
+.sozluk-l ol{list-style:none;margin:0;padding:0}
+.sozluk-l li{display:flex;gap:4px;margin:0;padding:12px 0 2px;font-size:17px;line-height:1.38;font-weight:500}
+.sozluk-l li>i{flex:none;width:24px;font-style:normal;font-weight:650;font-variant-numeric:tabular-nums;opacity:.62}
+.sozluk-l li>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.sozluk-l em{font-style:italic;opacity:.8;margin-right:3px}
+.sozluk-l blockquote{margin:5px 0 0;padding:0;border:0;background:none;font-style:italic;font-size:16.500px;line-height:1.4;font-weight:400;color:#ffffffd1}
+.sozluk-l blockquote b{font-weight:700;color:#fff}
+.sozluk-l cite{display:block;margin-top:2px;font:500 13px/1.4 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-style:normal;opacity:.82}
+.sozluk-bk{display:inline-flex;align-items:center;gap:2px;margin:-10px 10px -10px 0;min-height:44px;font-weight:600;text-decoration:underline;text-decoration-color:#ffffff66;text-underline-offset:4px}
+.sozluk-bk .i{width:16px;height:16px;opacity:.7}
+.sozluk-d{display:flex;align-items:center;gap:4px;min-height:44px;font-size:15px;font-weight:600;opacity:.86}
+.sozluk-d .i{width:18px;height:18px}
+.sozluk-l .sozluk-d{margin-left:28px}
+
+.sozluk-r{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:9px 0;border-bottom:1px solid var(--l);text-align:left;transition:opacity .15s}
+.sozluk-r:last-child{border:0}
+.sozluk-r span{flex:1;min-width:0;overflow-wrap:anywhere}
+.sozluk-r b{font-size:19px;font-weight:600;line-height:1.2;letter-spacing:-.01em}
+.sozluk-r small{display:block;margin-top:2px;font-size:14px;line-height:1.3;font-weight:500;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sozluk-r s{margin-left:8px;font-size:15px;opacity:.7}
+.sozluk-r .i{flex:none;width:18px;height:18px;opacity:.55}
+.sozluk-r:active,.sozluk-kr:active,.sozluk-cf button:active,.sozluk-bk:active{opacity:.55}
+.sozluk-bs{display:flex;align-items:center;justify-content:space-between;margin-top:14px}.sozluk-bs h3{margin:0}
+.sozluk-bs button{min-height:44px;padding:0 0 0 14px;font-size:15px;font-weight:600;opacity:.8}
+
+.sozluk-kr{display:block;width:100%;padding:8px 0 2px;text-align:left}
+.sozluk-kr small{display:block;font-size:15px;font-weight:600}
+.sozluk-kr small i{font-style:normal;font-weight:500;opacity:.72;margin-left:4px}
+.sozluk-kr b{display:block;margin:2px 0 5px;font-size:30px;font-weight:600;line-height:1.1;letter-spacing:-.02em}
+.sozluk-kr span{display:block;font-size:15px;line-height:1.38;font-weight:500;opacity:.86}
+.sozluk-cf{display:grid;grid-template-columns:1fr 1fr;margin:0;border-bottom:1px solid var(--l)}
+.sozluk-cf:last-child{border:0}
+.sozluk-cf button{min-height:46px;padding:6px 8px 6px 0;text-align:left;font-size:17px;font-weight:550;overflow-wrap:anywhere}
+.sozluk-cf button+button{padding-left:14px;border-left:1px solid var(--l)}
+
+.sozluk-bkl{display:grid;gap:14px;padding:30px 0 10px}
+.sozluk-bkl i{height:13px;border-radius:7px;background:#ffffff26;animation:ph-bek 1s ease-in-out infinite alternate}
+.sozluk-bkl i:nth-child(2){width:86%}.sozluk-bkl i:nth-child(3){width:93%}.sozluk-bkl i:nth-child(4){width:48%}
+
+/* yatay: solda arama ve sözcük durur, sağda anlamlar kayar */
+.yt .ci[data-t=sozluk]{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.2fr);gap:0 30px;align-items:start}
+.yt .ci[data-t=sozluk]>.nb{grid-area:1/1;position:sticky;top:0;z-index:1}
+.yt .ci[data-t=sozluk]>.sozluk-sol{grid-area:1/1;position:sticky;top:56px;margin-top:56px}
+.yt .ci[data-t=sozluk]>.sozluk-sag{grid-area:1/2}
+.yt .sozluk-ad{margin-top:14px}
+.yt .sozluk-m[data-boy=x]{font-size:46px}.yt .sozluk-m[data-boy=l]{font-size:36px}.yt .sozluk-m[data-boy=m]{font-size:28px}.yt .sozluk-m[data-boy=s]{font-size:22px}
+.yt .sozluk-sag>section:first-child>:first-child{margin-top:4px}
+
+/* başlangıçta sol sütun ekrandan uzun olabilir: durmaz, sayfayla kayar */
+.yt .ci[data-t=sozluk]:has(.sozluk-gc)>*{position:static}
+
+/* ana ekran kartı */
+.sozluk-w{display:flex;flex-direction:column;height:100%;min-width:0}
+.sozluk-w>b{font-weight:600;font-size:22px;line-height:1.08;letter-spacing:-.02em;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;flex:none;padding-bottom:2px}
+.sozluk-w>b[data-boy=x]{font-size:33px}.sozluk-w>b[data-boy=l]{font-size:26px}.sozluk-w>b[data-boy=s]{font-size:18px}
+.sozluk-w b small{font-size:.5em;font-weight:500;opacity:.8}
+.sozluk-w em{flex:none;font-size:13px;font-weight:600;opacity:.85}
+.sozluk-w p{margin:5px 0 0;font-size:14px;line-height:1.3;font-weight:500;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;flex:none}
+.sozluk-ww>b[data-boy=x]{font-size:38px}
+.sozluk-ww p{font-size:15px}.sozluk-wq p{-webkit-line-clamp:2}
+.sozluk-w q{quotes:none;margin-top:auto;font-style:italic;font-size:14.500px;line-height:1.3;opacity:.86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+@media(max-width:350px){.sozluk-m[data-boy=x]{font-size:44px}.sozluk-m[data-boy=l]{font-size:35px}.sozluk-m[data-boy=m]{font-size:28px}.sozluk-m[data-boy=s]{font-size:21px}.sozluk-ad{margin-top:14px}.sozluk-es{margin-top:12px}.sozluk-l .sozluk-t:first-child{margin-top:16px}}

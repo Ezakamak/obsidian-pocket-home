@@ -6,8 +6,10 @@ import { type Giris, ayrikla } from './ayrikla.ts';
 import type { CanliAl, Hizmet, Secenek, Sonuc } from './hizmet.ts';
 import type { Kasa } from './kasa.ts';
 import { type Gorev, type Gun, type Harcama, gorevSatiri, harcamaSatiri, isaretle, sil } from './veri/gunluk.ts';
+import { type HarcamaOzeti, harcamaOzeti, seri } from './veri/gunluk_ozet.ts';
 import { type Hava, LIGLER, type Mac } from './veri/ag.ts';
 import { type AyEvresi, ayEvresi } from './veri/ay.ts';
+import { geriKoy } from './veri/liste.ts';
 import { dunyada, siradaki, ulkede, uluslararasi } from './veri/ozel.ts';
 
 const iso = (d: Date): string => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -19,11 +21,13 @@ export interface EkranGorev { id: number; d: string; t: string; h: string; ok: b
 interface Madde { t: string; ok: boolean; satir: number; ham: string }
 export interface Liste { ad: string; yol: string; m: Madde[] }
 const GALERI = 'album-gallery';
+/** gun: bugünden geriye 35 gün, yapıldıysa 1. seri: üst üste gün; geçmiş daha okunmadıysa null. */
+export interface Aliskanlik { ad: string; ok: boolean; seri: number | null; gun: number[] }
 interface Klasor { ad: string; yol: string; sayi: number }
 interface Not { yol: string; t: string; w: string; d: string }
 export interface Durum {
-	hava: (Hava & { kar: number }) | null; t: EkranGorev[]; p: { id: number; t: string; n: number; ham: Harcama }[]; onceki: number; butce: number;
-	a: [string, string, number, number[]][]; mood: number; ozet: string; no: Not[]; klasor(yol: string): Klasor[]; notlar(yol: string): Not[];
+	hava: (Hava & { kar: number }) | null; t: EkranGorev[]; p: { id: number; t: string; n: number; ham: Harcama }[]; butce: number;
+	a: Aliskanlik[]; mood: number; ozet: string; no: Not[]; klasor(yol: string): Klasor[]; notlar(yol: string): Not[];
 	durak: string; durakAd: string; bus: { kod: string; ad: string; varis: number[]; tarife: string }[];
 	mac: unknown[]; haber: [string, string, string, number, string][]; haberVar: boolean; kart: { soru: string; cevap: string; not: string }[];
 	hata: { id: string; src: string; ad: string }[]; foto: { yil: { src: string; ad: string; yil: number } | null; albumler: { ad: string; src: string; sayi: number; yol: string }[]; durum: 'yok' | 'kapali' | 'bos' };
@@ -35,15 +39,14 @@ export interface Durum {
 function bolge(): string { const l = navigator.language || ''; return Intl.DateTimeFormat().resolvedOptions().timeZone === 'Europe/Istanbul' ? 'TR' : (/-([A-Z]{2})\b/.exec(l)?.[1] ?? (l.startsWith('tr') ? 'TR' : 'US')); }
 export const ulkelerim = (a: Ayar): string[] => a.ulkeler ?? [bolge()];
 export const ulkeAdi = (k: string): string => { try { return new Intl.DisplayNames([yer()], { type: 'region' }).of(k) ?? k; } catch { return k; } };
+const yapildi = (g: Gun | undefined, ad: string): boolean => !!g?.aliskanliklar.some((x) => x.ad === ad && x.bitti);
 interface Sahip { app: App; ayar: Ayar; kasa: Kasa; hizmet: Hizmet; kaydet(): void; ayarAc(): void; ayarDegisti(): void }
 
 /** Ekranın veri kapısı. al() her çizimde çağrılır ve hiç beklemez; kasa değişince topla() önbelleği tazeler. */
 export class Kopru {
 	private gunler: { tarih: Date; gun: Gun }[] = [];
-	private gecmis: Gun[] = [];
 	private ayGun: { tarih: Date; gun: Gun }[] = [];
 	private acikAy: [number, number] | null = null;
-	private onceki = 0;
 	private mood = 0;
 	private kart: Durum['kart'] = [];
 	private liste: Liste[] = [];
@@ -66,25 +69,61 @@ export class Kopru {
 	/** Kasadan okur. Art arda çağrılırsa yalnız sonuncusunun sonucu kullanılır. */
 	async topla(tam = false): Promise<void> {
 		const n = ++this.sira, { kasa, ayar, app } = this.s, bugun = new Date();
-		const [gunler, gecmis] = await Promise.all([
-			Promise.all([0, 1, 2, 3, 4, 5, 6].map(async (i) => { const tarih = gunEkle(i); return { tarih, gun: await kasa.gun(tarih) }; })),
-			Promise.all([-6, -5, -4, -3, -2, -1].map((i) => kasa.gun(gunEkle(i)))),
-		]);
+		const gunler = await Promise.all([0, 1, 2, 3, 4, 5, 6].map(async (i) => { const tarih = gunEkle(i); return { tarih, gun: await kasa.gun(tarih) }; }));
 		const ay = this.acikAy, ayGun = ay ? (await Promise.all(Array.from({ length: new Date(ay[0], ay[1] + 1, 0).getDate() }, async (_, i) => { const tarih = new Date(ay[0], ay[1], i + 1, 12); return { tarih, gun: await kasa.gun(tarih) }; }))).filter((g) => !gunler.some((x) => iso(x.tarih) === iso(g.tarih))) : [];
-		let onceki = 0;
-		if (ayar.araclar.includes('para')) for (const g of await Promise.all(Array.from({ length: bugun.getDate() - 1 }, (_, i) => kasa.gun(new Date(bugun.getFullYear(), bugun.getMonth(), i + 1, 12))))) onceki += g.harcamalar.reduce((a, h) => a + h.tutar, 0);
 		const kart = ayar.araclar.includes('kart') ? await kasa.kartlar(ayar.dersNotlari) : [];
 		const liste = ayar.araclar.includes('liste') ? await kasa.listeler(ayar.listeKlasoru) : [];
 		const sn = kasa.sonNotlar()[0], ozet = sn ? notOzeti(await app.vault.cachedRead(sn).catch(() => '')) : '';
 		if (n !== this.sira) return;
 		this.ozet = ozet;
-		const f = app.vault.getFileByPath(kasa.yol(bugun)), fm = f ? (app.metadataCache.getFileCache(f)?.frontmatter as Record<string, unknown> | undefined)?.mood : 0;
-		this.gunler = gunler; this.ayGun = ayGun; this.gecmis = gecmis; this.onceki = onceki; this.kart = kart; this.liste = liste; this.mood = typeof fm === 'number' ? fm : 0;
+		this.gunler = gunler; this.ayGun = ayGun; this.kart = kart; this.liste = liste; this.mood = kasa.ruh(bugun);
 		if (tam || !this.foto.albumler.length) this.fotoTopla();
 		this.ciz();
+		if (this.eskiIstendi) void this.eskiOku();
 		const d = ayar.otobus.durak;
 		if (d && !this.durakAd && Date.now() - this.durakSon > 60000 && ayar.araclar.includes('bus')) { this.durakSon = Date.now(); void this.s.hizmet.durakBilgi(d).then((b) => { if (b && ayar.otobus.durak === d) { this.durakAd = b.ad; this.ciz(); } }); }
 	}
+	/* Alışkanlık, harcama ve ruh hâlinin geçmişi. Anahtar gün (iso), bugün burada değildir. */
+	private eski = new Map<string, Gun>();
+	private eskiRuh: number[] = [];
+	private eskiIstendi = false;
+	private eskiHazir = false;
+	private eskiSuren = false;
+	private eskiYine = false;
+	private bekleyen = new Map<string, { ok: boolean }>();
+	/** Geçmiş, onu gösteren kart ya da ekran ilk çizildikten sonra okunur: açılışı bekletmez, bu araçlar yoksa hiç okunmaz. */
+	eskiIste(ms = 250): void { if (this.eskiIstendi) return; this.eskiIstendi = true; window.setTimeout(() => void this.eskiOku(), ms); }
+	/** Açılamayan not o gün için kayıt yok sayılır, sonraki okumada yeniden denenir. Okuma sürerken yeniden istenirse bitince bir kez daha bakılır; aynı dosya iki kez birden açılmaz. */
+	private async eskiOku(): Promise<void> {
+		if (this.eskiSuren) { this.eskiYine = true; return; }
+		this.eskiSuren = true;
+		try { do { this.eskiYine = false; await this.eskiBak(); } while (this.eskiYine); } catch (e) { console.error('Pocket Home', e); } finally { this.eskiSuren = false; }
+	}
+	private async eskiBak(): Promise<void> {
+		const { kasa, ayar } = this.s, b = new Date(), ali = ayar.araclar.includes('ali'), yeni = new Map<string, Gun>();
+		const cek = (bas: number, son: number): Promise<unknown> => Promise.all(Array.from({ length: son - bas + 1 }, async (_, i) => { const t = gunEkle(-bas - i, b); const g = await kasa.gun(t, true).catch(() => null); if (g) yeni.set(iso(t), g); }));
+		/* harcama geçen ayın birine kadar ister */
+		let son = Math.max(ali ? 35 : 0, ayar.araclar.includes('para') ? b.getDate() - 1 + new Date(b.getFullYear(), b.getMonth(), 0).getDate() : 0);
+		await cek(1, son);
+		/* seri okunan günlerden uzunsa kırıldığı güne kadar geri gidilir */
+		if (ali) while (son < 4000 && ayar.aliskanliklar.some((ad) => { for (let i = 1; i <= son; i++) if (!yapildi(yeni.get(iso(gunEkle(-i, b))), ad)) return false; return true; })) { await cek(son + 1, son + 35); son += 35; }
+		const ruh = ali ? Array.from({ length: 13 }, (_, i) => kasa.ruh(gunEkle(i - 13, b))) : [];
+		const ayni = this.eskiHazir && yeni.size === this.eski.size && [...yeni].every(([k, g]) => this.eski.get(k) === g) && String(ruh) === String(this.eskiRuh);
+		this.eski = yeni; this.eskiRuh = ruh; this.eskiHazir = true;
+		if (!ayni) this.ciz();
+	}
+	private bugun(): Date { return this.gunler[0]?.tarih ?? new Date(); }
+	private aliskanliklar(): Aliskanlik[] {
+		const b = this.bugun(), g = [this.gunler[0]?.gun, ...Array.from({ length: Math.max(34, this.eski.size) }, (_, i) => this.eski.get(iso(gunEkle(-i - 1, b))))];
+		return this.s.ayar.aliskanliklar.map((ad) => { const ok = this.bekleyen.get(ad)?.ok ?? yapildi(g[0], ad), l = g.map((x, i) => ((i ? yapildi(x, ad) : ok) ? 1 : 0)), s = seri(l); return { ad, ok, seri: this.eskiHazir ? s.n : null, gun: l.slice(0, 35) }; });
+	}
+	/** Son 14 gün, eskiden bugüne; kayıt yoksa 0. */
+	ruhlar(): number[] { return [...Array.from({ length: 13 }, (_, i) => this.eskiRuh[i] ?? 0), this.mood]; }
+	/** hazir: geçmiş okundu mu. O güne kadar yalnız bugünün harcaması bellidir. */
+	harcama(): { hazir: boolean; ozet: HarcamaOzeti; bugun: string } { const b = this.bugun(); return { hazir: this.eskiHazir, bugun: iso(b), ozet: harcamaOzeti(b, this.s.ayar.butce, (y, a, g) => this.harcamalar(iso(new Date(y, a, g, 12)))) }; }
+	harcamalar(gun: string): readonly Harcama[] { return (gun === iso(this.bugun()) ? this.gunler[0]?.gun : this.eski.get(gun))?.harcamalar ?? []; }
+	/** Harcama ekranındaki tutarlar, ayardaki para birimiyle. Kuruş varsa iki hane, yoksa hiç. */
+	tutar(n: number): string { n = Math.round(n * 100) / 100; return `${n.toLocaleString(yer(), { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })} ${this.s.ayar.birim}`; }
 	private ozet = '';
 	private durakSon = 0;
 	durakDegisti(): void { this.durakAd = ''; this.durakSon = 0; }
@@ -119,10 +158,10 @@ export class Kopru {
 		const e = (s: string): string => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 		const bugunMu = (m: Mac): boolean => m.durum === 'canli' || new Date(m.zaman).toDateString() === new Date().toDateString(), u = ulkelerim(ayar), g0 = iso(new Date());
 		return {
-			hava: h && { ...h, kar: h.karKalinlik }, butce: ayar.butce, onceki: this.onceki, mood: this.mood,
+			hava: h && { ...h, kar: h.karKalinlik }, butce: ayar.butce, mood: this.mood,
 			t: [...this.gunler, ...this.ayGun].flatMap(({ tarih, gun }, i) => gun.gorevler.map((g, k) => ({ id: i * 1000 + k, d: iso(tarih), t: g.metin, h: g.saat, ok: g.bitti, ham: g, gun: tarih }))),
 			p: (bugun?.harcamalar ?? []).map((x, i) => ({ id: i, t: x.ad, n: x.tutar, ham: x })),
-			a: ayar.aliskanliklar.map((ad) => [ad, '', bugun?.aliskanliklar.some((x) => x.ad === ad && x.bitti) ? 1 : 0, this.gecmis.map((g) => (g.aliskanliklar.some((x) => x.ad === ad && x.bitti) ? 1 : 0))]),
+			a: this.aliskanliklar(),
 			ozet: this.ozet, no: kasa.sonNotlar().map(this.not), klasor: (y) => kasa.klasorler(y || '/'),
 			notlar: (y) => (app.vault.getFolderByPath(y)?.children ?? []).filter((c): c is TFile => c instanceof TFile && c.extension === 'md').sort((a, b) => b.stat.mtime - a.stat.mtime).slice(0, 100).map(this.not),
 			durak: ayar.otobus.durak, durakAd: this.durakAd,
@@ -168,8 +207,17 @@ export class Kopru {
 
 	private uyar(ok: boolean): void { if (!ok) new Notice(_t('Not bu arada değişti, işaretlenemedi. Yeniden dene.')); void this.topla(); }
 	async gorev(g: EkranGorev, ok: boolean): Promise<void> { this.uyar(await this.s.kasa.isaretle(g.gun, g.ham, ok)); }
-	async harcamaSil(h: Durum['p'][number]): Promise<void> { this.uyar(await this.s.kasa.sil(new Date(), h.ham)); }
-	async aliskanlik(ad: string, ok: boolean): Promise<void> { await this.s.kasa.aliskanlik(new Date(), ad, ok); await this.topla(); }
+	async harcamaSil(gun: string, h: Harcama): Promise<void> { this.uyar(await this.s.kasa.sil(new Date(gun + 'T12:00'), h)); }
+	/** Ekran yazmayı beklemez: yeni durum hemen görünür, yazılamazsa eskisine döner. */
+	async aliskanlik(ad: string, ok: boolean): Promise<void> {
+		const { kasa } = this.s, t = new Date(), is = { ok }; let oldu = false;
+		this.bekleyen.set(ad, is);
+		try { oldu = await kasa.aliskanlik(t, ad, ok); } catch (e) { console.error('Pocket Home', e); }
+		const g = this.gunler[0];
+		if (g && iso(g.tarih) === iso(t)) this.gunler[0] = { tarih: g.tarih, gun: await kasa.gun(t) };
+		if (this.bekleyen.get(ad) === is) this.bekleyen.delete(ad);
+		this.uyar(oldu);
+	}
 	async ruh(n: number): Promise<void> { this.mood = n; await this.s.kasa.ruhHali(new Date(), n); }
 	async ekle(g: Giris, gun = ''): Promise<void> {
 		const k = this.s.kasa;
@@ -181,7 +229,10 @@ export class Kopru {
 	async listeAc(ad: string): Promise<string> { const f = await this.s.kasa.not(ad, '', this.s.ayar.listeKlasoru); await this.topla(); return f.path; }
 	async listeEkle(yol: string, t: string): Promise<void> { await this.s.kasa.listeYaz(yol, (m) => (m && !m.endsWith('\n') ? m + '\n' : m) + `- [ ] ${t.replace(/\s+/g, ' ').trim()}\n`); await this.topla(); }
 	async listeIsaret(yol: string, g: Madde, ok: boolean): Promise<void> { this.uyar(await this.s.kasa.listeYaz(yol, (m) => isaretle(m, g, ok))); }
-	async listeTemizle(yol: string, l: Madde[]): Promise<void> { this.uyar(await this.s.kasa.listeYaz(yol, (m) => l.reduceRight<string | null>((s, g) => (s === null ? null : sil(s, g)), m))); }
+	/** false: satır bulunamadı, not değişmedi. */
+	async listeTemizle(yol: string, l: { satir: number; ham: string }[]): Promise<boolean> { const ok = await this.s.kasa.listeYaz(yol, (m) => l.reduceRight<string | null>((s, g) => (s === null ? null : sil(s, g)), m)); this.uyar(ok); return ok; }
+	/** Silinen satırlar eski yerlerine döner. */
+	async listeGeri(yol: string, l: { satir: number; ham: string }[]): Promise<void> { await this.s.kasa.listeYaz(yol, (m) => geriKoy(m, l)); await this.topla(); }
 	async aliskanlikEkle(ad: string): Promise<void> { const a = this.s.ayar; ad = ad.replace(/\s+/g, ' ').trim(); if (!ad || a.aliskanliklar.includes(ad)) return; a.aliskanliklar = [...a.aliskanliklar, ad]; this.s.kaydet(); await this.topla(); }
 	async aliskanlikSil(ad: string): Promise<void> { const a = this.s.ayar; a.aliskanliklar = a.aliskanliklar.filter((x) => x !== ad); this.s.kaydet(); await this.topla(); }
 	async notYaz(ad: string, govde: string, klasor: string): Promise<void> { await this.s.kasa.not(ad, govde, klasor); }
@@ -191,11 +242,18 @@ export class Kopru {
 		else await this.s.kasa.not(_t('Kartlarım'), satir + '\n', k);
 		await this.topla();
 	}
+	/** Tekrar kartlarının arandığı klasör; boşsa bütün kasa. */
+	dersKlasoru(): string { return this.s.ayar.dersNotlari.trim(); }
+	/** QR kodun resmini kasanın ek klasörüne yazar, yolunu döner. */
+	async resimKaydet(ad: string, veri: ArrayBuffer): Promise<string> { const { app } = this.s, yol = await app.fileManager.getAvailablePathForAttachment(ad); await app.vault.createBinary(yol, veri); return yol; }
 	ac(yol: string): void { const f = this.s.app.vault.getFileByPath(yol); if (f) void this.s.app.workspace.getLeaf('tab').openFile(f); }
 	async yeniNot(klasor: string): Promise<void> { this.ac((await this.s.kasa.not(_t('Adsız'), '', klasor || this.s.ayar.gelenKutusu)).path); }
 	/** Album Gallery'ye doğrudan albüm açma özelliği gelene kadar albüm klasörünün notu, yoksa ilk fotoğrafı açılır. */
 	album(i: number): void { const a = this.foto.albumler[i]; if (!a) return; const n = `${a.yol}/album.md`; if (this.s.app.vault.getFileByPath(n)) this.ac(n); else { const k = this.s.app.vault.getFolderByPath(a.yol), f = k && this.resimler(k)[0]; if (f) this.ac(f.path); } }
 	sozluk(k: string): ReturnType<Hizmet['sozluk']> { return this.s.hizmet.sozluk(k); }
+	sozlukVar(k: string): ReturnType<Hizmet['sozlukVar']> { return this.s.hizmet.sozlukVar(k); }
+	sozlukYakin(k: string): ReturnType<Hizmet['sozlukYakin']> { return this.s.hizmet.sozlukYakin(k); }
+	sozlukGun(iste: boolean): ReturnType<Hizmet['sozlukGun']> { return this.s.hizmet.sozlukGun(iste); }
 	yerlesim(l: Ayar['yerlesim']): void { this.s.ayar.yerlesim = l.map((x) => [x[0], x[1]]); this.s.kaydet(); }
 	araclar(l: string[]): void { for (const k of this.s.ayar.araclar) if (!l.includes(k)) this.s.hizmet.unut(k + '/'); this.s.ayar.araclar = [...l]; this.s.kaydet(); void this.topla(); }
 	ligler(l: string[]): void { this.s.ayar.ligler = [...l]; this.s.kaydet(); }

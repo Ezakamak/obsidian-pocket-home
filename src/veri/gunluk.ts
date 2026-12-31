@@ -104,7 +104,7 @@ function bul(l: string[], satir: number, ham: string): number {
 }
 /** Bir notun yapılacak satırları; başlık ve düz yazı atlanır. */
 export function listeOku(metin: string): { t: string; ok: boolean; satir: number; ham: string }[] {
-	return metin.split('\n').flatMap((ham, satir) => { const m = /^\s*[-*+] \[(.)\]\s+(\S.*)$/.exec(ham); return m ? [{ t: m[2]!.trim(), ok: m[1] !== ' ', satir, ham }] : []; });
+	return metin.split(/\r?\n/).flatMap((ham, satir) => { const m = /^\s*[-*+] \[(.)\]\s+(\S.*)$/.exec(ham); return m ? [{ t: m[2]!.trim(), ok: m[1] !== ' ', satir, ham }] : []; });
 }
 export function isaretle(metin: string, g: { satir: number; ham: string }, bitti: boolean): string | null {
 	const l = metin.split('\n'), i = bul(l, g.satir, g.ham);

@@ -2,10 +2,13 @@ import { type App, TFile, TFolder, moment as m_, normalizePath } from 'obsidian'
 import { type Basliklar, type Gun, ekle, isaretle, kartlar, listeOku, oku, sil, uygun } from './veri/gunluk.ts';
 
 const moment = m_ as unknown as (d?: Date) => { format(f: string): string };
+const BOS: Gun = { gorevler: [], harcamalar: [], aliskanliklar: [] };
 interface GunlukAyar { folder?: string; format?: string; template?: string }
 /** Kasaya dokunan tek yer. Günlük notun yeri, Obsidian'ın kendi "Günlük notlar" ayarından alınır. */
 export class Kasa {
 	private acilan = new Map<string, Promise<TFile>>();
+	private cozulen = new WeakMap<TFile, { m: string; t: number; dil: string; g: Gun }>();
+	private aliSira: Promise<unknown> = Promise.resolve();
 	constructor(private app: App, private baslik: () => Basliklar) {}
 
 	private ayar(): GunlukAyar {
@@ -16,10 +19,20 @@ export class Kasa {
 		const a = this.ayar(), ad = moment(gun).format(a.format?.trim() || 'YYYY-MM-DD');
 		return normalizePath(`${a.folder?.trim() ? a.folder.trim() + '/' : ''}${ad}.md`);
 	}
-	async gun(gun: Date): Promise<Gun> {
+	/** Metni değişmeyen not yeniden çözülmez, aynı nesne döner. eski: geçmiş günler için; tarihi değişmeyen dosya hiç açılmaz. */
+	async gun(gun: Date, eski = false): Promise<Gun> {
 		const f = this.app.vault.getFileByPath(this.yol(gun));
-		const m = f ? await this.app.vault.cachedRead(f) : '';
-		return oku(m, uygun(m, this.baslik()));
+		if (!f) return BOS;
+		const b = this.baslik(), o = this.cozulen.get(f), t = f.stat.mtime, dil = b.harcama;
+		if (eski && o && o.t === t && o.dil === dil) return o.g;
+		const m = await this.app.vault.cachedRead(f), g = o && o.m === m && o.dil === dil ? o.g : oku(m, uygun(m, b));
+		this.cozulen.set(f, { m, t, dil, g });
+		return g;
+	}
+	/** Günün notundaki "mood" özelliği, 1-5; yoksa 0. Dosya açılmaz, Obsidian'ın önbelleğinden okunur. */
+	ruh(gun: Date): number {
+		const f = this.app.vault.getFileByPath(this.yol(gun)), n: unknown = f && (this.app.metadataCache.getFileCache(f)?.frontmatter as Record<string, unknown> | undefined)?.mood;
+		return typeof n === 'number' && n >= 1 && n <= 5 ? Math.round(n) : 0;
 	}
 	private async klasor(yol: string): Promise<void> {
 		let y = '';
@@ -40,7 +53,9 @@ export class Kasa {
 		return this.app.vault.create(yol, metin);
 	}
 	async satirEkle(gun: Date, baslik: keyof Basliklar, satir: string): Promise<void> {
-		await this.app.vault.process(await this.dosya(gun), (m) => ekle(m, uygun(m, this.baslik())[baslik], satir));
+		const f = await this.dosya(gun);
+		await this.app.vault.process(f, (m) => ekle(m, uygun(m, this.baslik())[baslik], satir));
+		this.cozulen.delete(f);
 	}
 	/** false: satır bulunamadı, not değişmedi. */
 	private async duzenle(gun: Date, is: (m: string) => string | null): Promise<boolean> {
@@ -48,16 +63,23 @@ export class Kasa {
 		if (!f) return false;
 		let oldu = false;
 		await this.app.vault.process(f, (m) => { const y = is(m); oldu = y !== null; return y ?? m; });
+		this.cozulen.delete(f);
 		return oldu;
 	}
 	isaretle(gun: Date, g: { satir: number; ham: string }, bitti: boolean): Promise<boolean> { return this.duzenle(gun, (m) => isaretle(m, g, bitti)); }
 	sil(gun: Date, g: { satir: number; ham: string }): Promise<boolean> { return this.duzenle(gun, (m) => sil(m, g)); }
 
-	/** Alışkanlık günün notunda yoksa ilk dokunuşta yazılır; boş güne kendiliğinden not açılmaz. */
-	async aliskanlik(gun: Date, ad: string, bitti: boolean): Promise<void> {
-		const v = (await this.gun(gun)).aliskanliklar.find((a) => a.ad === ad);
-		if (v) await this.isaretle(gun, v, bitti);
-		else await this.satirEkle(gun, 'aliskanlik', `- [${bitti ? 'x' : ' '}] ${ad}`);
+	/** Alışkanlık günün notunda yoksa ilk dokunuşta yazılır; boş güne kendiliğinden not açılmaz.
+	 *  Art arda dokunuşlar sırayla yazılır: aynı alışkanlık için iki satır açılmaz. false: not arada değişti, yazılmadı. */
+	aliskanlik(gun: Date, ad: string, bitti: boolean): Promise<boolean> {
+		const p = this.aliSira.then(async () => {
+			const l = (await this.gun(gun)).aliskanliklar.filter((a) => a.ad === ad), v = l.find((a) => a.bitti !== bitti);
+			if (v) return this.isaretle(gun, v, bitti);
+			if (bitti && !l.length) await this.satirEkle(gun, 'aliskanlik', `- [x] ${ad}`);
+			return true;
+		});
+		this.aliSira = p.catch(() => {});
+		return p;
 	}
 	async ruhHali(gun: Date, n: number): Promise<void> {
 		await this.app.fileManager.processFrontMatter(await this.dosya(gun), (f: Record<string, unknown>) => { f.mood = n; });

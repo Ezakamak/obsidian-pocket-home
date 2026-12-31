@@ -178,10 +178,4 @@ export async function dunyaMaclari(al: Al, simdi = new Date()): Promise<Mac[] | 
 }
 
 /* ---- Sözlük: TDK ---- */
-export const sozlukUrl = (k: string): string => `https://sozluk.gov.tr/gts?ara=${encodeURIComponent(k.trim().toLocaleLowerCase('tr'))}`;
-export function sozlukOku(metin: string): { kelime: string; anlamlar: string[] } | null {
-	const d = js(metin);
-	if (!Array.isArray(d) || !d.length) return null;
-	const anlamlar = d.flatMap((m: any) => dizi(m?.anlamlarListe).map((a) => yaz(a?.anlam))).filter(Boolean);
-	return anlamlar.length ? { kelime: yaz(d[0].madde), anlamlar } : null;
-}
+export { sozlukUrl, sozlukOku, sozlukGunOku, sozlukAdaylari, sozlukAnahtar, SOZLUK_GUN_URL, type Madde, type SozlukGun } from './sozluk.ts';
