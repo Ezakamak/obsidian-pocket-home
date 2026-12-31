@@ -2,7 +2,7 @@
 import { _t, ingilizce, yer } from './dil.ts';
 import { PHM } from './araclar.js';
 import { maclar } from './maclar.js';
-import {paraHavada,sesCal,sesHazir,sesSec} from './ses.js';
+import {paraDus,sesCal,sesHazir,sesSec} from './ses.js';
 import {zarKart,zarResim,skorKart,tatilKart,klasorKart,sergi} from './kartlar.js';
 import {CANLI,canliIkon,canliKur} from './canli/index.js';
 
@@ -157,7 +157,7 @@ let AC=null;const sesAc=()=>{try{AC??=new (window.AudioContext||window.webkitAud
 /* zarlar ekranın camına düşer */
 let zo=null;const zkap=()=>{if(!zo)return;const q=zo;zo=null;q.k?.kapat();q.e.remove();if(!iptal.signal.aborted)paint()},zad=()=>`${S.za?1:S.zn}d${S.zd}${S.zm?(S.zm>0?'+':'−')+Math.abs(S.zm):''}${S.za?(S.za>0?_t(', avantaj'):_t(', dezavantaj')):''}`,zyaz=l=>{S.z0=0;S.para=null;S.zr=l;S.zl=[[`${zad()}: ${l.join(', ')}`,zsum()],...S.zl].slice(0,6)},zrnd=()=>zyaz([...Array(S.za?2:S.zn)].map(()=>1+Math.floor(Math.random()*S.zd)));
 /* sahne kapalıyken de sesi duyulur */
-const atSes=t=>{const a=sesAc();if(!a)return;void sesHazir(a,t).then(()=>{const n=a.currentTime;if(t==='para'){paraHavada(a)(n+.6);sesCal(a,sesSec('para_dus_'),{g:.95,ne:n+.6})}else for(const [i,g] of[[0,1],[.13,.6],[.21,.4],[.27,.22]])sesCal(a,sesSec('zar_'),{g,ne:n+i})},()=>{})};
+const atSes=t=>{const a=sesAc();if(!a)return;void sesHazir(a,t).then(()=>{const n=a.currentTime;if(t==='para'){sesCal(a,'para_at');paraDus(a,n+.86)}else for(const [i,g] of[[0,1],[.13,.6],[.21,.4],[.27,.22]])sesCal(a,sesSec('zar_'),{g,ne:n+i})},()=>{})};
 /* kayıtlar araç açılırken çözülür, atış onları bekler: sahne kurulurken telefon meşguldür, o sırada çözülen fırlatma sesi geç kalıp hiç çalmıyordu */
 const zses=(...t)=>Promise.race([sesHazir(sesAc(),...t).catch(e=>console.error('Pocket Home sesi',e)),new Promise(q=>setTimeout(q,1500))]);
 const zat=async p=>{const a=sesAc();zkap();const e=document.createElement('div');e.className='zo';e.innerHTML='<div class="zc"></div>';c.append(e);const b=zo={e,k:null};try{const [m]=await Promise.all([import('./zar3.js'),zses(p?'para':'zar')]);if(zo!==b)return;b.k=m.firlat($('.zc',e),p?'para':S.zd,p?1:S.za?2:S.zn,a,{ust:Math.max(10,$('.obm',c)?18:0,parseFloat(getComputedStyle(scr).paddingTop)-24||0),alt:c.classList.contains('yt')?110:c.getBoundingClientRect().bottom-orb.getBoundingClientRect().top+46});const l=await b.k.sonuc;if(zo!==b)return;if(p)S.para=l[0];else zyaz(l);const kr=!p&&S.zd===20&&(S.za||S.zn===1)?(S.zr[zkeep()]===20?_t('Kritik başarı'):S.zr[zkeep()]===1?_t('Kritik hata'):''):'';const d=document.createElement('div');d.className='zs2 gl';d.innerHTML=`<p><b>${p?(l[0]?_t('Yazı'):_t('Tura')):zsum()}</b><small>${p?'':kr||`${zad()}${l.length>1||S.zm?': '+l.join(', '):''}`}</small></p><button data-act="${p?'para':'zar'}">${_t('Tekrar at')}</button>`;e.append(d);d.animate?.([{opacity:0,translate:'0 20px'},{opacity:1,translate:'0 0'}],{duration:260,easing:'ease-out'})}catch(q){console.error(q);if(zo===b)zkap();if(p)S.para=Math.random()<.5?1:0;else zrnd();paint()}};

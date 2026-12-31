@@ -1,11 +1,11 @@
 /*
  * Zarlar telefonun camına düşer: ekranın kenarı duvar, camı zemin. Sonuç önceden seçilmez, üste gelen yüz okunur.
  */
-import { AmbientLight, BufferGeometry, CanvasTexture, CylinderGeometry, DirectionalLight, Float32BufferAttribute, Mesh, MeshPhysicalMaterial, PCFSoftShadowMap, PMREMGenerator, PerspectiveCamera, PlaneGeometry, SRGBColorSpace, Scene, ShadowMaterial, Vector3, WebGLRenderer, ACESFilmicToneMapping, DodecahedronGeometry, IcosahedronGeometry, OctahedronGeometry, TetrahedronGeometry } from 'three';
+import { AmbientLight, BufferGeometry, CanvasTexture, CylinderGeometry, DirectionalLight, Float32BufferAttribute, Mesh, MeshPhysicalMaterial, PCFSoftShadowMap, PMREMGenerator, PerspectiveCamera, PlaneGeometry, Quaternion, SRGBColorSpace, Scene, ShadowMaterial, Vector3, WebGLRenderer, ACESFilmicToneMapping, DodecahedronGeometry, IcosahedronGeometry, OctahedronGeometry, TetrahedronGeometry } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import * as K from 'cannon-es';
-import { paraHavada, sesCal, sesSec } from './ses.js';
+import { DONUS, paraDus, sesCal, sesSec } from './ses.js';
 
 const F = '-apple-system,system-ui,sans-serif';
 /* üçgenleri aynı düzlemde birleştirip köşeleri sıralı çokgenler çıkarır */
@@ -88,12 +88,15 @@ function para() {
 export const parca = (t) => (onbellek[t] ??= t === 'para' ? para() : t === 6 ? alti() : t === '10x' ? cokyuzlu(10, true) : cokyuzlu(t));
 
 let ses = null;
+/* para_don kaydındaki salınımların anı (sn): para masada kenarında dönerken görüntüsü sesiyle aynı anda salınır */
+const SALIN = [-0.08, 0.027, 0.132, 0.237, 0.32, 0.41, 0.484, 0.556, 0.622, 0.691, 0.758, 0.807, 0.853, 0.912, 0.952, 0.994, 1.024, 1.064, 1.101, 1.133, 1.163, 1.193, 1.223, 1.253], YAT = 1.2;
+const tur_ = (t) => { let i = 0; while (i < SALIN.length - 2 && t >= SALIN[i + 1]) i++; return i + (t - SALIN[i]) / (SALIN[i + 1] - SALIN[i]); };
 /* her sekme kendi gücünde ve başka bir kayıtla duyulur */
 const guc = (v, tam) => Math.min(1, Math.max(0.06, (v / tam) ** 1.25)), oyna = () => 0.94 + Math.random() * 0.12;
 /** Kayıtları çağıran önceden çözer. kutu: tuvalin ekleneceği yer. tur: 4, 6, 8, 10, 12, 20, 100 veya 'para'. Değerler durunca döner; kapat() sahneyi siler. */
 export function firlat(kutu, tur, adet, sesB = null, pay = { ust: 0, alt: 0 }) {
 	ses = sesB;
-	let dustu = 0, sus = null;
+	let sus = null, don = null;
 	const w = kutu.clientWidth, h = kutu.clientHeight, r = new WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
 	r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5)); r.setSize(w, h); r.shadowMap.enabled = true; r.shadowMap.type = PCFSoftShadowMap; r.toneMapping = ACESFilmicToneMapping; r.toneMappingExposure = 1; kutu.append(r.domElement);
 	const s = new Scene(), G = 10.4, D = G * h / w, fov = 26, H = D / 2 / Math.tan(fov * Math.PI / 360), cam = new PerspectiveCamera(fov, w / h, 1, H + 10), pm = new PMREMGenerator(r), od = new RoomEnvironment(), cevre = pm.fromScene(od, 0.03).texture;
@@ -113,27 +116,37 @@ export function firlat(kutu, tur, adet, sesB = null, pay = { ust: 0, alt: 0 }) {
 		let son = 0; b.addEventListener('collide', (e) => {
 			const v = Math.abs(e.contact.getImpactVelocityAlongNormal()), n = performance.now(); if (v < 1.6 || n - son < 45) return; son = n;
 			if (tur !== 'para') { const zara = e.body.mass > 0; if (!zara || b.id < e.body.id) sesCal(ses, sesSec(zara ? 'zarzar_' : 'zar_'), { g: guc(v, zara ? 20 : 26) * (adet > 4 ? 0.7 : 0.95), hiz: oyna() * (B < 1 ? 1.06 : 1) }); return; }
-			/* ilk düşüş, paranın masada titreyip durduğu kaydın tamamıdır; sonraki sert sekmeler tek vuruş */
-			if (!dustu) { dustu = n; sus?.(); sesCal(ses, sesSec('para_dus_'), { g: 0.95 }); } else if (n - dustu > 750 && v > 6) sesCal(ses, 'para_sek', { g: guc(v, 26), hiz: oyna() });
+			if (!don) { sus?.(); sus = paraDus(ses); don = { t: -DONUS }; }
 		});
 		dn.addBody(b); s.add(m); return { b, m, p, t, it: 0 };
 	});
 	let af = 0, once = 0, sure = 0, bit = null, dur = false; const up = new Vector3(), q = new K.Vec3();
 	const oku = (x) => { if (x.t === 'para') { x.b.quaternion.vmult(new K.Vec3(0, 1, 0), q); up.set(0, q.y, 0); } else { x.b.quaternion.inverse().vmult(new K.Vec3(0, 1, 0), q); up.set(q.x, q.y, q.z); } return x.p.oku(up); };
+	/* Para ilk vuruştan sonra fizikten alınır: üstte kalan yüzüyle kenarında döner, eğimi azalır ve yatar. Hangi yüzün geleceği atışın kendisinden çıkar, başlangıç yüzü yarı yarıyadır. */
+	const Y1 = new Vector3(0, 1, 0), masada = (b, dt) => {
+		don.t += dt; if (don.t < 0) return;
+		if (!don.q0) {
+			const q0 = don.q0 = new Quaternion().copy(b.quaternion), n = Y1.clone().applyQuaternion(q0); if (n.y < 0) n.negate();
+			don.yat = new Quaternion().setFromUnitVectors(n, Y1).multiply(q0); don.f = Math.atan2(n.z, n.x); don.p = new Vector3().copy(b.position); don.v = [b.velocity.x, b.velocity.z];
+			b.type = K.Body.KINEMATIC; b.mass = 0; b.updateMassProperties(); b.velocity.setZero(); b.angularVelocity.setZero();
+		}
+		const t = don.t, a = 0.52 * Math.max(0, 1 - t / YAT) ** 0.75, f = don.f + 2 * Math.PI * (tur_(t) - tur_(0)), g = Math.min(1, t / 0.09), k = (1 - Math.exp(-5 * t)) / 5, sinir = (v, m) => Math.max(-m, Math.min(m, v));
+		const hedef = new Quaternion().setFromAxisAngle(up.set(Math.sin(f), 0, -Math.cos(f)), a).multiply(don.yat), e = don.q0.clone().slerp(hedef, g);
+		b.quaternion.set(e.x, e.y, e.z, e.w); b.position.set(sinir(don.p.x + don.v[0] * k, G / 2 - 1.6), don.p.y + (1.45 * Math.sin(a) + 0.1 * Math.cos(a) - don.p.y) * g, don.p.z + don.v[1] * k);
+	};
 	const kare = (n) => {
 		if (dur) return; af = requestAnimationFrame(kare); const dt = Math.min(0.12, once ? (n - once) / 1000 : 0.016); once = n;
-		if (bit) { dn.step(1 / 120, dt, 15); sure += dt; }
+		if (bit) { dn.step(1 / 120, dt, 15); sure += dt; if (don) masada(z[0].b, dt); }
 		for (const x of z) { x.m.position.copy(x.b.position); x.m.quaternion.copy(x.b.quaternion); }
 		r.render(s, cam);
 		if (!bit) { cancelAnimationFrame(af); return; }
-		if (sure > 0.6 && z.every((x) => x.b.sleepState === K.Body.SLEEPING || x.b.velocity.length() + x.b.angularVelocity.length() < 0.12) || sure > 7) {
+		if ((don ? don.t > YAT + 0.12 : sure > 0.6) && z.every((x) => x.b.sleepState === K.Body.SLEEPING || x.b.velocity.length() + x.b.angularVelocity.length() < 0.12) || sure > 7) {
 			const e = z.filter((x) => oku(x)[1] < 0.985 && x.it < 4);
 			if (e.length && sure < 7) { for (const x of e) { x.it++; x.b.wakeUp(); x.b.velocity.set(R(6), 9, R(6)); x.b.angularVelocity.set(R(16), R(8), R(16)); } sure = 0.1; return; }
 			const d = z.map((x) => oku(x)[0]), o = tur === 100 ? [...Array(adet)].map((_, i) => d[i * 2] * 10 + d[i * 2 + 1] || 100) : tur === 10 ? d.map((x) => x || 10) : d, f = bit; bit = null; f(o);
 		}
 	};
-	/* 0,151: cannon'un açısal sönümü, -ln(1 - 0.14); rüzgâr paranın yarım turlarıyla birlikte yavaşlar */
-	if (tur === 'para') sus = paraHavada(ses, z[0].b.angularVelocity.x, 0.151);
+	if (tur === 'para') sus = sesCal(ses, 'para_at');
 	const sonuc = new Promise((ok) => { bit = ok; }); af = requestAnimationFrame(kare);
 	return { sonuc, kapat() { dur = true; sus?.(); bit = null; cancelAnimationFrame(af); cevre.dispose(); pm.dispose(); od.dispose?.(); r.dispose(); r.forceContextLoss(); r.domElement.remove(); } };
 }

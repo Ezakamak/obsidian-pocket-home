@@ -10,24 +10,25 @@ const coz = (ac, ad) => { const k = kutu(ac); return k[ad]?.is ?? (k[ad] = { is:
 export const ADLAR = Object.keys(kayit);
 /** Kayıtları önceden çözer; ön eki uyan hepsi. */
 export const sesHazir = (ac, ...on) => (ac ? Promise.all(ADLAR.filter((a) => on.some((o) => a.startsWith(o))).map((a) => coz(ac, a))) : Promise.resolve());
-/** ne: ac saatiyle çalma anı, 0 ise hemen. yavas: çalma hızının saniyede sönme katsayısı. Kayıt henüz çözülmediyse en çok bekle ms beklenir, daha geç kalan ses çalınmaz. Dönen işlev sesi verilen anda yumuşakça keser. */
-export function sesCal(ac, ad, { g = 1, hiz = 1, ne = 0, bekle = 400, yavas = 0 } = {}) {
+/** ne: ac saatiyle çalma anı, 0 ise hemen. Kayıt henüz çözülmediyse en çok bekle ms beklenir, daha geç kalan ses çalınmaz. Dönen işlev sesi verilen anda yumuşakça keser. */
+export function sesCal(ac, ad, { g = 1, hiz = 1, ne = 0, bekle = 400 } = {}) {
 	if (!ac) return () => {};
 	let s, k, bitis = -1;
 	const kes = () => { k.gain.setTargetAtTime(0, bitis, 0.03); s.stop(bitis + 0.25); };
 	const cal = () => {
 		const q = kutu(ac)[ad], t = ne || ac.currentTime; if (bitis >= 0 && bitis <= t) return;
 		s = ac.createBufferSource(); k = ac.createGain(); s.buffer = q.b; s.playbackRate.value = hiz; k.gain.value = g;
-		if (yavas) { s.playbackRate.setValueAtTime(hiz, t); s.playbackRate.exponentialRampToValueAtTime(hiz * Math.exp(-yavas * 2), t + 2); }
 		s.connect(k).connect(ac.destination); s.start(ne, q.t); if (bitis >= 0) kes();
 	};
 	if (kutu(ac)[ad]?.b) cal();
 	else { const t = performance.now(); coz(ac, ad).then(() => { if (performance.now() - t < bekle) cal(); }, (e) => console.error('Pocket Home sesi', ad, e)); }
 	return (an = ac.currentTime) => { if (bitis >= 0) return; bitis = an; if (s) kes(); };
 }
-/** Para havada: fırlatma tıkı ile tını ve dönüşün rüzgârı. w: açısal hız (rad/sn); rüzgâr kaydı 33,5 rad/sn'de her yarım tura bir savrulma gelecek biçimde dizildi. */
-export function paraHavada(ac, w = 33.5, yavas = 0) {
-	const h = w / 33.5, l = [sesCal(ac, 'para_at', { g: 0.7, hiz: 0.6 + 0.4 * h }), sesCal(ac, 'para_hava', { g: 1, hiz: h, yavas })];
+/** Para masaya değer (ne: ac saatiyle), DONUS sn sonra kenarında dönmeye başlar. Kayıtların hızı değiştirilmez: kullanıcı değiştirilmişini sentetik buldu. */
+export const DONUS = 0.11;
+export function paraDus(ac, ne = 0) {
+	if (!ac) return () => {};
+	const t = ne || ac.currentTime, l = [sesCal(ac, 'para_dus', { ne: t }), sesCal(ac, 'para_don', { ne: t + DONUS })];
 	return (an) => l.forEach((f) => f(an));
 }
 /** Aynı kayıt art arda gelmesin: ön eki uyanlardan bir öncekinden farklı olanı seçer. */
