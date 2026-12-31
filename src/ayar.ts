@@ -1,6 +1,6 @@
 export type Dil = 'oto' | 'tr' | 'en';
 export interface Ayar {
-	surum: 1; dil: Dil; acilista: boolean;
+	surum: 2; dil: Dil; acilista: boolean;
 	konum: { ad: string; en: number; boy: number } | null;
 	birim: string; aliskanliklar: string[]; araclar: string[]; yerlesim: [string, 's' | 'w' | 'b'][];
 	otobus: { durak: string; hatlar: string[]; yurume: number };
@@ -14,7 +14,7 @@ export interface Ayar {
 	veri: Record<string, unknown>;
 }
 export const VARSAYILAN: Ayar = {
-	surum: 1, dil: 'oto', acilista: false, konum: null, birim: 'TL', aliskanliklar: [], araclar: ['liste', 'zaman', 'zar'], yerlesim: [['hava', 'w'], ['is', 'w'], ['liste', 's'], ['zaman', 's'], ['kls', 'w'], ['haber', 'w'], ['not', 's'], ['yb', 's']],
+	surum: 2, dil: 'oto', acilista: false, konum: null, birim: 'TL', aliskanliklar: [], araclar: ['liste', 'zaman', 'zar'], yerlesim: [['hava', 'w'], ['is', 'w'], ['liste', 's'], ['zaman', 's'], ['kls', 'w'], ['haber', 'w'], ['not', 's'], ['yb', 's']],
 	otobus: { durak: '', hatlar: [], yurume: 5 }, ligler: [], haber: [], gelenKutusu: '', dersNotlari: '', hataKlasoru: '', listeKlasoru: 'Listeler', albumKoku: 'Albümler', butce: 0, ulkeler: null, uluslararasi: true, cubukGizle: false, kartlar: {}, veri: {},
 };
 const ESKI: Record<string, string[]> = { birim: ['doviz'], abone: ['liste'], fiyat: ['liste'], dinle: ['liste'], tally: ['skor'], satranc: ['analiz'], krono: ['zaman'], say: ['zaman'], pomo: ['zaman'], sinav: [], ders: [], hata: [], nefes: [], cark: [], ortak: [] };
@@ -23,6 +23,8 @@ const nesne = (v: unknown): v is Record<string, unknown> => typeof v === 'object
 export function ayarOku(ham: unknown): Ayar {
 	const o = structuredClone(VARSAYILAN), h = nesne(ham) ? ham : {}, m = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
 	if (h.dil === 'tr' || h.dil === 'en') o.dil = h.dil;
+	/* Dil seçeneği gelmeden kuranlar Türkçe kullanıyordu; güncelleme dili kendiliğinden değiştirmesin. */
+	else if (h.surum === 1) o.dil = 'tr';
 	for (const k of ['birim', 'gelenKutusu', 'dersNotlari', 'hataKlasoru', 'listeKlasoru', 'albumKoku'] as const) if (typeof h[k] === 'string') o[k] = h[k];
 	o.acilista = h.acilista === true;
 	o.cubukGizle = h.cubukGizle === true;

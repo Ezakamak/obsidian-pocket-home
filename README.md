@@ -2,7 +2,7 @@
 
 A home screen for your Obsidian vault, made for the phone, upright or sideways. A real mountain photograph follows the weather and time of day where you are; glass cards on top show the forecast, today's plan, lists, habits, spending, notes, news, matches and buses.
 
-The interface is in Turkish for now. English is planned.
+The interface is in English and Turkish. It follows Obsidian's language; you can change it under *Settings → Pocket Home → Language*.
 
 **This is an early test version.** Try it in a vault you have a backup of.
 
@@ -10,11 +10,13 @@ The interface is in Turkish for now. English is planned.
 
 1. Install *BRAT* from Obsidian's community plugins and turn it on.
 2. In BRAT choose *Add beta plugin* and enter `Ezakamak/obsidian-pocket-home`.
-3. Turn on *Pocket Home* under community plugins, then run the command *Pocket Home: Aç*.
+3. Turn on *Pocket Home* under community plugins, then run the command *Pocket Home: Open*.
+
+Long-press a folder in the file list and choose *Pocket Home shortcut* to put an entry there that opens this screen. It is an empty file named `Pocket Home.home`.
 
 ## Quick add
 
-Type a line and it becomes a task, an expense or a note. Days, dates and times are understood in Turkish and English: `salı 15:00 dişçi`, `akşam 8'de maç`, `3 ocak sınav`, `friday 6pm gym`, `market 125 tl`, `not: fikir`.
+Type a line and it becomes a task, an expense or a note. Days, dates and times are understood in Turkish and English: `friday 6pm gym`, `3 january exam`, `lunch 12.50 eur`, `note: idea`, `salı 15:00 dişçi`, `akşam 8'de maç`.
 
 ## What it writes
 
@@ -22,16 +24,16 @@ Everything goes into plain Markdown, in the daily note that Obsidian's own *Dail
 
 ```markdown
 ## Plan
-- [ ] 18:00 Fizik testini bitir
+- [ ] 18:00 Finish the physics test
 
-## Harcama
-- Market: 125,50 TL
+## Spending
+- Groceries: 12.50 EUR
 
-## Alışkanlık
-- [x] Su
+## Habits
+- [x] Water
 ```
 
-Each list is a note of its own in the `Listeler` folder, with one `- [ ]` line per item. Amounts such as `85 TL` at the end of a line are added up.
+In Turkish the headings are *Harcama* and *Alışkanlık*; whichever heading a note already has is kept. Each list is a note of its own in the `Lists` folder, with one `- [ ]` line per item. Amounts such as `85 TL` at the end of a line are added up.
 
 Mood is stored as `mood` in the note's properties. Only the line you act on is changed. Tasks are read from anywhere in the note. Lines such as `question :: answer` become flashcards.
 
@@ -39,7 +41,7 @@ Layout, chosen tools and small tool data (score board, timers, chess position an
 
 ## Tools
 
-Tools are off until you add them under *Araçlar*: lists, converter (about 150 currencies, gold, length, weight, temperature and more), clock (timer, stopwatch, pomodoro), instrument tuner, dice, chess, flashcards, score board, dictionary, metronome, calculator, QR code, habits, spending, matches, albums and Ankara buses.
+Tools are off until you add them under *Tools*: lists, converter (about 150 currencies, gold, length, weight, temperature and more), clock (timer, stopwatch, pomodoro), instrument tuner, dice, chess, flashcards, score board, dictionary, metronome, calculator, QR code, habits, spending, matches, albums and Ankara buses.
 
 Dice fall onto the screen as 3D objects. The result is read from the face that lands on top; it is not chosen beforehand. The timer only rings while Obsidian is open on the screen; a plugin cannot wake the phone.
 
@@ -53,7 +55,7 @@ The plan has a month view. Holidays of the countries you choose are marked (red:
 
 ## Chess
 
-Turn on *Satranç* under Araçlar. It has a board with Stockfish analysis, a game review, a bot with an approximate strength from 400 to 3190 (you can set one premove while it thinks), a position editor and a two-player clock and a 3D table outdoors. The engine runs on the phone; nothing is sent. Finished games can be saved as a note in the `Satranç` folder. Use analysis for finished games only, not during a live game elsewhere.
+Turn on *Chess* under Tools. It has a board with Stockfish analysis, a game review, a bot with an approximate strength from 400 to 3190 (you can set one premove while it thinks), a position editor and a two-player clock and a 3D table outdoors. The engine runs on the phone; nothing is sent. Finished games can be saved as a note in the `Chess` folder. Use analysis for finished games only, not during a live game elsewhere.
 
 ## What it sends
 
@@ -64,7 +66,7 @@ Nothing is sent until you turn the matching part on.
 | Weather, city search | open-meteo.com | The city name you search; coordinates rounded to two decimals |
 | Buses (Ankara) | egocptsrvand.ego.gov.tr | Stop and line number |
 | News | The sources you choose | A plain request |
-| Matches | site.api.espn.com, site.web.api.espn.com | League and date |
+| Matches | site.api.espn.com, site.web.api.espn.com; club logos are shown from a.espncdn.com | League and date |
 | Currency, gold | tcmb.gov.tr, api.gold-api.com, cdn.jsdelivr.net | A plain request |
 | Dictionary | sozluk.gov.tr | The word you look up |
 

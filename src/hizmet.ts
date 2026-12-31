@@ -1,4 +1,5 @@
 import { requestUrl } from 'obsidian';
+import { _t } from './dil.ts';
 import * as ag from './veri/ag.ts';
 import type { Ayar } from './ayar.ts';
 
@@ -24,7 +25,7 @@ export class Hizmet {
 		const y = ag.yedekUrl(url), ilk = this.yedek ? y : url;
 		url = son && y !== ilk ? y : ilk;
 		try {
-			const r = await Promise.race([requestUrl({ url, throw: false }), new Promise<never>((_, no) => { setTimeout(() => no(new Error('zaman aşımı')), 12000); })]);
+			const r = await Promise.race([requestUrl({ url, throw: false }), new Promise<never>((_, no) => { setTimeout(() => no(new Error(_t('zaman aşımı'))), 12000); })]);
 			kod = r.status;
 			if (kod >= 200 && kod < 300) { if (son && url === y && url !== ilk) this.yedek = true; return r.text; }
 			throw new Error(`HTTP ${kod}`);
@@ -42,7 +43,7 @@ export class Hizmet {
 		if (!g.is && (n - g.son >= bekle || g.son > n)) {
 			g.son = n;
 			g.neden = '';
-			g.is = cek().catch((h: unknown) => { g.neden = h instanceof Error ? h.message : String(h); return null; }).then((d) => { if (d === null) { g.hata++; g.neden ||= 'yanıt okunamadı'; } else { g.deger = d; g.zaman = Date.now(); g.hata = 0; } g.is = null; g.son = Date.now(); this.degisti(); return d; });
+			g.is = cek().catch((h: unknown) => { g.neden = h instanceof Error ? h.message : String(h); return null; }).then((d) => { if (d === null) { g.hata++; g.neden ||= _t('yanıt okunamadı'); } else { g.deger = d; g.zaman = Date.now(); g.hata = 0; } g.is = null; g.son = Date.now(); this.degisti(); return d; });
 		}
 		return { deger: n - g.zaman > omur ? null : g.deger, zaman: g.zaman, eski: n - g.zaman > taze * 2, hata: g.hata > 0, neden: g.neden };
 	}

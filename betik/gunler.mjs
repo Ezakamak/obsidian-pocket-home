@@ -19,7 +19,7 @@ const CEVIR = Object.entries({
 	'Chinese New Year': 'Çin Yeni Yılı', 'Lantern Festival': 'Fener Festivali', 'Mid-Autumn Festival': 'Güz Ortası Festivali', "Buddha's Birthday": 'Buda’nın doğum günü', 'Vesak Day': 'Vesak', 'Deepavali': 'Divali', 'Midsummer Day': 'Yaz Dönümü Bayramı', 'Midsummer Eve': 'Yaz dönümü arifesi',
 }).flatMap(([k, v]) => k.split('|').map((x) => [x, v.replace('’', "'")]));
 const tr_ = new Map(CEVIR);
-const u = {}, say = { public: 0, bank: 1, optional: 1, observance: 2 };
+const ing = [], u = {}, say = { public: 0, bank: 1, optional: 1, observance: 2 };
 for (const c of Object.keys(new H().getCountries())) {
 	const h = new H(c), g = new Map();
 	for (let y = Y0; y <= Y1; y++) {
@@ -31,7 +31,9 @@ for (const c of Object.keys(new H().getCountries())) {
 			if (ad === oz[i]?.name && en[i]?.rule === x.rule && c !== 'TR') ad = en[i].name;
 			const [, m, d] = x.date.slice(0, 10).split('-').map(Number), gun = Math.max(1, Math.round((x.end - x.start) / 864e5));
 			ad = ad.trim().replace(/’/g, "'"); if (c !== 'TR') ad = tr_.get(ad) ?? ad;
-			const k = no(ad) + '/' + say[x.type], v = m * 100 + d + (gun > 1 ? gun * 1e4 : 0);
+			const i_ = no(ad), e_ = en[i]?.rule === x.rule ? en[i].name.trim().replace(/’/g, "'") : '';
+			if (e_ && !ing[i_]) ing[i_] = e_;
+			const k = i_ + '/' + say[x.type], v = m * 100 + d + (gun > 1 ? gun * 1e4 : 0);
 			if (!g.has(k)) g.set(k, {});
 			const l_ = (g.get(k)[y] ??= []); if (!l_.includes(v)) l_.push(v);
 		});
@@ -41,6 +43,6 @@ for (const c of Object.keys(new H().getCountries())) {
 		return l.every((x) => JSON.stringify(x) === ilk) ? [ad, t, ...l[0]] : [ad, t, l.map((x) => (x.length > 1 ? x : (x[0] ?? 0)))];
 	});
 }
-const s = JSON.stringify({ y0: Y0, y1: Y1, ad: [...adlar.keys()], u });
+const s = JSON.stringify({ y0: Y0, y1: Y1, ad: [...adlar.keys()], en: [...adlar.keys()].map((a, i) => (ing[i] && ing[i] !== a ? ing[i] : 0)), u });
 writeFileSync(new URL('../src/veri/gunler.json', import.meta.url), s);
 console.log(Object.keys(u).length, 'ülke', adlar.size, 'ad', Math.round(s.length / 1024), 'KB');

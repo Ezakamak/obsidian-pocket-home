@@ -1,15 +1,17 @@
-import { ItemView, Notice, Plugin, PluginSettingTab, Setting, type App, type WorkspaceLeaf, debounce } from 'obsidian';
-import { type Ayar, ayarOku } from './ayar.ts';
+import { ItemView, Notice, Plugin, PluginSettingTab, Setting, type App, type WorkspaceLeaf, debounce, Platform, TFolder, normalizePath } from 'obsidian';
+import { type Ayar, type Dil, ayarOku } from './ayar.ts';
 import { type Ekran, ekran } from './ekran.js';
 import { Hizmet } from './hizmet.ts';
 import { Kasa } from './kasa.ts';
 import { Kopru, ulkeAdi, ulkelerim } from './kopru.ts';
 import { ULKELER } from './veri/ozel.ts';
-import { TR } from './veri/gunluk.ts';
+import { EN, TR } from './veri/gunluk.ts';
+import { _t, dilSec, ingilizce, yer as bolge } from './dil.ts';
 import resimVeri from 'resimler';
 
 const GORUNUM = 'pocket-home';
 
+const UZANTI = 'home';
 class PocketHomeView extends ItemView {
 	private e: Ekran | null = null;
 	kopru: Kopru;
@@ -23,6 +25,8 @@ class PocketHomeView extends ItemView {
 	getIcon(): string { return 'house'; }
 	async onOpen(): Promise<void> {
 		this.containerEl.addClass('ph-gorunum');
+		/* dosya listesindeki kısayoldan gelindiyse yan panel açık kalmasın */
+		if (Platform.isMobile) this.app.workspace.leftSplit?.collapse();
 		this.contentEl.empty();
 		this.contentEl.addClass('pocket-home', 'ph-ekran');
 		await this.kopru.topla(true);
@@ -57,6 +61,7 @@ class PocketHomeView extends ItemView {
 	onResize(): void { this.yerles(); this.e?.yenile(); }
 	async onClose(): Promise<void> { window.clearInterval(this.saat); this.birak(); this.e?.kapat(); this.e = null; this.kutu = null; }
 	yenile(): void { this.e?.yenile(); }
+	async yenidenKur(): Promise<void> { await this.onClose(); await this.onOpen(); }
 	git(b: string): void { this.e?.git(b); }
 }
 
@@ -66,13 +71,22 @@ export default class PocketHomePlugin extends Plugin {
 	hizmet!: Hizmet;
 	private adresler: Record<string, string> | null = null;
 	async onload(): Promise<void> {
-		this.ayar = ayarOku(await this.loadData());
-		this.kasa = new Kasa(this.app, () => TR);
+		const ham: unknown = await this.loadData();
+		this.ayar = ayarOku(ham);
+		this.dilKur();
+		/* ilk kurulumda klasör adları ve para birimi de dile uyar */
+		if (!ham && ingilizce()) Object.assign(this.ayar, { listeKlasoru: 'Lists', albumKoku: 'Albums', birim: 'USD' });
+		this.kasa = new Kasa(this.app, () => (ingilizce() ? EN : TR));
 		this.hizmet = new Hizmet(() => this.ayar, debounce(() => this.her((v) => v.yenile()), 150));
 		this.registerView(GORUNUM, (leaf) => new PocketHomeView(leaf, this));
 		this.addRibbonIcon('house', 'Pocket Home', () => void this.ac());
-		this.addCommand({ id: 'open', name: 'Aç', callback: () => void this.ac() });
-		this.addCommand({ id: 'quick-add', name: 'Hızlı ekle', callback: () => void this.ac('ekle') });
+		this.addCommand({ id: 'open', name: _t('Aç'), callback: () => void this.ac() });
+		this.addCommand({ id: 'quick-add', name: _t('Hızlı ekle'), callback: () => void this.ac('ekle') });
+		/* Dosya listesindeki kısayol: bu uzantıya dokununca Pocket Home açılır. Uzantıyı başka eklenti almışsa kısayolsuz devam edilir. */
+		try {
+			this.registerExtensions([UZANTI], GORUNUM);
+			this.registerEvent(this.app.workspace.on('file-menu', (menu, f) => { if (f instanceof TFolder) menu.addItem((o) => o.setSection('action-primary').setTitle(_t('Pocket Home kısayolu')).setIcon('house').onClick(() => void this.kisayol(f))); }));
+		} catch (e) { console.error('Pocket Home kısayolu', e); }
 		this.addSettingTab(new AyarSekmesi(this.app, this));
 		const topla = debounce(() => this.her((v) => void v.kopru.topla()), 400, true), hepsi = debounce(() => this.her((v) => void v.kopru.topla(true)), 800, true);
 		this.app.workspace.onLayoutReady(() => {
@@ -99,7 +113,19 @@ export default class PocketHomePlugin extends Plugin {
 		await w.revealLeaf(l);
 		if (bolum && l.view instanceof PocketHomeView) l.view.git(bolum);
 	}
-	kaydet(): void { void this.saveData(this.ayar).catch(() => new Notice('Pocket Home ayarları kaydedilemedi.')); }
+	private async kisayol(k: TFolder): Promise<void> {
+		const yol = normalizePath(`${k.path === '/' ? '' : k.path + '/'}Pocket Home.${UZANTI}`);
+		if (this.app.vault.getAbstractFileByPath(yol)) { new Notice(_t('Bu klasörde kısayol zaten var.')); return; }
+		await this.app.vault.create(yol, '');
+	}
+	private dil = '';
+	/** Dili uygular; açık ekranlar yeni dille baştan kurulur. "oto" Obsidian'ın kendi diline uyar. */
+	dilKur(): void {
+		const o = window.localStorage.getItem('language') ?? '', d = this.ayar.dil === 'oto' ? (o.startsWith('tr') ? 'tr' : 'en') : this.ayar.dil, eski = this.dil;
+		this.dil = d; dilSec(d);
+		if (eski && eski !== d) this.her((v) => void v.yenidenKur());
+	}
+	kaydet(): void { void this.saveData(this.ayar).catch(() => new Notice(_t('Pocket Home ayarları kaydedilemedi.'))); }
 	ayarAc(): void { const s = (this.app as unknown as { setting?: { open(): void; openTabById(id: string): void } }).setting; s?.open(); s?.openTabById(this.manifest.id); }
 	ayarDegisti(): void { this.kaydet(); this.hizmet.temizle(); this.her((v) => { v.kopru.durakDegisti(); void v.kopru.topla(true); }); }
 }
@@ -110,58 +136,57 @@ class AyarSekmesi extends PluginSettingTab {
 		const { containerEl: c, p } = this, a = p.ayar, bitti = debounce(() => p.ayarDegisti(), 600, true);
 		c.empty();
 		const metin = (ad: string, ac: string, al: () => string, yaz: (v: string) => void, yer = ''): void => { new Setting(c).setName(ad).setDesc(ac).addText((t) => t.setPlaceholder(yer).setValue(al()).onChange((v) => { yaz(v.trim()); bitti(); })); };
-		new Setting(c).setName('Obsidian açılınca göster').setDesc('Uygulama açıldığında ilk gördüğün ekran burası olur.').addToggle((t) => t.setValue(a.acilista).onChange((v) => { a.acilista = v; p.kaydet(); }));
+		new Setting(c).setName(_t('Dil')).addDropdown((d) => d.addOption('oto', _t('Obsidian ile aynı')).addOption('tr', 'Türkçe').addOption('en', 'English').setValue(a.dil).onChange((v) => { a.dil = v as Dil; p.dilKur(); p.ayarDegisti(); this.display(); }));
+		new Setting(c).setName(_t('Obsidian açılınca göster')).setDesc(_t('Uygulama açıldığında ilk gördüğün ekran burası olur.')).addToggle((t) => t.setValue(a.acilista).onChange((v) => { a.acilista = v; p.kaydet(); }));
 
-		new Setting(c).setName('Obsidian çubuğunu gizle').setDesc('Telefonda, yalnız bu ekran açıkken alttaki çubuk gizlenir. Geri dönmek için sol üstteki menü düğmesi çıkar.').addToggle((t) => t.setValue(a.cubukGizle).onChange((v) => { a.cubukGizle = v; p.ayarDegisti(); }));
-
-		new Setting(c).setName('Hava').setHeading();
-		const yer = new Setting(c).setName('Şehir').setDesc(a.konum ? a.konum.ad : 'Seçilmedi. Yalnız şehrin yaklaşık konumu Open-Meteo servisine gider.');
+		new Setting(c).setName(_t('Hava')).setHeading();
+		const yer = new Setting(c).setName(_t('Şehir')).setDesc(a.konum ? a.konum.ad : _t('Seçilmedi. Yalnız şehrin yaklaşık konumu Open-Meteo servisine gider.'));
 		let q = '';
-		yer.addText((t) => t.setPlaceholder('Şehir adı').onChange((v) => { q = v.trim(); }));
-		yer.addButton((b) => b.setButtonText('Ara').onClick(async () => {
+		yer.addText((t) => t.setPlaceholder(_t('Şehir adı')).onChange((v) => { q = v.trim(); }));
+		yer.addButton((b) => b.setButtonText(_t('Ara')).onClick(async () => {
 			if (!q) return;
-			const l = await p.hizmet.yerAra(q, 'tr');
+			const l = await p.hizmet.yerAra(q, ingilizce() ? 'en' : 'tr');
 			sonuc.empty();
-			if (!l?.length) { sonuc.createEl('p', { text: l ? 'Şehir bulunamadı.' : 'Servise ulaşılamadı.' }); return; }
-			for (const y of l) new Setting(sonuc).setName(y.ad).addButton((s) => s.setButtonText('Seç').onClick(() => { a.konum = y; p.ayarDegisti(); this.display(); }));
+			if (!l?.length) { sonuc.createEl('p', { text: l ? _t('Şehir bulunamadı') : _t('Servise ulaşılamadı') }); return; }
+			for (const y of l) new Setting(sonuc).setName(y.ad).addButton((s) => s.setButtonText(_t('Seç')).onClick(() => { a.konum = y; p.ayarDegisti(); this.display(); }));
 		}));
-		if (a.konum) yer.addExtraButton((b) => b.setIcon('x').setTooltip('Şehri kaldır').onClick(() => { a.konum = null; p.ayarDegisti(); this.display(); }));
+		if (a.konum) yer.addExtraButton((b) => b.setIcon('x').setTooltip(_t('Şehri kaldır')).onClick(() => { a.konum = null; p.ayarDegisti(); this.display(); }));
 		const sonuc = c.createDiv();
 
-		new Setting(c).setName('Günlük').setHeading();
-		metin('Alışkanlıklar', 'Virgülle ayır. Ana kart ilk dördünü gösterir.', () => a.aliskanliklar.join(', '), (v) => { a.aliskanliklar = [...new Set(v.split(',').map((x) => x.trim()).filter(Boolean))]; }, 'Su, Okuma, Koşu');
-		metin('Aylık bütçe', 'Boş bırakırsan yalnız harcama toplamı görünür.', () => (a.butce ? String(a.butce) : ''), (v) => { a.butce = Math.max(0, Number(v.replace(',', '.')) || 0); }, '4000');
-		metin('Gelen kutusu klasörü', 'Yeni notlar buraya açılır. Boşsa kasanın köküne.', () => a.gelenKutusu, (v) => { a.gelenKutusu = v; }, 'Gelen kutusu');
+		new Setting(c).setName(_t('Günlük')).setHeading();
+		metin(_t('Alışkanlıklar'), _t('Virgülle ayır. Ana kart ilk dördünü gösterir.'), () => a.aliskanliklar.join(', '), (v) => { a.aliskanliklar = [...new Set(v.split(',').map((x) => x.trim()).filter(Boolean))]; }, _t('Su, Okuma, Koşu'));
+		metin(_t('Aylık bütçe'), _t('Boş bırakırsan yalnız harcama toplamı görünür.'), () => (a.butce ? String(a.butce) : ''), (v) => { a.butce = Math.max(0, Number(v.replace(',', '.')) || 0); }, '4000');
+		metin(_t('Gelen kutusu klasörü'), _t('Yeni notlar buraya açılır. Boşsa kasanın köküne.'), () => a.gelenKutusu, (v) => { a.gelenKutusu = v; }, _t('Gelen kutusu'));
 
-		new Setting(c).setName('Takvim').setHeading();
-		const sec = ulkelerim(a), ulke = new Setting(c).setName('Ülkeler').setDesc('Bu ülkelerin tatilleri takvimde işaretlenir. Diğer ülkeler günün altında listelenir.');
-		ulke.addDropdown((d) => { d.addOption('', 'Ülke ekle'); for (const [k, ad] of ULKELER.map((k) => [k, ulkeAdi(k)] as const).sort((x, y) => x[1].localeCompare(y[1], 'tr'))) if (!sec.includes(k)) d.addOption(k, ad); d.onChange((k) => { if (k) { a.ulkeler = [...sec, k]; p.ayarDegisti(); this.display(); } }); });
-		for (const k of sec) new Setting(c).setName(ulkeAdi(k)).addExtraButton((b) => b.setIcon('x').setTooltip('Kaldır').onClick(() => { a.ulkeler = sec.filter((x) => x !== k); p.ayarDegisti(); this.display(); }));
-		new Setting(c).setName('Uluslararası günler').setDesc('Dünya Kitap Günü, Anneler Günü gibi.').addToggle((t) => t.setValue(a.uluslararasi).onChange((v) => { a.uluslararasi = v; p.ayarDegisti(); }));
+		new Setting(c).setName(_t('Takvim')).setHeading();
+		const sec = ulkelerim(a), ulke = new Setting(c).setName(_t('Ülkeler')).setDesc(_t('Bu ülkelerin tatilleri takvimde işaretlenir. Diğer ülkeler günün altında listelenir.'));
+		ulke.addDropdown((d) => { d.addOption('', _t('Ülke ekle')); for (const [k, ad] of ULKELER.map((k) => [k, ulkeAdi(k)] as const).sort((x, y) => x[1].localeCompare(y[1], bolge()))) if (!sec.includes(k)) d.addOption(k, ad); d.onChange((k) => { if (k) { a.ulkeler = [...sec, k]; p.ayarDegisti(); this.display(); } }); });
+		for (const k of sec) new Setting(c).setName(ulkeAdi(k)).addExtraButton((b) => b.setIcon('x').setTooltip(_t('Kaldır')).onClick(() => { a.ulkeler = sec.filter((x) => x !== k); p.ayarDegisti(); this.display(); }));
+		new Setting(c).setName(_t('Uluslararası günler')).setDesc(_t('Dünya Kitap Günü, Anneler Günü gibi.')).addToggle((t) => t.setValue(a.uluslararasi).onChange((v) => { a.uluslararasi = v; p.ayarDegisti(); }));
 
-		new Setting(c).setName('Ders ve albüm').setHeading();
-		metin('Ders notları klasörü', 'Tekrar kartları bu klasördeki "soru :: cevap" satırlarından çıkar. Boşsa bütün kasa taranır.', () => a.dersNotlari, (v) => { a.dersNotlari = v; }, 'Dersler');
-		metin('Listeler klasörü', 'Her liste bu klasörde bir nottur.', () => a.listeKlasoru, (v) => { a.listeKlasoru = v || 'Listeler'; }, 'Listeler');
-		metin('Album Gallery kök klasörü', 'Albüm klasörlerinin bulunduğu yer.', () => a.albumKoku, (v) => { a.albumKoku = v; }, 'Albümler');
+		new Setting(c).setName(_t('Ders ve albüm')).setHeading();
+		metin(_t('Ders notları klasörü'), _t('Tekrar kartları bu klasördeki "soru :: cevap" satırlarından çıkar. Boşsa bütün kasa taranır.'), () => a.dersNotlari, (v) => { a.dersNotlari = v; }, _t('Dersler'));
+		metin(_t('Listeler klasörü'), _t('Her liste bu klasörde bir nottur.'), () => a.listeKlasoru, (v) => { a.listeKlasoru = v || _t('Listeler'); }, _t('Listeler'));
+		metin(_t('Album Gallery kök klasörü'), _t('Albüm klasörlerinin bulunduğu yer.'), () => a.albumKoku, (v) => { a.albumKoku = v; }, _t('Albümler'));
 
-		new Setting(c).setName('EGO otobüs (Ankara)').setHeading();
-		const durak = new Setting(c).setName('Durak numarası').setDesc('Durağın tabelasında yazan numara. Yalnız bu numara ve hatlar EGO servisine gider.');
+		new Setting(c).setName(_t('EGO otobüs (Ankara)')).setHeading();
+		const durak = new Setting(c).setName(_t('Durak numarası')).setDesc(_t('Durağın tabelasında yazan numara. Yalnız bu numara ve hatlar EGO servisine gider.'));
 		let kod = a.otobus.durak;
 		durak.addText((t) => t.setPlaceholder('10001').setValue(kod).onChange((v) => { kod = v.trim(); }));
-		durak.addButton((b) => b.setButtonText('Bul').onClick(async () => {
+		durak.addButton((b) => b.setButtonText(_t('Bul')).onClick(async () => {
 			hat.empty();
-			if (!/^\d{3,7}$/.test(kod)) { if (!kod) { a.otobus.durak = ''; a.otobus.hatlar = []; p.ayarDegisti(); } else hat.createEl('p', { text: 'Durak numarası yalnız rakamdan oluşur.' }); return; }
+			if (!/^\d{3,7}$/.test(kod)) { if (!kod) { a.otobus.durak = ''; a.otobus.hatlar = []; p.ayarDegisti(); } else hat.createEl('p', { text: _t('Durak numarası yalnız rakamdan oluşur.') }); return; }
 			const d = await p.hizmet.durakBilgi(kod);
-			if (!d) { hat.createEl('p', { text: 'Durak bulunamadı ya da servise ulaşılamadı.' }); return; }
+			if (!d) { hat.createEl('p', { text: _t('Durak bulunamadı ya da servise ulaşılamadı.') }); return; }
 			if (a.otobus.durak !== kod) { a.otobus.durak = kod; a.otobus.hatlar = []; p.ayarDegisti(); }
-			hat.createEl('p', { text: `${d.ad} durağı. Takip etmek istediğin hatları aç.` });
+			hat.createEl('p', { text: _t('{0} durağı. Takip etmek istediğin hatları aç.', d.ad) });
 			for (const h of d.hatlar) new Setting(hat).setName(h.kod).setDesc(h.ad).addToggle((t) => t.setValue(a.otobus.hatlar.includes(h.kod)).onChange((v) => { a.otobus.hatlar = v ? [...a.otobus.hatlar, h.kod] : a.otobus.hatlar.filter((x) => x !== h.kod); if (v && !a.araclar.includes('bus')) a.araclar.push('bus'); bitti(); }));
 		}));
 		const hat = c.createDiv();
-		if (a.otobus.hatlar.length) hat.createEl('p', { text: `Takip edilen hatlar: ${a.otobus.hatlar.join(', ')}` });
+		if (a.otobus.hatlar.length) hat.createEl('p', { text: _t('Takip edilen hatlar: {0}', a.otobus.hatlar.join(', ')) });
 
-		new Setting(c).setName('Haber').setHeading().addExtraButton((b) => b.setIcon('plus').setTooltip('Kaynak ekle').onClick(() => { a.haber.push({ ad: '', url: '' }); this.display(); }));
-		if (!a.haber.length) c.createEl('p', { text: 'Kaynak yok. Artıya dokunup bir RSS adresi yaz.', cls: 'setting-item-description' });
-		a.haber.forEach((h, i) => new Setting(c).addText((t) => t.setPlaceholder('Ad').setValue(h.ad).onChange((v) => { h.ad = v.trim(); bitti(); })).addText((t) => t.setPlaceholder('https://…/rss.xml').setValue(h.url).onChange((v) => { h.url = v.trim(); if (/^https:\/\/\S+\.\S+/.test(h.url)) bitti(); })).addExtraButton((b) => b.setIcon('trash').setTooltip('Kaynağı sil').onClick(() => { a.haber.splice(i, 1); p.ayarDegisti(); this.display(); })));
+		new Setting(c).setName(_t('Haber')).setHeading().addExtraButton((b) => b.setIcon('plus').setTooltip(_t('Kaynak ekle')).onClick(() => { a.haber.push({ ad: '', url: '' }); this.display(); }));
+		if (!a.haber.length) c.createEl('p', { text: _t('Kaynak yok. Artıya dokunup bir RSS adresi yaz.'), cls: 'setting-item-description' });
+		a.haber.forEach((h, i) => new Setting(c).addText((t) => t.setPlaceholder(_t('Ad')).setValue(h.ad).onChange((v) => { h.ad = v.trim(); bitti(); })).addText((t) => t.setPlaceholder('https://…/rss.xml').setValue(h.url).onChange((v) => { h.url = v.trim(); if (/^https:\/\/\S+\.\S+/.test(h.url)) bitti(); })).addExtraButton((b) => b.setIcon('trash').setTooltip(_t('Kaynağı sil')).onClick(() => { a.haber.splice(i, 1); p.ayarDegisti(); this.display(); })));
 	}
 }

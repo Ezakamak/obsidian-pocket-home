@@ -1,6 +1,7 @@
 /* Özel günler. Ülke günleri gunler.json'dan (2026-2036), uluslararası ve sevilen günler aşağıdaki listeden. */
+import { ingilizce } from '../dil.ts';
 import veri from './gunler.json' with { type: 'json' };
-interface Veri { y0: number; y1: number; ad: string[]; u: Record<string, (number | (number | number[])[])[][]> }
+interface Veri { y0: number; y1: number; ad: string[]; en: (string | 0)[]; u: Record<string, (number | (number | number[])[])[][]> }
 const V = veri as unknown as Veri;
 export interface Ozel { ad: string; resmi: boolean; ulkeler: string[] }
 export const ULKELER = Object.keys(V.u);
@@ -22,14 +23,30 @@ const ULUS: Record<string, string> = {
 	'1102': 'Gazetecilere Karşı Suçlara Hayır Günü', '1110': 'Dünya Bilim Günü', '1114': 'Dünya Diyabet Günü', '1116': 'Uluslararası Hoşgörü Günü', '1119': 'Dünya Erkekler Günü', '1120': 'Dünya Çocuk Günü', '1121': 'Dünya Televizyon Günü', '1125': 'Kadına Yönelik Şiddete Karşı Mücadele Günü',
 	'1201': 'Dünya AIDS Günü', '1202': 'Köleliğin Kaldırılması Günü', '1203': 'Dünya Engelliler Günü', '1205': 'Dünya Toprak ve Gönüllüler Günü', '1209': 'Yolsuzlukla Mücadele Günü', '1210': 'İnsan Hakları Günü', '1211': 'Uluslararası Dağlar Günü', '1218': 'Uluslararası Göçmenler Günü', '1221': 'Dünya Basketbol Günü', '1224': 'Noel Arifesi', '1231': 'Yılbaşı gecesi',
 };
+const ULUS_EN: Record<string, string> = {
+	'0104': 'World Braille Day', '0124': 'International Day of Education', '0126': 'International Day of Clean Energy', '0127': 'Holocaust Remembrance Day',
+	'0202': 'World Wetlands Day', '0204': 'World Cancer Day', '0210': 'World Pulses Day', '0211': 'Day of Women and Girls in Science', '0213': 'World Radio Day', '0214': "Valentine's Day", '0217': 'World Cat Day (Europe)', '0220': 'World Day of Social Justice', '0221': 'International Mother Language Day',
+	'0303': 'World Wildlife Day', '0308': "International Women's Day", '0314': 'Pi Day and International Day of Mathematics', '0320': 'International Day of Happiness', '0321': 'World Poetry, Forest and Down Syndrome Day', '0322': 'World Water Day', '0323': 'World Meteorological Day', '0324': 'World Tuberculosis Day', '0327': 'World Theatre Day',
+	'0401': "April Fools' Day", '0402': 'World Autism Awareness Day', '0407': 'World Health Day', '0412': 'International Day of Human Space Flight', '0415': 'World Art Day', '0418': 'International Day for Monuments and Sites', '0422': 'Earth Day', '0423': 'World Book and Copyright Day', '0425': 'World Malaria Day', '0426': 'World Intellectual Property Day', '0428': 'World Day for Safety and Health at Work', '0429': 'International Dance Day', '0430': 'International Jazz Day',
+	'0503': 'World Press Freedom Day', '0504': 'Star Wars Day', '0508': 'World Red Cross and Red Crescent Day', '0512': 'International Nurses Day', '0515': 'International Day of Families', '0516': 'International Day of Light', '0517': 'World Telecommunication Day', '0518': 'International Museum Day', '0520': 'World Bee Day', '0521': 'Cultural Diversity Day and International Tea Day', '0522': 'International Day for Biological Diversity', '0525': 'Towel Day and World Football Day', '0531': 'World No Tobacco Day',
+	'0601': 'World Milk Day', '0603': 'World Bicycle Day', '0605': 'World Environment Day', '0608': 'World Oceans Day', '0612': 'World Day Against Child Labour', '0614': 'World Blood Donor Day', '0617': 'World Day to Combat Desertification', '0620': 'World Refugee Day', '0621': 'World Music Day and Yoga Day', '0626': 'International Day Against Drug Abuse', '0630': 'International Asteroid Day',
+	'0707': 'World Chocolate Day', '0711': 'World Population Day', '0717': 'World Emoji Day', '0718': 'Nelson Mandela International Day', '0720': 'World Chess Day and International Moon Day', '0728': 'World Hepatitis Day', '0729': 'International Tiger Day', '0730': 'International Day of Friendship',
+	'0808': 'International Cat Day', '0809': "International Day of the World's Indigenous Peoples", '0812': 'International Youth Day', '0819': 'World Humanitarian Day and World Photography Day', '0826': 'International Dog Day', '0829': 'International Day against Nuclear Tests',
+	'0905': 'International Day of Charity', '0908': 'International Literacy Day', '0910': 'World Suicide Prevention Day', '0915': 'International Day of Democracy', '0916': 'Ozone Layer Day', '0921': 'International Day of Peace', '0922': 'Car-Free Day', '0923': 'International Day of Sign Languages', '0926': 'European Day of Languages', '0927': 'World Tourism Day', '0928': 'Access to Information Day', '0929': 'World Heart Day', '0930': 'International Translation Day',
+	'1001': 'Day of Older Persons, Coffee Day and Music Day', '1002': 'International Day of Non-Violence', '1004': 'World Animal Day', '1005': "World Teachers' Day", '1009': 'World Post Day', '1010': 'World Mental Health Day', '1011': 'International Day of the Girl Child', '1015': 'International Day of Rural Women', '1016': 'World Food Day', '1017': 'Day for the Eradication of Poverty', '1024': 'United Nations Day', '1031': 'Halloween',
+	'1102': 'Day to End Impunity for Crimes against Journalists', '1110': 'World Science Day', '1114': 'World Diabetes Day', '1116': 'International Day for Tolerance', '1119': "International Men's Day", '1120': "World Children's Day", '1121': 'World Television Day', '1125': 'Day for the Elimination of Violence against Women',
+	'1201': 'World AIDS Day', '1202': 'International Day for the Abolition of Slavery', '1203': 'International Day of Persons with Disabilities', '1205': 'World Soil Day and Volunteer Day', '1209': 'International Anti-Corruption Day', '1210': 'Human Rights Day', '1211': 'International Mountain Day', '1218': 'International Migrants Day', '1221': 'World Basketball Day', '1224': 'Christmas Eve', '1231': "New Year's Eve",
+};
 /** Resmî tatil olmayan, Türkiye'de bilinen günler. */
+const TR_EN: Record<string, string> = { '0314': 'Medicine Day', '0318': 'Çanakkale Victory and Martyrs Day', '0410': 'Start of Police Week', '0701': 'Maritime and Cabotage Day', '0926': 'Turkish Language Day', '1006': 'Liberation of Istanbul', '1013': 'Ankara becomes the capital', '1110': 'Atatürk Memorial Day', '1124': "Teachers' Day", '1227': "Atatürk's arrival in Ankara" };
 const TR: Record<string, string> = { '0314': 'Tıp Bayramı', '0318': "Çanakkale Zaferi ve Şehitleri Anma Günü", '0410': 'Polis Haftası başlangıcı', '0701': 'Denizcilik ve Kabotaj Bayramı', '0926': 'Türk Dil Bayramı', '1006': "İstanbul'un Kurtuluşu", '1013': "Ankara'nın Başkent Oluşu", '1110': "Atatürk'ü Anma Günü", '1124': 'Öğretmenler Günü', '1227': "Atatürk'ün Ankara'ya Gelişi" };
-/** [ay, haftanın günü (0 pazar), kaçıncı, ad, yalnız bu ülke] */
-const KAYAN: [number, number, number, string, string?][] = [[5, 0, 2, 'Anneler Günü'], [6, 0, 3, 'Babalar Günü'], [5, 2, 1, 'Dünya Astım Günü'], [10, 1, 1, 'Dünya Konut ve Mimarlık Günü'], [11, 4, 3, 'Dünya Felsefe Günü'], [11, 0, 3, 'Trafik Kazası Kurbanlarını Anma Günü'], [11, 5, 4, 'Kara Cuma']];
+/** [ay, haftanın günü (0 pazar), kaçıncı, ad, İngilizcesi] */
+const KAYAN: [number, number, number, string, string][] = [[5, 0, 2, 'Anneler Günü', "Mother's Day"], [6, 0, 3, 'Babalar Günü', "Father's Day"], [5, 2, 1, 'Dünya Astım Günü', "World Asthma Day"], [10, 1, 1, 'Dünya Konut ve Mimarlık Günü', "World Habitat Day and World Architecture Day"], [11, 4, 3, 'Dünya Felsefe Günü', "World Philosophy Day"], [11, 0, 3, 'Trafik Kazası Kurbanlarını Anma Günü', "Day of Remembrance for Road Traffic Victims"], [11, 5, 4, 'Kara Cuma', "Black Friday"]];
 
-const yillar = new Map<number, Map<string, Map<string, Ozel>>>();
+const yillar = new Map<string, Map<string, Map<string, Ozel>>>();
 function yil(y: number): Map<string, Map<string, Ozel>> {
-	let g = yillar.get(y);
+	const an = y + (ingilizce() ? 'e' : 't');
+	let g = yillar.get(an);
 	if (g) return g;
 	g = new Map();
 	for (const [u, l] of Object.entries(V.u)) for (const e of l) for (const yy of [y - 1, y]) {
@@ -40,26 +57,26 @@ function yil(y: number): Map<string, Map<string, Ozel>> {
 			for (let i = 0; i < sure; i++) {
 				const k = iso(new Date(Date.UTC(yy, a - 1, d + i)));
 				if (!k.startsWith(String(y))) continue;
-				const ad = V.ad[e[0] as number]!, m = g.get(k) ?? new Map<string, Ozel>(), o = m.get(ad);
+				const i_ = e[0] as number, ad = (ingilizce() && V.en[i_]) || V.ad[i_]!, m = g.get(k) ?? new Map<string, Ozel>(), o = m.get(ad);
 				g.set(k, m);
 				if (!o) m.set(ad, { ad, resmi: e[1] === 0, ulkeler: [u] });
 				else { if (!o.ulkeler.includes(u)) o.ulkeler.push(u); o.resmi ||= e[1] === 0; }
 			}
 		}
 	}
-	yillar.set(y, g);
+	yillar.set(an, g);
 	return g;
 }
 /** O gün dünyada kutlananlar, en çok ülkeden en aza. */
 export const dunyada = (gun: string): Ozel[] => [...(yil(Number(gun.slice(0, 4))).get(gun)?.values() ?? [])].sort((a, b) => b.ulkeler.length - a.ulkeler.length || a.ad.localeCompare(b.ad));
 /** Seçili ülkelerin günleri. */
 export function ulkede(gun: string, ulkeler: string[]): { ad: string; resmi: boolean }[] {
-	const o = dunyada(gun).filter((x) => x.ulkeler.some((u) => ulkeler.includes(u))).map(({ ad, resmi }) => ({ ad, resmi })), t = ulkeler.includes('TR') ? TR[gun.slice(5, 7) + gun.slice(8)] : undefined;
+	const o = dunyada(gun).filter((x) => x.ulkeler.some((u) => ulkeler.includes(u))).map(({ ad, resmi }) => ({ ad, resmi })), t = ulkeler.includes('TR') ? (ingilizce() ? TR_EN : TR)[gun.slice(5, 7) + gun.slice(8)] : undefined;
 	if (t) o.push({ ad: t, resmi: false });
 	return o;
 }
 export function uluslararasi(gun: string): string[] {
-	const [y, a, d] = gun.split('-').map(Number) as [number, number, number], h = new Date(Date.UTC(y, a - 1, d)).getUTCDay(), o = KAYAN.filter((k) => k[0] === a && k[1] === h && Math.ceil(d / 7) === k[2]).map((k) => k[3]), s = ULUS[iki(a) + iki(d)];
+	const [y, a, d] = gun.split('-').map(Number) as [number, number, number], h = new Date(Date.UTC(y, a - 1, d)).getUTCDay(), o = KAYAN.filter((k) => k[0] === a && k[1] === h && Math.ceil(d / 7) === k[2]).map((k) => k[ingilizce() ? 4 : 3]), s = (ingilizce() ? ULUS_EN : ULUS)[iki(a) + iki(d)];
 	return s ? [s, ...o] : o;
 }
 /** Seçili ülkelerde sıradaki resmî tatil; bir yıl içinde yoksa null. */

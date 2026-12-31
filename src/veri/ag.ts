@@ -108,13 +108,17 @@ export function harmanla(l: Haber[][], en = 10): Haber[] {
 }
 
 /* ---- Maç: ESPN ---- */
-export interface Mac { id: string; lig: string; ligAd: string; zaman: number; durum: 'once' | 'canli' | 'bitti'; dakika: string; ev: Takim; dep: Takim; link: string }
-export interface Takim { ad: string; kisa: string; gol: string; renk: string; renk2: string }
+export interface Mac { id: string; lig: string; ligAd: string; zaman: number; durum: 'once' | 'canli' | 'bitti'; dakika: string; ev: Takim; dep: Takim; olaylar: Olay[]; saha: string }
+/** Gol, penaltı, kendi kalesine, kırmızı kart. ev: gol hanesine yazılan (kartta: gören) taraf ev sahibi mi. */
+export interface Olay { d: string; ad: string; tur: 'gol' | 'pen' | 'kk' | 'kir'; ev: boolean }
+export interface Takim { ad: string; kisa: string; gol: string; renk: string; renk2: string; logo: string }
 const ymd = (d: Date): string => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
 /* Kaynak tek gün kabul eder, tarih aralığına 400 döner. Tarihsiz istek o günü, maç yoksa en yakın maç gününü verir. */
 export const macUrl = (lig: string, gun?: Date): string => `https://site.api.espn.com/apis/site/v2/sports/soccer/${encodeURIComponent(lig)}/scoreboard${gun ? `?dates=${ymd(gun)}&limit=400` : ''}`;
 /** Aynı veriyi veren, ayrı altyapıdaki ikinci adres. Bazı hatlardan birincisine ulaşılamıyor. */
 export const yedekUrl = (url: string): string => url.replace('//site.api.espn.com/', '//site.web.api.espn.com/');
+/** Yalnız kaynağın kendi resim adresi kabul edilir; küçük boyu istenir. */
+const logoUrl = (u: string): string => { const m = /^https:\/\/a\.espncdn\.com(\/i\/[\w\-/.]+\.png)$/.exec(u); return m ? `https://a.espncdn.com/combiner/i?img=${m[1]}&w=144&h=144&transparent=true` : ''; };
 const LIG_ID = new Map(Object.entries(ligler as unknown as Record<string, [number, string]>).map(([k, v]) => [String(v[0]), k]));
 export const LIGLER = Object.fromEntries(Object.entries(ligler as unknown as Record<string, [number, string]>).map(([k, v]) => [k, v[1]]));
 export function macOku(metin: string, lig: string): Mac[] | null {
@@ -124,9 +128,10 @@ export function macOku(metin: string, lig: string): Mac[] | null {
 	return d.events.flatMap((e: any): Mac[] => {
 		const c = e?.competitions?.[0], y = (w: string): any => dizi(c?.competitors).find((x) => x?.homeAway === w), ev = y('home'), dep = y('away'), st = e?.status?.type?.state;
 		if (!ev || !dep) return [];
-		const tk = (x: any): Takim => ({ ad: yaz(x.team?.shortDisplayName) || yaz(x.team?.displayName), kisa: yaz(x.team?.abbreviation).slice(0, 3), gol: st === 'pre' ? '' : yaz(x.score), renk: renk(x.team?.color, '#3a4a6b'), renk2: renk(x.team?.alternateColor, '#ffffff') });
+		const tk = (x: any): Takim => ({ ad: yaz(x.team?.shortDisplayName) || yaz(x.team?.displayName), kisa: yaz(x.team?.abbreviation).slice(0, 3), gol: st === 'pre' ? '' : yaz(x.score), renk: renk(x.team?.color, '#3a4a6b'), renk2: renk(x.team?.alternateColor, '#ffffff'), logo: logoUrl(yaz(x.team?.logo)) });
+		const olaylar = dizi(c?.details).flatMap((o): Olay[] => { const tur = o?.redCard ? 'kir' : !o?.scoringPlay || o?.shootout ? '' : o.ownGoal ? 'kk' : o.penaltyKick ? 'pen' : 'gol', p = dizi(o?.athletesInvolved)[0]; return tur ? [{ d: yaz(o.clock?.displayValue), ad: yaz(p?.shortName) || yaz(p?.displayName) || '–', tur, ev: yaz(o.team?.id) === yaz(ev.team?.id) }] : []; });
 		const l = lig === 'all' ? (LIG_ID.get(/\bl:(\d+)/.exec(yaz(e.uid))?.[1] ?? '') ?? 'diger') : lig;
-		return [{ id: yaz(e.id), lig: l, ligAd: LIGLER[l] ?? ligAd, zaman: Date.parse(yaz(e.date)) || 0, durum: st === 'in' ? 'canli' : st === 'post' ? 'bitti' : 'once', dakika: yaz(e.status?.type?.shortDetail) || yaz(e.status?.displayClock), ev: tk(ev), dep: tk(dep), link: adres(yaz(dizi(e.links)[0]?.href)) }];
+		return [{ id: yaz(e.id), lig: l, ligAd: LIGLER[l] ?? ligAd, zaman: Date.parse(yaz(e.date)) || 0, durum: st === 'in' ? 'canli' : st === 'post' ? 'bitti' : 'once', dakika: yaz(e.status?.type?.shortDetail) || yaz(e.status?.displayClock), ev: tk(ev), dep: tk(dep), olaylar, saha: yaz(c.venue?.fullName) || yaz(e.venue?.displayName) }];
 	});
 }
 

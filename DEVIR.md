@@ -12,6 +12,7 @@ Projeye yeni başlayan (insan ya da yapay zekâ) için kısa harita. Kullanıcı
 | `src/ekran.js`, `src/stil.css` | Arayüzün kendisi |
 | `src/araclar.js` | Araç kataloğu: her araç `T` kaydı + `V` görünüm + `A` eylem |
 | `src/satranc.js`, `src/tasses.js`, `src/uc.js` | Satranç, sesleri (Lichess SFX takımı; varsayılan Lichess sesleri özgür değildir), three.js dışa aktarımları |
+| `src/maclar.js` | Maç kartları. Kulüp logosu depoya konmaz, maç kaynağının adresinden gösterilir |
 | `src/zar3.js` | Ekrana düşen zarlar |
 | `src/akort.js`, `src/veri/akortlar.ts`, `src/veri/pitch.ts` | Akort cihazı: ekran ve mikrofon, düzenler ve nota hesabı, ses çözücü (başkasının MIT kodu, değiştirilmez) |
 | `src/ayrikla.ts` | Hızlı ekle: gün, saat, tutar ayıklama (Türkçe ve İngilizce) |
@@ -51,7 +52,9 @@ Sürüm numarası dört yerde aynı olmalı: `manifest.json`, `package.json`, `p
 - Mikrofon: izin dokunuşla istenir, ses bağlamı mikrofondan sonra kurulur, çıkarken ikisi de kapatılır (yoksa telefon arama modunda kalır).
 - WebGL üstünde bulanık cam kullanılmaz; 3D sahne yalnız değişince çizilir.
 
+## Dil
+Kaynak metin Türkçedir ve anahtarın kendisidir: `_t('{0} kart var', n)`. İngilizcesi `src/en.ts`'de, kurallar `src/dil.ts` başında. `test/dil.test.ts` eksik çeviriyi, `tasma.cjs` İngilizce ekranda kalan Türkçeyi yakalar. Modül düzeyinde `_t` çağrılmaz, dil o sırada seçilmemiştir.
+
 ## Açık işler
-- iPhone'da doğrulanacaklar: 3D satrancın akıcılığı, akort cihazının mikrofon izni ve duyarlılığı, maç kaynağına ulaşım (olmazsa Maçlar ekranında küçük satırda sebep yazar).
-- Arayüz yalnız Türkçe. İngilizce için metinler `src/ekran.js`, `src/araclar.js`, `src/satranc.js`, `src/akort.js`, `src/main.ts` içinden bir sözlüğe taşınmalı; hızlı ekle iki dili zaten anlar.
+- iPhone'da doğrulanan: akort cihazı (keman), satranç botu, maçların gelmesi. Doğrulanacak: 3D'nin akıcılığı, dosya listesi kısayolu, çubuk gizleme, takım logoları.
 - `main.js` yaklaşık 12 MB (resim, model, motor). Açılış yavaşsa önce resimler küçültülür.

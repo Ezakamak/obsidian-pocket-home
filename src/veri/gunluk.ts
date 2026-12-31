@@ -6,6 +6,14 @@ export interface Basliklar { plan: string; harcama: string; aliskanlik: string }
 export const TR: Basliklar = { plan: 'Plan', harcama: 'Harcama', aliskanlik: 'Alışkanlık' };
 export const EN: Basliklar = { plan: 'Plan', harcama: 'Spending', aliskanlik: 'Habits' };
 
+/** Not öteki dilin başlığıyla yazılmışsa o kullanılır; dil değişince eski kayıtlar kaybolmaz, ikinci başlık açılmaz. */
+export function uygun(metin: string, b: Basliklar): Basliklar {
+	const v = new Set<string>(), o = b.harcama === TR.harcama ? EN : TR, s = { ...b };
+	for (const g of gez(metin)) if (g.duzey < 0) v.add(g.baslik);
+	for (const k of Object.keys(b) as (keyof Basliklar)[]) if (!v.has(b[k]) && v.has(o[k])) s[k] = o[k];
+	return s;
+}
+
 export interface Gorev { satir: number; ham: string; bitti: boolean; saat: string; metin: string }
 export interface Harcama { satir: number; ham: string; ad: string; tutar: number }
 export interface Aliskanlik { satir: number; ham: string; bitti: boolean; ad: string }
@@ -124,4 +132,16 @@ export function kartlar(metin: string): { soru: string; cevap: string }[] {
 		if (m) o.push({ soru: m[1]!, cevap: m[2]! });
 	}
 	return o;
+}
+
+/** Kartta gösterilecek ilk satırlar: özellikler, kod, işaretleme ve boş satırlar atılır. */
+export function notOzeti(metin: string): string {
+	const o: string[] = [];
+	for (const { s, duzey } of gez(metin)) {
+		if (duzey < 0) { const b = s.replace(/^#+\s+/, '').trim(); if (o.length) o.push(b); continue; }
+		const t = s.replace(/%%.*?%%|!\[\[[^\]]*\]\]|!\[[^\]]*\]\([^)]*\)|<[^>]+>/g, '').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/^\s*(?:[-*+]|\d+\.)\s+(?:\[.\]\s*)?|^\s*>\s?/, '').replace(/[*_~`=]{1,3}(?=\S)|(?<=\S)[*_~`=]{1,3}/g, '').trim();
+		if (t && !/^[-|: ]+$/.test(t)) o.push(t);
+		if (o.length >= 5) break;
+	}
+	return o.join('\n').slice(0, 240);
 }

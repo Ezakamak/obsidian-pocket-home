@@ -1,5 +1,5 @@
 import { type App, TFile, TFolder, moment as m_, normalizePath } from 'obsidian';
-import { type Basliklar, type Gun, ekle, isaretle, kartlar, listeOku, oku, sil } from './veri/gunluk.ts';
+import { type Basliklar, type Gun, ekle, isaretle, kartlar, listeOku, oku, sil, uygun } from './veri/gunluk.ts';
 
 const moment = m_ as unknown as (d?: Date) => { format(f: string): string };
 interface GunlukAyar { folder?: string; format?: string; template?: string }
@@ -18,7 +18,8 @@ export class Kasa {
 	}
 	async gun(gun: Date): Promise<Gun> {
 		const f = this.app.vault.getFileByPath(this.yol(gun));
-		return oku(f ? await this.app.vault.cachedRead(f) : '', this.baslik());
+		const m = f ? await this.app.vault.cachedRead(f) : '';
+		return oku(m, uygun(m, this.baslik()));
 	}
 	private async klasor(yol: string): Promise<void> {
 		let y = '';
@@ -39,7 +40,7 @@ export class Kasa {
 		return this.app.vault.create(yol, metin);
 	}
 	async satirEkle(gun: Date, baslik: keyof Basliklar, satir: string): Promise<void> {
-		await this.app.vault.process(await this.dosya(gun), (m) => ekle(m, this.baslik()[baslik], satir));
+		await this.app.vault.process(await this.dosya(gun), (m) => ekle(m, uygun(m, this.baslik())[baslik], satir));
 	}
 	/** false: satır bulunamadı, not değişmedi. */
 	private async duzenle(gun: Date, is: (m: string) => string | null): Promise<boolean> {

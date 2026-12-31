@@ -1,4 +1,5 @@
 /* Ayın evresi: Meeus, Astronomical Algorithms, 48. bölümün kısa serisi. Evre açısında hata bir dereceden küçük. */
+import { _t } from '../dil.ts';
 const R = Math.PI / 180, mod = (x: number): number => ((x % 360) + 360) % 360;
 /** Güneşle ayın boylam farkı: 0 yeni ay, 90 ilk dördün, 180 dolunay, 270 son dördün. */
 export function uzanim(t: number): number {
@@ -16,5 +17,5 @@ function sonraki(t: number, hedef: number): number {
 export function ayEvresi(t: number): AyEvresi {
 	const aci = uzanim(t), g = 6.1;
 	const ad = aci < g || aci > 360 - g ? 'Yeni ay' : aci < 90 - g ? 'Hilal, büyüyor' : aci <= 90 + g ? 'İlk dördün' : aci < 180 - g ? 'Şişkin ay, büyüyor' : aci <= 180 + g ? 'Dolunay' : aci < 270 - g ? 'Şişkin ay, küçülüyor' : aci <= 270 + g ? 'Son dördün' : 'Hilal, küçülüyor';
-	return { aci, ad, yuzde: Math.round((1 - Math.cos(aci * R)) * 50), artan: aci < 180, dolunay: sonraki(t, 180), yeniay: sonraki(t, 0) };
+	return { aci, ad: _t(ad), yuzde: Math.round((1 - Math.cos(aci * R)) * 50), artan: aci < 180, dolunay: sonraki(t, 180), yeniay: sonraki(t, 0) };
 }

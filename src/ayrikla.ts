@@ -1,7 +1,8 @@
 /* Hızlı ekle: "salı 18:00 fizik testi", "akşam 8'de annemi ara", "friday 6pm gym", "market 125 tl", "not: fikir". Türkçe ve İngilizce. */
+import { yer } from './dil.ts';
 import { sayi } from './veri/gunluk.ts';
 export type Giris = { tur: 'not'; metin: string } | { tur: 'para'; metin: string; tutar: number } | { tur: 'is'; metin: string; saat: string; gun: number | null };
-const buyuk = (s: string): string => s.slice(0, 1).toLocaleUpperCase('tr') + s.slice(1);
+const buyuk = (s: string): string => s.slice(0, 1).toLocaleUpperCase(yer()) + s.slice(1);
 const GUN = [['pazar', 'sunday'], ['pazartesi', 'monday'], ['salı', 'tuesday'], ['çarşamba', 'wednesday'], ['perşembe', 'thursday'], ['cuma', 'friday'], ['cumartesi', 'saturday']];
 const AY = [['ocak', 'jan(?:uary)?'], ['şubat', 'feb(?:ruary)?'], ['mart', 'mar(?:ch)?'], ['nisan', 'apr(?:il)?'], ['mayıs', 'may'], ['haziran', 'june?'], ['temmuz', 'july?'], ['ağustos', 'aug(?:ust)?'], ['eylül', 'sep(?:t(?:ember)?)?'], ['ekim', 'oct(?:ober)?'], ['kasım', 'nov(?:ember)?'], ['aralık', 'dec(?:ember)?']];
 const B0 = '(?:^|\\s)', S0 = '(?=\\s|$)', DE = "(?:['’]?(?:de|da|te|ta))?";
