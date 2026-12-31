@@ -2,6 +2,8 @@
 
 A home screen for your Obsidian vault, made for the phone, upright or sideways. A real mountain photograph follows the weather and time of day where you are; glass cards on top show the forecast, today's plan, lists, habits, spending, notes, news, matches, buses, prayer times, cinema and more.
 
+The background moves gently: grass sways in passing gusts, clouds drift and stars twinkle. It pauses while a panel is open, respects *Reduce Motion*, and can be turned off with *Moving background* in the plugin's settings.
+
 The interface is in English and Turkish. It follows Obsidian's language; you can change it under *Settings → Pocket Home → Language*.
 
 **This is an early test version.** Try it in a vault you have a backup of.
@@ -37,15 +39,22 @@ Everything goes into plain Markdown, in the daily note that Obsidian's own *Dail
 - [x] Water
 ```
 
-In Turkish the headings are *Harcama* and *Alışkanlık*; whichever heading a note already has is kept. Each list is a note of its own in the `Lists` folder, with one `- [ ]` line per item. Amounts such as `85 TL` at the end of a line are added up.
+In Turkish the headings are *Harcama* and *Alışkanlık*; whichever heading a note already has is kept. Each list is a note of its own in the `Lists` folder, with one `- [ ]` line per item. Amounts at the end of a line, such as `85 TL`, `$3.50` or `12 EUR`, are lined up on the right and added up, each currency separately.
 
 Mood is stored as `mood` in the note's properties. Only the line you act on is changed. Tasks are read from anywhere in the note. Lines such as `question :: answer` become flashcards.
 
-Layout, chosen tools and small tool data (score board, timers, chess position and so on) are kept in the plugin's `data.json`.
+Layout, chosen tools and small tool data (score board and its history, recent timers and calculations, how often list items were added, chess position and so on) are kept in the plugin's `data.json`.
 
 ## Tools
 
 Tools are off until you add them under *Tools*: lists, converter (about 150 currencies, gold, length, weight, temperature and more), clock (timer, stopwatch, pomodoro), instrument tuner, dice, chess, flashcards, score board, dictionary, metronome, calculator, QR code, habits, spending, matches, albums and Ankara buses.
+
+- **Habits and spending** live in your daily notes: tick a ring to keep a streak and see the last five weeks at a glance; follow the month day by day with your top expenses, the difference from last month and what is left per day.
+- **Lists** show progress and the remaining total, suggest what you add often, and let you swipe left to delete, with undo. The **score board** keeps the course of the game as a curve, with undo and an optional target.
+- **Dictionary** (Turkish, TDK): part of speech, numbered meanings, example sentences with their authors, origin, and compounds and idioms you can tap. Your last lookups stay on the device.
+- **Flashcards** are a deck: flip, then swipe right if you knew it or left if you forgot. **QR code** makes codes for links, text and Wi-Fi; Wi-Fi names and passwords are never saved to the plugin's settings.
+- **Calculator** with a live result and recent calculations. **Converter** with a 30 or 90-day exchange rate curve.
+- **Metronome:** a pendulum in time with the sound, 2/4, 3/4, 4/4 or 6/8, and beats you can accent.
 
 ### Live info cards
 
@@ -83,7 +92,8 @@ Nothing is sent until you turn the matching part on.
 | News | The sources you choose, and the image addresses in their feeds | A plain request |
 | Matches | site.api.espn.com, site.web.api.espn.com; club logos are shown from a.espncdn.com | League and date |
 | Currency, gold | tcmb.gov.tr, api.gold-api.com, cdn.jsdelivr.net | A plain request |
-| Dictionary | sozluk.gov.tr | The word you look up |
+| Currency: rate curve in the converter | api.frankfurter.dev | The two currency codes and a start date, at most once a day per pair. The amount you type is never sent |
+| Dictionary | sozluk.gov.tr | The word you look up. If it is not found, up to five close forms of it (for example its base form). Opening the dictionary also loads TDK's daily examples, at most once a day |
 | Prayer times | namazvakitleri.diyanet.gov.tr | The number of the district you picked, and the country or province number if the place list has to come from there |
 | Prayer times: place list, search and first fallback | ezanvakti.imsakiyem.com | The country and province numbers you open, the text you search for, and the district number and dates if Diyanet is slow or cannot be reached |
 | Prayer times: second fallback | ezanvakti.emushaf.net | The district number, only if both services above fail |

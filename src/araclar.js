@@ -24,7 +24,7 @@ const IC={akort:'<path d="M8 3v6.500a4 4 0 008 0V3M12 13.500V21"/>',mik:'<rect x
 export const PHM={get tools(){return T()},icons:IC,get groups(){return G()},make(x){
 const {S,c,$,$$,esc,I,btn,paint,toast,two,tl,dn,key,iso,calm}=x,ci=()=>$('.ci',c);
 const sayi=v=>{let t=String(v??'').replace(/\s/g,'').replace('−','-');const a=t.lastIndexOf(','),b=t.lastIndexOf('.');if(a>=0&&b>=0)t=a>b?t.replace(/\./g,'').replace(',','.'):t.replace(/,/g,'');else if(a>=0)t=t.replace(',','.');else if(/^-?\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,'');return /^-?(\d+\.?\d*|\.\d+)$/.test(t)?Number(t):NaN};
-const num=sayi,f2=(n,d=2)=>n.toLocaleString(yer(),{maximumFractionDigits:d});
+const num=sayi;
 const D=S.d??={};const def={fm:{},
  kd:{},hd:{},hq:0,
  sk:[[_t('Biz'),0],[_t('Onlar'),0]],z3:1,mt:{b:100,on:false},qr:'',sz:''};

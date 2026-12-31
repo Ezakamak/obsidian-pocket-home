@@ -18,6 +18,7 @@ Pocket Home is licensed under the GNU General Public License v3.0 (see `LICENSE`
 | Bell for the timer, "Bell dings/chimes" by PWL, shortened | `src/ses/zil.mp3` | CC0 | https://opengameart.org/content/bell-dingschimes |
 | cannon-es 0.20.0 | dependency | MIT | https://github.com/pmndrs/cannon-es |
 | Currency rates outside the Turkish central bank list, fetched at run time | not included | CC0 | https://github.com/fawazahmed0/exchange-api |
+| Exchange rate history from Frankfurter, fetched at run time; a daily blend of rates published by central banks, not an official rate | not included | free public API, code under MIT | https://frankfurter.dev |
 | Moon map | `src/resim/ay.webp` | public domain | NASA |
 | Formula 1 race calendars 2026 and 2027 from sportstimes/f1 (f1calendar.com), Copyright (c) 2021 Andrew Yates, Si Jobling, Andy Higgs; one unused field removed | `src/veri/f1_takvim.json`, licence text in `src/veri/f1.ts` and in `main.js` | MIT | https://github.com/sportstimes/f1 |
 | Circuit outlines from bacinger/f1-circuits, Copyright (c) 2019-2025 Tomislav Bacinger; simplified and rescaled, a few names changed | `src/veri/f1_pist.json`, licence text in `src/veri/f1.ts` and in `main.js` | MIT | https://github.com/bacinger/f1-circuits |

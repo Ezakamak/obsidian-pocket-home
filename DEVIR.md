@@ -10,13 +10,13 @@ Projeye yeni başlayan (insan ya da yapay zekâ) için kısa harita. Kullanıcı
 | `src/kasa.ts`, `src/veri/*.ts` | Günlük not okuma/yazma ve ağ okuyucuları. Obsidian'a bağlı değildir, `npm test` bunları sınar |
 | `src/hizmet.ts` | İstekler: önbellek, sıra, bir kez hemen yeniden deneme, hata olunca seyrekleşme |
 | `src/ekran.js`, `src/stil.css` | Arayüzün kendisi |
-| `src/araclar.js` | Araç kataloğu: her araç `T` kaydı + `V` görünüm + `A` eylem |
+| `src/araclar.js` | Araç kataloğu ve bağlantılar: her araç `T` kaydı + `V` görünüm + `A` eylem |
 | `src/satranc.js`, `src/tasses.js`, `src/uc.js` | Satranç, sesleri (ChessX programının kendi sesleri, GPL; varsayılan Lichess sesleri özgür değildir), three.js dışa aktarımları |
 | `src/maclar.js` | Maç kartları. Kulüp logosu depoya konmaz, maç kaynağının adresinden gösterilir |
 | `src/zar3.js` | Ekrana düşen zarlar |
 | `src/akort.js`, `src/veri/akortlar.ts`, `src/veri/pitch.ts` | Akort cihazı: ekran ve mikrofon, düzenler ve nota hesabı, ses çözücü (başkasının MIT kodu, değiştirilmez) |
 | `src/canli/` | Canlı bilgi kartları: namaz, eczane, akaryakıt, Formula 1, sinema, ücretsiz oyunlar. Sözleşme `index.js` başında, kaynak notları `OKU.md`'de, ayrıştırma `src/veri/<ad>.ts`'de |
-| `src/arac/` | Kendi dosyasına ayrılan araç ekranları: `<ad>.js`, `.css`, `.en.ts` |
+| `src/arac/` | Araç ekranları: `sozluk`, `kart` (tekrar ve QR), `ritim` (metronom), `hesap` (hesap makinesi ve çevirici), `gunluk` (alışkanlık ve harcama), `liste` (liste ve skor), `gok` (hareketli arka plan). Her biri `<ad>.js`, `.css`, `.en.ts`; hesabı `src/veri/` altında ve Obsidian'a bağlı değil. `araclar.js` onları tek satırla bağlar |
 | `src/depo.ts` | Canlı kartların cihazda duran son yanıtları. Kasaya ve `data.json`'a girmez, kart kaldırılınca silinir |
 | `src/ayrikla.ts` | Hızlı ekle: gün, saat, tutar ayıklama (Türkçe ve İngilizce) |
 | `src/resim`, `src/satranc` | Resim, 3D model ve motor. `main.js` içine gömülür |
@@ -31,7 +31,8 @@ node test/tarayici/zor.cjs      # ağ hatası, bozuk veri, hız
 node test/tarayici/tasma.cjs    # beş ekran boyunda taşma
 node test/tarayici/satranc.cjs  # satranç ve 3D
 node test/tarayici/akort.cjs    # akort cihazı, sahte mikrofonla
-node test/tarayici/namaz.cjs    # kart denemeleri: namaz, eczane, yakit, f1, sinema, epic
+node test/tarayici/namaz.cjs    # kartlar: namaz, eczane, yakit, f1, sinema, epic
+node test/tarayici/sozluk.cjs   # araç ekranları: sozluk, kart, ritim, hesap, gunluk, liste; arka plan: gok; ses: ses
 node test/tarayici/goz.cjs 21 0 ana arac:analiz yatay:arac:skor   # gözle bakmak için resim çizer: test/cikti/g0.png…
 ```
 Testler ayrı kapı kullanır, birlikte koşabilir. `goz.cjs` aynı anda bir kez.
@@ -67,13 +68,26 @@ Kodda ses üretilmez (osilatör, gürültü yok): sentez ses kullanıcıya çıt
 ## Kartlar
 `src/kartlar.js` ana ekran çizimlerini tutar (zar, skor, tatil, klasör, Album Gallery vitrini). İki sütunda tek kalan küçük kart `grid()` içinde genişletilir. Haber görseli `haberResim` ile seçilir, depoya ve kasaya kaydedilmez. Album Gallery topluluk dizinindedir; kurulu değilse `obsidian://show-plugin` sayfası açılır.
 
+## Araç ekranları
+- Yeniden çizimde (`paint`, 20 sn'lik yenileme) süren hareket kesilmesin diye öğe `data-sabit` taşır; anahtar görünen içeriktir. İçerik yerinde değiştirilirse anahtar da güncellenir, yoksa eski yazı kalır.
+- Tekrar kaydı `D.kd[soru] = {b,d,t,s}`; anahtar notta yazdığı gibi ham sorudur. Wi-Fi alanları `data-qrf` ile dinlenir: `data-fm` yapılırsa parola `data.json`'a yazılır.
+- QR resmi tuvalden değil sayıdan üretilir (iOS tuval okumasına gürültü katabilir).
+- Sözlük: arama küçük harf ister; bulunamayınca 200 koduyla `{"error"}` döner; `►` başka maddeye göndermedir. Ses kayıtlarını TDK dışarıya kapatmış, aşılmaz.
+- Çevirici eğrisi `N.kartOku` ile `doviz/USD-TRY` adıyla günde bir kez alınır; ters yön aynı kaydı kullanır.
+- Alışkanlık ve harcama geçmişi `kopru.eskiIste()` ile ilk çizimde okunur; tarihi değişmeyen not yeniden açılmaz.
+- Listede silinen satır `kopru.listeGeri` ile eski sırasına döner.
+- iPhone'da `navigator.vibrate` yoktur, `titre()` anahtar biçimli kutuyu kullanır.
+
+## Hareketli arka plan
+`src/arac/gok.js`: resimlerin üstündeki saydam WebGL2 tuvali yalnız kıpırdayan yeri boyar, dağ ve taş fotoğrafın kendisidir. Otun nerede ne kadar oynayacağını `src/resim/ot.webp` söyler, `betik/manzara/ot.py` üretir: yeşil manzara değişirse yeniden üretilir. Güç: hava başına `RUZGAR`, bulut hızı `ruz / 82`. Piksel oranı en çok 1,5; kare hızı düşerse önce çözünürlük, sonra kare sayısı düşer. Panel açıkken, gizliyken ve Hareketi Azalt açıkken durur. Telefonda takılırsa ilk bakılacak yer, tuvalin üstünde kalan bulanık alt ve üst şerittir. Kullanıcı tek ayar istedi, ayrı ayrı değil.
+
 ## Dil
 Kaynak metin Türkçedir ve anahtarın kendisidir: `_t('{0} kart var', n)`. İngilizcesi `src/en.ts`'de, kurallar `src/dil.ts` başında. `test/dil.test.ts` eksik çeviriyi, `tasma.cjs` İngilizce ekranda kalan Türkçeyi yakalar. Modül düzeyinde `_t` çağrılmaz, dil o sırada seçilmemiştir.
 
 ## Açık işler
 - Son yayın 0.6.0. Sonrası dalda, yayınlanmadı (Run workflow kullanıcıda).
 - iPhone'da doğrulanan: akort cihazı (keman), satranç botu, maçların gelmesi. Doğrulanacak: yeni sesler (kayıtlar kulakla dinlenmedi, ölçümle seçildi), haber görselleri, takım logoları, yüz renkleri, dosya listesi kısayolu, uyumlu tema, Album Gallery vitrinindeki düğmenin mağaza sayfasını açması.
-- Kullanıcının isteği: öteki kartlara da maçlardaki gibi özen. Yapılanlar: haber, zar, satranç, skor, tatil, döviz, klasör, sıradaki maç. Kalanlar: alışkanlık boşken, sözlük, tekrar kartları, QR, metronom, akort, hesap makinesi hâlâ simge ve yazı.
+- Telefonda doğrulanacak: hareketli arka planın akıcılığı ve ısınma, kaydırarak silme, skorda yukarı aşağı kaydırma, tekrar kartında yana kaydırma, QR paylaşma, eğride parmakla gezinme, işaretlemede titreşim, sözlükte serif yazı.
 - `main.js` yaklaşık 13,5 MB (resim, model, motor). Açılış yavaşsa önce resimler küçültülür.
 
 ## Canlı bilgi kartları
