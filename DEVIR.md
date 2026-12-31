@@ -52,9 +52,12 @@ Sürüm numarası dört yerde aynı olmalı: `manifest.json`, `package.json`, `p
 - Mikrofon: izin dokunuşla istenir, ses bağlamı mikrofondan sonra kurulur, çıkarken ikisi de kapatılır (yoksa telefon arama modunda kalır).
 - WebGL üstünde bulanık cam kullanılmaz; 3D sahne yalnız değişince çizilir.
 
+## Tema
+`theme.css` depo kökündedir, derlemede `tema` modülüyle eklentinin içine de girer; `src/tema.ts` ayardaki düğmeyle kasaya yazar. Obsidian'ın tema yöneticisi (`app.customCss`) belgelenmemiştir, yoksa kullanıcı Görünüm ayarından seçer. Renk değişince `test/tema.test.ts` okunurluğu, `tasma.cjs` eklenti ekranının değişmediğini denetler. Topluluk dizinine verilecekse tema ayrı depo ister.
+
 ## Dil
 Kaynak metin Türkçedir ve anahtarın kendisidir: `_t('{0} kart var', n)`. İngilizcesi `src/en.ts`'de, kurallar `src/dil.ts` başında. `test/dil.test.ts` eksik çeviriyi, `tasma.cjs` İngilizce ekranda kalan Türkçeyi yakalar. Modül düzeyinde `_t` çağrılmaz, dil o sırada seçilmemiştir.
 
 ## Açık işler
-- iPhone'da doğrulanan: akort cihazı (keman), satranç botu, maçların gelmesi. Doğrulanacak: 3D'nin akıcılığı, dosya listesi kısayolu, çubuk gizleme, takım logoları.
+- iPhone'da doğrulanan: akort cihazı (keman), satranç botu, maçların gelmesi. Doğrulanacak: 3D'nin akıcılığı, dosya listesi kısayolu, çubuk gizleme, takım logoları, uyumlu tema.
 - `main.js` yaklaşık 12 MB (resim, model, motor). Açılış yavaşsa önce resimler küçültülür.

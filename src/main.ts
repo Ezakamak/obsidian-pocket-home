@@ -8,6 +8,7 @@ import { ULKELER } from './veri/ozel.ts';
 import { EN, TR } from './veri/gunluk.ts';
 import { _t, dilSec, ingilizce, yer as bolge } from './dil.ts';
 import resimVeri from 'resimler';
+import { temaDurum, temaKur } from './tema.ts';
 
 const GORUNUM = 'pocket-home';
 
@@ -138,6 +139,15 @@ class AyarSekmesi extends PluginSettingTab {
 		const metin = (ad: string, ac: string, al: () => string, yaz: (v: string) => void, yer = ''): void => { new Setting(c).setName(ad).setDesc(ac).addText((t) => t.setPlaceholder(yer).setValue(al()).onChange((v) => { yaz(v.trim()); bitti(); })); };
 		new Setting(c).setName(_t('Dil')).addDropdown((d) => d.addOption('oto', _t('Obsidian ile aynı')).addOption('tr', 'Türkçe').addOption('en', 'English').setValue(a.dil).onChange((v) => { a.dil = v as Dil; p.dilKur(); p.ayarDegisti(); this.display(); }));
 		new Setting(c).setName(_t('Obsidian açılınca göster')).setDesc(_t('Uygulama açıldığında ilk gördüğün ekran burası olur.')).addToggle((t) => t.setValue(a.acilista).onChange((v) => { a.acilista = v; p.kaydet(); }));
+
+		const tm = new Setting(c).setName(_t('Uyumlu tema')).setDesc(_t('Notlar, dosya listesi ve ayarlar da ana ekranın renklerini ve köşelerini alır.'));
+		void temaDurum(this.app).then((d) => {
+			if (d === 'acik') { tm.setDesc(_t('Kullanılıyor. Ayarlar, Görünüm bölümünden değiştirebilirsin.')); return; }
+			tm.addButton((b) => b.setButtonText(d === 'yok' ? _t('Kur') : d === 'eski' ? _t('Güncelle') : _t('Kullan')).setCta().onClick(async () => {
+				try { if (!(await temaKur(this.app))) new Notice(_t('Tema yazıldı. Ayarlar, Görünüm bölümünden Pocket Home temasını seç.')); } catch (e) { console.error('Pocket Home tema', e); new Notice(_t('Tema yazılamadı.')); }
+				this.display();
+			}));
+		}).catch((e) => console.error('Pocket Home tema', e));
 
 		new Setting(c).setName(_t('Hava')).setHeading();
 		const yer = new Setting(c).setName(_t('Şehir')).setDesc(a.konum ? a.konum.ad : _t('Seçilmedi. Yalnız şehrin yaklaşık konumu Open-Meteo servisine gider.'));

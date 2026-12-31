@@ -1,0 +1,189 @@
+/* Pocket Home teması. GPL-3.0-only.
+   Pocket Home eklentisinin ana ekranıyla aynı renkler, köşeler ve düğmeler. Eklenti olmadan da çalışır.
+   Renkler değişkenlerle verilir ki Obsidian güncellenince bozulmasın; !important ve dışarıdan dosya yoktur. */
+
+body {
+	--accent-h: 213;
+	--accent-s: 92%;
+
+	--radius-s: 9px;
+	--radius-m: 14px;
+	--radius-l: 20px;
+	--radius-xl: 28px;
+	--button-radius: 999px;
+	--input-radius: 14px;
+	--modal-radius: 28px;
+	--callout-radius: 20px;
+	--checkbox-radius: 50%;
+	--tag-radius: 999px;
+	--menu-radius: 20px;
+	--nav-item-radius: 14px;
+	--clickable-icon-radius: 12px;
+
+	--h1-size: 1.9em;
+	--h1-weight: 700;
+	--h2-weight: 700;
+	--h3-weight: 650;
+	--h1-line-height: 1.12;
+	--h2-line-height: 1.2;
+	--h1-letter-spacing: -0.03em;
+	--h2-letter-spacing: -0.02em;
+	--inline-title-size: 2em;
+	--inline-title-weight: 700;
+	--bold-weight: 650;
+
+	--callout-border-width: 0px;
+	--callout-padding: 14px 16px;
+	--callout-blend-mode: normal;
+	--blockquote-border-thickness: 3px;
+	--blockquote-border-color: var(--interactive-accent);
+	--tag-padding-x: 0.75em;
+	--tag-padding-y: 0.28em;
+	--tag-border-width: 0px;
+	--checklist-done-decoration: none;
+	--nav-item-weight-active: 600;
+}
+
+/* gece */
+.theme-dark,
+.theme-dark.is-mobile {
+	--accent-l: 71%;
+	--color-base-00: #0e1629;
+	--color-base-05: #111a2f;
+	--color-base-10: #141e35;
+	--color-base-20: #17223c;
+	--color-base-25: #1c2947;
+	--color-base-30: #243353;
+	--color-base-35: #2f3f63;
+	--color-base-40: #3e4f76;
+	--color-base-50: #64749a;
+	--color-base-60: #93a1c0;
+	--color-base-70: #b4bfd8;
+	--color-base-100: #f1f4fb;
+	--color-red: #ff6b61;
+	--color-red-rgb: 255, 107, 97;
+	--color-blue: #6aa8ff;
+	--color-blue-rgb: 106, 168, 255;
+
+	--background-primary: var(--color-base-00);
+	--background-primary-alt: var(--color-base-10);
+	--background-secondary: var(--color-base-20);
+	--background-secondary-alt: var(--color-base-10);
+	--background-modifier-border: #ffffff1c;
+	--background-modifier-border-hover: #ffffff33;
+	--background-modifier-border-focus: #ffffff4d;
+	--background-modifier-hover: #ffffff12;
+	--background-modifier-form-field: #ffffff10;
+	--interactive-normal: #ffffff1c;
+	--interactive-hover: #ffffff2b;
+	--text-normal: var(--color-base-100);
+	--text-muted: var(--color-base-70);
+	--text-faint: var(--color-base-60);
+
+	--nav-item-background-hover: #ffffff10;
+	--nav-item-background-active: #ffffff21;
+	--nav-item-color-active: #ffffff;
+	--code-background: #ffffff0f;
+	--table-header-background: #ffffff0d;
+	--ph-kart: linear-gradient(150deg, #ffffff1c, #ffffff0a 55%, #ffffff14);
+	--ph-kenar: inset 0 0 0 1px #ffffff26;
+	--ph-ana: #ffffff;
+	--ph-ana-yazi: #1b2440;
+	--ph-ana-ust: #dfe6f5;
+	--ph-cubuk: linear-gradient(150deg, #3b4a6b, #26334f 55%, #303f5f);
+	--ph-ufuk: linear-gradient(#1b2848, #17223c 45%, #141f34);
+}
+
+/* gündüz */
+.theme-light,
+.theme-light.is-mobile {
+	--accent-l: 42%;
+	--color-base-00: #fbfcfe;
+	--color-base-05: #f5f8fc;
+	--color-base-10: #eff3fa;
+	--color-base-20: #e7edf7;
+	--color-base-25: #dee6f3;
+	--color-base-30: #d2dcec;
+	--color-base-35: #c3cfe3;
+	--color-base-40: #aebcd5;
+	--color-base-50: #8191b0;
+	--color-base-60: #586786;
+	--color-base-70: #44526f;
+	--color-base-100: #17213a;
+
+	--background-primary: var(--color-base-00);
+	--background-primary-alt: var(--color-base-10);
+	--background-secondary: var(--color-base-20);
+	--background-secondary-alt: var(--color-base-10);
+	--background-modifier-border: #1b2a4a1f;
+	--background-modifier-border-hover: #1b2a4a38;
+	--background-modifier-border-focus: #1b2a4a52;
+	--background-modifier-hover: #1b2a4a0f;
+	--background-modifier-form-field: #ffffffb3;
+	--interactive-normal: #1b2a4a14;
+	--interactive-hover: #1b2a4a24;
+	--text-normal: var(--color-base-100);
+	--text-muted: var(--color-base-70);
+	--text-faint: var(--color-base-60);
+
+	--nav-item-background-hover: #ffffff80;
+	--nav-item-background-active: #ffffff;
+	--nav-item-color-active: var(--color-base-100);
+	--code-background: #1b2a4a0d;
+	--table-header-background: #1b2a4a0a;
+	--ph-kart: linear-gradient(150deg, #ffffff, #ffffffb8);
+	--ph-kenar: inset 0 0 0 1px #1b2a4a1a;
+	--ph-ana: #1b2a4a;
+	--ph-ana-yazi: #ffffff;
+	--ph-ana-ust: #2a3d66;
+	--ph-cubuk: linear-gradient(150deg, #ffffff, #eef3fb);
+	--ph-ufuk: linear-gradient(#dbe6f6, #e7edf7 45%, #e9eee9);
+}
+
+/* yan paneller: gökten ufka */
+.workspace-drawer,
+.workspace-split.mod-left-split,
+.workspace-split.mod-right-split {
+	background: var(--ph-ufuk);
+}
+
+/* alttaki çubuk, ana ekrandaki düğmelerle aynı cam */
+.mobile-navbar {
+	background: var(--ph-cubuk);
+	box-shadow: var(--ph-kenar), 0 10px 24px #060a1640;
+}
+
+/* ana düğme */
+button.mod-cta {
+	background-color: var(--ph-ana);
+	color: var(--ph-ana-yazi);
+	font-weight: 600;
+}
+button.mod-cta:hover {
+	background-color: var(--ph-ana-ust);
+}
+
+/* notun içindeki kartlar */
+.callout {
+	background: linear-gradient(150deg, rgba(var(--callout-color), 0.2), rgba(var(--callout-color), 0.09));
+	box-shadow: inset 0 0 0 1px rgba(var(--callout-color), 0.28);
+}
+.metadata-container {
+	background: var(--ph-kart);
+	box-shadow: var(--ph-kenar);
+	border-radius: var(--radius-l);
+	padding: 12px 14px;
+}
+.markdown-rendered pre,
+.markdown-embed {
+	border-radius: var(--radius-l);
+}
+.image-embed img {
+	border-radius: 18px;
+}
+
+/* tamamlanan iş, üstü çizilmeden söner */
+.markdown-rendered .task-list-item.is-checked,
+.HyperMD-task-line[data-task="x"] {
+	opacity: 0.62;
+}

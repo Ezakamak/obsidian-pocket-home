@@ -71,4 +71,6 @@ export const EN: Record<string, string> = {
 	'Kazandın': 'You won', 'Kaybettin': 'You lost', 'Şah mat, {0} hamle': 'Checkmate in {0} move{0||s}',
 	'Devre arası': 'Half-time', 'Penaltılar': 'Penalties', 'Uzatma': 'Extra time', 'Birazdan': 'Any moment now', '{0} dk sonra': 'in {0} min', '{0} sa {1} dk sonra': 'in {0} h {1} min', '(pen.)': '(pen.)', '(k.k.)': '(o.g.)', 'Gol yok': 'No goals', 'GOL': 'GOAL',
 	'Pocket Home kısayolu': 'Pocket Home shortcut', 'Bu klasörde kısayol zaten var.': 'This folder already has a shortcut.',
+	/* tema */
+	'Uyumlu tema': 'Matching theme', 'Notlar, dosya listesi ve ayarlar da ana ekranın renklerini ve köşelerini alır.': 'Notes, the file list and settings take on the colours and corners of the home screen too.', 'Kullanılıyor. Ayarlar, Görünüm bölümünden değiştirebilirsin.': 'In use. You can change it under Settings, Appearance.', 'Kur': 'Install', 'Güncelle': 'Update', 'Kullan': 'Use', 'Tema yazıldı. Ayarlar, Görünüm bölümünden Pocket Home temasını seç.': 'Theme saved. Choose the Pocket Home theme under Settings, Appearance.', 'Tema yazılamadı.': 'Could not save the theme.',
 };

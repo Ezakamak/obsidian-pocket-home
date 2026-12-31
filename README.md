@@ -14,6 +14,10 @@ The interface is in English and Turkish. It follows Obsidian's language; you can
 
 Long-press a folder in the file list and choose *Pocket Home shortcut* to put an entry there that opens this screen. It is an empty file named `Pocket Home.home`.
 
+### Matching theme
+
+*Settings → Pocket Home → Matching theme → Install* gives the rest of Obsidian the colours and corners of the home screen, in dark and light. It writes `theme.css` and `manifest.json` to your vault's `themes/Pocket Home` folder and selects the theme. The theme makes no network requests and also works without the plugin.
+
 ## Quick add
 
 Type a line and it becomes a task, an expense or a note. Days, dates and times are understood in Turkish and English: `friday 6pm gym`, `3 january exam`, `lunch 12.50 eur`, `note: idea`, `salı 15:00 dişçi`, `akşam 8'de maç`.
