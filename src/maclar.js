@@ -14,7 +14,7 @@ const zemin = (k) => { let r = say(k); const sat = Math.max(...r) - Math.min(...
 export const renkler = (m) => { let a = zemin(m[3]), b = zemin(m[6]); if (uzak(a, b) < 70 && m[18]) b = zemin(m[18]); if (uzak(a, b) < 40) b = b.map((x) => x * 0.55); return `--a:${yaz(a)};--b:${yaz(b)}`; };
 export function maclar({ S, esc, crest, lig, LIG }) {
 	const canli = (m) => m[9] === 'canli', bitti = (m) => m[9] === 'bitti', once = (m) => !canli(m) && !bitti(m);
-	const logo = (m, i) => `<span class="mck-l">${m[12 + i] ? `<img src="${esc(m[12 + i])}" alt="" loading="lazy" onerror="this.remove()">` : ''}${crest(m, i * 3)}</span>`;
+	const logo = (m, i) => `<span class="mck-l">${m[12 + i] ? `<img src="${esc(m[12 + i])}" alt="" loading="lazy" data-sil>` : ''}${crest(m, i * 3)}</span>`;
 	/* skor değişince kart yirmi saniye parlar */
 	const eski = new Map(), gol = new Map();
 	const izle = (l) => { for (const m of l) { const k = `${m[7]}-${m[8]}`, e = eski.get(m[16]); if (e !== undefined && e !== k && canli(m)) gol.set(m[16], Date.now()); eski.set(m[16], k); } };
@@ -28,7 +28,7 @@ export function maclar({ S, esc, crest, lig, LIG }) {
 	};
 	const kart = (m, buyuk) => {
 		const ac = buyuk || S.mo === m[16], orta = once(m) ? `<b class="saat">${m[9]}</b>` : `<b><i>${m[7]}</i><u></u><i>${m[8]}</i></b>`, y = yeniGol(m);
-		return `<button class="mck ${buyuk ? 'mck-by' : ''} ${canli(m) ? 'mck-cn' : bitti(m) ? 'mck-son' : ''} ${y ? 'mck-gol' : ''}" data-mo="${esc(m[16])}" aria-expanded="${ac}" style="${renkler(m)}">${buyuk ? `<span class="mck-f">${[0, 1].map((i) => (m[12 + i] ? `<img src="${esc(m[12 + i])}" alt="" onerror="this.remove()">` : '<span></span>')).join('')}</span><span class="mck-u">${lig(m[0])[0]}</span>` : ''}
+		return `<button class="mck ${buyuk ? 'mck-by' : ''} ${canli(m) ? 'mck-cn' : bitti(m) ? 'mck-son' : ''} ${y ? 'mck-gol' : ''}" data-mo="${esc(m[16])}" aria-expanded="${ac}" style="${renkler(m)}">${buyuk ? `<span class="mck-f">${[0, 1].map((i) => (m[12 + i] ? `<img src="${esc(m[12 + i])}" alt="" data-sil>` : '<span></span>')).join('')}</span><span class="mck-u">${lig(m[0])[0]}</span>` : ''}
 <span class="mck-t">${logo(m, 0)}<span>${m[1]}</span></span><span class="mck-o">${orta}<small>${y ? `<em>${_t('GOL')}</em>` : durum(m)}</small></span><span class="mck-t">${logo(m, 1)}<span>${m[4]}</span></span>${ac ? `<span class="mck-d">${olaylar(m)}</span>` : ''}</button>`;
 	};
 	/* önem: takip edilen lig, sonra bilinen ligler, sonra gerisi */

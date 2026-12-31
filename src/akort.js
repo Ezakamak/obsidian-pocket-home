@@ -7,6 +7,7 @@ import { _t, yer } from './dil.ts';
 import { PitchDetector, rootMeanSquare } from './veri/pitch.ts';
 import { CALGILAR, Takip, aralik, midi, notaAdi, siklik, yakin } from './veri/akortlar.ts';
 import { izYolu } from './veri/ritim.ts';
+import { htmlYaz } from './cizim.js';
 const IZ = 4500;
 export function akort({ x, D, V, A, after, val }) {
 	const { c, $, $$, I, paint, calm } = x;
@@ -66,8 +67,8 @@ export function akort({ x, D, V, A, after, val }) {
 
 	const adYaz = (e, n, f) => {
 		const a = notaAdi(n - (duzen() ? K.k : 0), calgi().harf), b = notaAdi(n, true);
-		$('.ak-ad', e).innerHTML = `${a.ad}<sub>${a.oktav}</sub>`;
-		$('.ak-hz', e).innerHTML = `<b>${b.ad}${b.oktav}</b><span>${f.toLocaleString(yer(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} Hz</span>`;
+		htmlYaz($('.ak-ad', e), `${a.ad}<sub>${a.oktav}</sub>`);
+		htmlYaz($('.ak-hz', e), `<b>${b.ad}${b.oktav}</b><span>${f.toLocaleString(yer(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} Hz</span>`);
 	};
 	/* ses yokken ibre çekilir, son duyulan nota soluk kalır */
 	const goster = (n, s, f, tam) => {

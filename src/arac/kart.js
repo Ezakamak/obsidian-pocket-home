@@ -1,6 +1,7 @@
 /* Tekrar kartları ve QR kod. Hesap: kart.veri.ts. Kartlar notlardaki "soru :: cevap" satırlarıdır, ilerleme D.kd içinde soruyla saklanır. */
 import { _t, yer } from '../dil.ts';
 import { KUTU, matris, ozet, png, sade, sira, sonrakiKutu, turu, wifi, yanitla, yol } from './kart.veri.ts';
+import { htmlYaz } from '../cizim.js';
 
 export function kart({ x, D, V, A, F, Q, val, after, inp, form }) {
 	const { c, $, $$, esc, I, paint, toast, key, calm } = x, ci = $('.ci', c);
@@ -61,7 +62,7 @@ export function kart({ x, D, V, A, F, Q, val, after, inp, form }) {
 		$$('.kart-yuz', u).forEach((e, i) => e.setAttribute('aria-hidden', !!D.kq !== !!i));
 		/* yeniden çizimde dönmekte olan kart yerinde kalsın diye imzası da yenilenir */
 		u.parentElement.dataset.sabit = imza(l);
-		const d = $('.kart-dg', ci); d.innerHTML = dugme(l[0]);
+		const d = $('.kart-dg', ci); htmlYaz(d, dugme(l[0]));
 		canlan(d, [{ opacity: 0 }, { opacity: 1 }], { duration: 260 });
 		/* kısa ekranda düğmeler panelin altında kalmasın */
 		const f = d.getBoundingClientRect().bottom + 14 - ci.getBoundingClientRect().bottom; if (f > 0) ci.scrollBy({ top: f, behavior: calm.matches ? 'auto' : 'smooth' });
@@ -170,15 +171,15 @@ export function kart({ x, D, V, A, F, Q, val, after, inp, form }) {
 		const e = $('.kart-qr', ci); if (!e) return;
 		const o = W.son, m = W.son = kod(icerik()), z = { duration: 220, easing: 'ease-out' }; W.yol = '';
 		e.classList.toggle('kart-qb', !m); e.setAttribute('aria-label', m ? _t('Kodu büyüt') : _t('QR kod'));
-		if (!m) { e.innerHTML = iskelet(); if (o) canlan(e, [{ opacity: .4 }, { opacity: 1 }], z); } else if (o?.n === m.n && !calm.matches) {
-			e.innerHTML = kare(m.n, `<path d="${yol(m, (i) => o.v[i])}"/><path class="kart-gel" d="${yol(m, (i) => !o.v[i])}"/><path class="kart-git" d="${yol(o, (i) => !m.v[i])}"/>`);
-			canlan($('.kart-gel', e), [{ opacity: 0 }, { opacity: 1 }], z); const g = $('.kart-git', e), bit = () => { if (e.contains(g)) e.innerHTML = svg(m); };
+		if (!m) { htmlYaz(e, iskelet()); if (o) canlan(e, [{ opacity: .4 }, { opacity: 1 }], z); } else if (o?.n === m.n && !calm.matches) {
+			htmlYaz(e, kare(m.n, `<path d="${yol(m, (i) => o.v[i])}"/><path class="kart-gel" d="${yol(m, (i) => !o.v[i])}"/><path class="kart-git" d="${yol(o, (i) => !m.v[i])}"/>`));
+			canlan($('.kart-gel', e), [{ opacity: 0 }, { opacity: 1 }], z); const g = $('.kart-git', e), bit = () => { if (e.contains(g)) htmlYaz(e, svg(m)); };
 			canlan(g, [{ opacity: 1 }, { opacity: 0 }], { ...z, fill: 'forwards' }).finished.then(bit, () => {});
 		} else {
-			const eski = $('svg', e); e.innerHTML = svg(m);
+			const eski = $('svg', e); htmlYaz(e, svg(m));
 			if (eski && !calm.matches) { eski.classList.add('kart-eski'); e.append(eski); const bit = () => eski.remove(); canlan(eski, [{ opacity: 1 }, { opacity: 0 }], { ...z, fill: 'forwards' }).finished.then(bit, bit); }
 		}
-		$('.kart-qn', ci).innerHTML = bilgi(); const b = $('.kart-qi', ci), h = isler(); if (b.innerHTML !== h) b.innerHTML = h;
+		htmlYaz($('.kart-qn', ci), bilgi()); const b = $('.kart-qi', ci), h = isler(); const y = b.cloneNode(); htmlYaz(y, h); if (b.innerHTML !== y.innerHTML) b.replaceChildren(...y.childNodes);
 	};
 	const uza = () => { const e = $('textarea[data-fm="@qr"]', ci); if (e) { e.style.height = 'auto'; e.style.height = Math.min(132, Math.max(52, e.scrollHeight)) + 'px'; } };
 	let bekle = 0;
@@ -192,13 +193,13 @@ export function kart({ x, D, V, A, F, Q, val, after, inp, form }) {
 	const dosya = () => new File([png(W.son)], `QR ${ad()}.png`, { type: 'image/png' });
 	A.qpay = () => { if (W.son) navigator.share({ files: [dosya()] }).catch((e) => { if (e?.name !== 'AbortError') toast(_t('Paylaşılamadı')); }); };
 	A.qkop = () => { if (W.son) navigator.clipboard.write([new ClipboardItem({ 'image/png': new Blob([png(W.son)], { type: 'image/png' }) })]).then(() => toast(_t('Kopyalandı')), () => toast(_t('Kopyalanamadı'))); };
-	A.qkas = () => { const m = W.son; if (m) x.N.resimKaydet(`QR ${ad()}.png`, png(m).buffer).then((y) => { toast(_t('Kasaya kaydedildi')); if (W.son !== m) return; W.yol = y; const e = $('.kart-qi', ci); if (e) e.innerHTML = isler(); }, () => toast(_t('Kaydedilemedi'))); };
+	A.qkas = () => { const m = W.son; if (m) x.N.resimKaydet(`QR ${ad()}.png`, png(m).buffer).then((y) => { toast(_t('Kasaya kaydedildi')); if (W.son !== m) return; W.yol = y; const e = $('.kart-qi', ci); if (e) htmlYaz(e, isler()); }, () => toast(_t('Kaydedilemedi'))); };
 	A.qac = () => { if (W.yol) x.N.ac(W.yol); };
 	A.qbuyut = () => {
 		if (!W.son) { $('.kart-qg textarea,.kart-qg input', ci)?.focus(); return; }
 		if (W.tam) return; document.activeElement?.blur?.();
 		const e = W.tam = document.createElement('div'), t = kisalt(D.qt ? W.ad.trim() : icerik(), 90), k = $('.kart-qr', ci).getBoundingClientRect();
-		e.className = 'kart-tam'; e.tabIndex = -1; e.setAttribute('role', 'dialog'); e.setAttribute('aria-label', _t('QR kod')); e.innerHTML = `<div>${svg(W.son)}</div><p>${esc(t)}</p><button class="ib" aria-label="${_t('Kapat')}">${I('kapa')}</button>`; c.append(e);
+		e.className = 'kart-tam'; e.tabIndex = -1; e.setAttribute('role', 'dialog'); e.setAttribute('aria-label', _t('QR kod')); htmlYaz(e, `<div>${svg(W.son)}</div><p>${esc(t)}</p><button class="ib" aria-label="${_t('Kapat')}">${I('kapa')}</button>`); c.append(e);
 		const b = e.firstChild, r = b.getBoundingClientRect(), bas = { transform: `translate(${k.left + k.width / 2 - r.left - r.width / 2}px,${k.top + k.height / 2 - r.top - r.height / 2}px) scale(${k.width / r.width})` }, ac = (g) => { const z = { duration: g ? 240 : 380, fill: 'both', direction: g ? 'reverse' : 'normal' }; canlan(b, [bas, { transform: 'none' }], z); return canlan(e, [{ backgroundColor: '#ffffff00', color: '#1c213000' }, { backgroundColor: '#fff', color: '#1c2130' }], z); };
 		const kapat = () => { if (W.tam !== e) return; W.tam = null; const bit = () => e.remove(), a = ac(1); if (a) a.finished.then(bit, bit); else bit(); };
 		ac(0); e.focus({ preventScroll: true });

@@ -1,5 +1,6 @@
 /* Deneme için küçük bir Obsidian: bellekteki kasa ve ekranın kullandığı uçlar. */
 import moment_ from 'moment';
+import DOMPurify from 'dompurify';
 export const moment = moment_;
 export const normalizePath = (p: string) => p.replace(/\\/g, '/').replace(/\/+/g, '/').replace(/^\/|\/$/g, '') || '/';
 export class TFolder { children: any[] = []; parent: any = null; constructor(public path: string) {} get name() { return this.path.split('/').pop()!; } }
@@ -38,3 +39,10 @@ export const debounce = (f: any, n: number) => { let t: any; return (...a: any[]
 /* CANLI_CEVAP: test/veri/<kart>.js dosyalarının yanıtları. Yanıt { __durum, metin } ise durum kodu da verilir. */
 export async function requestUrl({ url, ...istek }: { url: string; method?: string; body?: string; headers?: Record<string, string> }) { const g = globalThis as any; (g.ISTEK ??= []).push(url); (g.IZ ??= []).push([Date.now(), url]); let y = g.CEVAP?.(url, istek); for (const f of g.CANLI_CEVAP ?? []) if (y === undefined) y = f(url, istek); if (y instanceof Promise) y = await y; if (y === undefined) return { status: 503, text: '' }; const d = y?.__durum ? y : { __durum: 200, metin: y }, text = typeof d.metin === 'string' ? d.metin : JSON.stringify(d.metin); return { status: d.__durum, text, get arrayBuffer() { return new TextEncoder().encode(text).buffer; } }; }
 const p = HTMLElement.prototype as any; p.empty = function () { this.replaceChildren(); }; p.addClass = function (...c: string[]) { this.classList.add(...c); }; p.createEl = function (t: string, o: any = {}) { const e = document.createElement(t); if (o.cls) e.className = o.cls; if (o.text) e.textContent = o.text; this.append(e); return e; }; p.createDiv = function (o: any) { return this.createEl('div', o); };
+/* Obsidian'daki gibi DOMPurify, ama varsayılan (en dar) izinlerle: gerçeğinden az şey geçirir. Temizleyicinin attığı her öğe ve öznitelik hata yazılır ki ekranda eksik kalan fark edilsin. */
+export const sanitizeHTMLToDom = (h: string): DocumentFragment => {
+	const say = (k: ParentNode) => [...k.querySelectorAll('*')].map((e) => e.tagName.toLowerCase() + [...e.attributes].map((a) => ' ' + a.name).sort().join('')).sort().join('\n');
+	const t = document.createElement('template'); t.innerHTML = h; const f = DOMPurify.sanitize(h, { RETURN_DOM_FRAGMENT: true, FORBID_TAGS: ['style'] }) as unknown as DocumentFragment, a = say(t.content).split('\n'), b = new Set(say(f).split('\n')), fark = a.filter((x) => !b.has(x));
+	if (fark.length) console.error('temizleyici değiştirdi: ' + fark.slice(0, 3).join(' | '));
+	return document.importNode(f, true);
+};

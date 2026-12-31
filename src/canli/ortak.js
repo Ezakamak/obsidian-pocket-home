@@ -65,9 +65,9 @@ export function takim(m, x) {
 		sayi: (n, b = 0) => n.toLocaleString(dil(), { minimumFractionDigits: b, maximumFractionDigits: b }),
 		/* ---- görünüm ---- */
 		/** Uzak resim: kaynağın kendi sunucusundan gösterilir, gelmezse yeri kalkar. Ekran yenilenince yeniden yüklenmez. */
-		resim: (url, cls = '', alt = '', ek = '') => /^https:\/\//.test(url ?? '') ? `<img data-tut class="${cls}" src="${esc(url)}" alt="${esc(alt)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()" ${ek}>` : '',
+		resim: (url, cls = '', alt = '', ek = '') => /^https:\/\//.test(url ?? '') ? `<img data-tut class="${cls}" src="${esc(url)}" alt="${esc(alt)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-sil ${ek}>` : '',
 		/** Tarayıcıda açılan bağlantı. */
-		bag: (url, ic, cls = '') => /^(https:\/\/|tel:)/.test(url ?? '') ? `<a class="${cls}" href="${esc(url)}" ${url.startsWith('tel:') ? '' : 'target="_blank"'} rel="noopener">${ic}</a>` : '',
+		bag: (url, ic, cls = '') => /^(https:\/\/|tel:)/.test(url ?? '') ? `<a class="${cls}" href="${esc(url)}">${ic}</a>` : '',
 		/** Değer yokken gösterilecek parça: yükleniyor ya da alınamadı + yeniden dene. Değer varsa ''. */
 		hal: (s, yok = _t('Bilgi şu an alınamıyor')) => (s.deger !== null ? '' : s.hata ? `<div class="cn-hal"><b>${yok}</b><small>${navigator.onLine === false ? _t('Bağlantı gelince kendiliğinden yenilenir') : _t('Kendiliğinden yeniden denenir')}</small><button class="ch dz" ${y.ey('yeniden')}>${_t('Yeniden dene')}</button></div>` : `<div class="cn-bk" role="status" aria-label="${_t('Yükleniyor')}"><i></i><i></i><i></i></div>`),
 		/** Ekranın en altındaki kaynak satırı. ad: düz HTML (bağlantı olabilir). s: zamanı gösterilecek sonuç. */

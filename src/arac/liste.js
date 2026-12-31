@@ -1,6 +1,7 @@
 /* Listeler, skor ve saatin içeriği. Hesaplar ../veri/liste.ts'te, sayaçların kendisi ekran.js'te durur. */
 import { _t, yer } from '../dil.ts';
 import { HAMLE, adimlar, ayir, bugunku, fiyat, hamleler, kucuk, onde, oyuncular, say, siklar, toplam, tutarAyir } from '../veri/liste.ts';
+import { htmlYaz } from '../cizim.js';
 export { bugunku, sureYaz, turYaz } from '../veri/liste.ts';
 
 const YAY = 'cubic-bezier(.2,.9,.25,1)', sy = (n) => String(n).replace('-', '−'), simdi = () => Math.floor(Date.now() / 1000);
@@ -54,12 +55,12 @@ export function liste({ x, D, V, A, F, Q, val, after, inp, go2, form }) {
 	const { c, $, $$, esc, I, paint, toast, calm } = x, ci = $('.ci', c), bol = bolum(esc);
 	const parcaEl = (id) => $(`[data-p=${id}]`, ci), anahtar = (id, k) => { const e = parcaEl(id); if (e) e.dataset.sabit = id + k; };
 	/* yazarken kutu yerinde kalsın: yalnız değişen bölüm yenilenir */
-	const taz = (l) => { for (const [id, k, h] of l) { const e = parcaEl(id); if (e && e.dataset.sabit !== id + k) { e.innerHTML = h; e.dataset.sabit = id + k; } } };
+	const taz = (l) => { for (const [id, k, h] of l) { const e = parcaEl(id); if (e && e.dataset.sabit !== id + k) { htmlYaz(e, h); e.dataset.sabit = id + k; } } };
 	const yaziyor = () => ci.contains(document.activeElement) && document.activeElement.tagName === 'INPUT';
 	/* silme ve sıfırlama hemen olur; geri alma 5 sn elde durur */
 	const bildir = (yazi, geri) => {
 		$('.ts', c)?.remove();
-		const e = document.createElement('div'); e.className = 'ts liste-bil'; e.setAttribute('role', 'status'); e.innerHTML = `<span>${esc(yazi)}</span><button>${_t('Geri al')}</button>`;
+		const e = document.createElement('div'); e.className = 'ts liste-bil'; e.setAttribute('role', 'status'); htmlYaz(e, `<span>${esc(yazi)}</span><button>${_t('Geri al')}</button>`);
 		e.lastChild.addEventListener('click', (o) => { o.stopPropagation(); e.remove(); geri(); x.N.aracVeri(D); });
 		c.append(e); setTimeout(() => e.remove(), 5000);
 	};

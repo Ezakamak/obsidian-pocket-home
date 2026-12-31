@@ -83,7 +83,7 @@ Turn on *Chess* under Tools. It has a board with Stockfish analysis, a game revi
 
 ## What it sends
 
-Nothing is sent until you turn the matching part on.
+Pocket Home needs the network only to show live information: weather, news, matches, exchange rates, prayer times and so on. There is no server of its own; your device asks the services below directly. Nothing is sent until you turn the matching part on.
 
 | Part | Service | What it receives |
 | --- | --- | --- |
@@ -111,7 +111,9 @@ Nothing is sent until you turn the matching part on.
 | Free games: Fab assets (can be turned off) | forums.unrealengine.com, Epic's public announcement thread; its images are shown from the address given there (cloudfront.net) | A plain request, only while the screen is open |
 | Free games: regular price, only when the store gives none | gamerpower.com | A plain request, only while the screen is open |
 
-The bus, match, dictionary, pharmacy, cinema, prayer time and free game services are unofficial or undocumented and may change without notice. There is no telemetry.
+The bus, match, dictionary, pharmacy, cinema, prayer time and free game services are unofficial or undocumented and may change without notice. There is no telemetry, no account and no payment.
+
+There are no ads. While you have no albums, the Albums card invites you to install [Album Gallery](https://community.obsidian.md/plugins/album-gallery), a free plugin by the same author.
 
 ## Development
 

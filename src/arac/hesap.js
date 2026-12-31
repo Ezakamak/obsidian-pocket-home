@@ -1,6 +1,7 @@
 /* Hesap makinesi ve çevirici: ekran ve hareket. İşlem ve kur geçmişinin okunması ../veri/hesap.ts içindedir. */
 import { _t, ingilizce, yer } from '../dil.ts';
 import { dilim, goster, hesapla, islemli, seriOku, seriUrl, tusla } from '../veri/hesap.ts';
+import { htmlYaz } from '../cizim.js';
 const YAY = 'cubic-bezier(.2,.9,.3,1)', COK = 20;
 /* son: kalıcı araç verisi D'de, yazılmakta olan işlem S.hx'te durur; S.hz: sonuç az önce çıktı */
 export function hesap({ x, D, V, A, Q, val, after, num }) {
@@ -66,7 +67,7 @@ export function hesap({ x, D, V, A, Q, val, after, num }) {
 		const e = $('.hesap-x', c), s = $('.hesap-s', c);
 		if (!e) return;
 		ciz(false);
-		s.innerHTML = serit(); s.scrollTop = s.scrollHeight;
+		htmlYaz(s, serit()); s.scrollTop = s.scrollHeight;
 		if (calm.matches) return;
 		/* işlem şeride çıkar, alttaki canlı sonuç büyüyerek yerine geçer */
 		const o = { duration: 340, easing: YAY }, l = [...s.children], n = l.pop();
@@ -85,7 +86,7 @@ export function hesap({ x, D, V, A, Q, val, after, num }) {
 	A.hsk = (k) => { if (yut && k === '⌫') { yut = 0; return; } bas(k); };
 	/* yarım kalan işleme geçmişteki sonuç eklenir, yoksa işlemin kendisi geri gelir */
 	A.hsg = (i) => { const q = GEC()[+i]; if (!q) return; hata = 0; S.hx = /[+−×÷]$/.test(S.hx) && !S.hz ? S.hx + q[1] : q[0]; S.hz = 0; seritte = null; ciz(); };
-	A.hssil = () => { D.hsl = []; const s = $('.hesap-s', c), son = () => { s.innerHTML = ''; }; if (calm.matches || !s) return s && son(); s.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'ease-out' }).onfinish = son; };
+	A.hssil = () => { D.hsl = []; const s = $('.hesap-s', c), son = () => { htmlYaz(s, ''); }; if (calm.matches || !s) return s && son(); s.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'ease-out' }).onfinish = son; };
 	A.hskp = async () => {
 		const r = elde();
 		if (r === null) return;
@@ -188,7 +189,7 @@ export function hesap({ x, D, V, A, Q, val, after, num }) {
 			cz.style.left = nk.style.left = n[i][0] + '%'; nk.style.top = n[i][1] + '%';
 			bas_.textContent = tarih(g[i], { day: 'numeric', month: 'long', weekday: 'long' }); dg.textContent = `${bic(d[i])} ${e.dataset.b}`;
 		};
-		const birak = () => { if (son < 0) return; son = -1; e.classList.remove('gez'); bas_.textContent = i0[0]; dg.innerHTML = i0[1]; nk.style.cssText = i0[2]; };
+		const birak = () => { if (son < 0) return; son = -1; e.classList.remove('gez'); bas_.textContent = i0[0]; htmlYaz(dg, i0[1]); nk.style.cssText = i0[2]; };
 		p.addEventListener('pointerdown', (ev) => { p.setPointerCapture?.(ev.pointerId); git(ev); });
 		p.addEventListener('pointermove', (ev) => { if (ev.pointerType === 'mouse' || p.hasPointerCapture(ev.pointerId)) git(ev); });
 		for (const o of ['pointerup', 'pointercancel', 'pointerleave']) p.addEventListener(o, (ev) => { if (o !== 'pointerup' || ev.pointerType !== 'mouse') birak(); });
@@ -200,13 +201,13 @@ export function hesap({ x, D, V, A, Q, val, after, num }) {
 		nk.animate([{ opacity: 0, scale: .2 }, { opacity: 1, scale: 1 }], { duration: 260, delay: 560, easing: YAY, fill: 'backwards' });
 	};
 	/* kutuda yazarken ekran yenilenmez; bu arada gelen eğri yerine konur */
-	const egriTaze = () => { const e = $('.hesap-e', c); if (!e || e.dataset.n) return; const d = document.createElement('div'); d.innerHTML = egri(); const y = d.firstChild; if (!y) e.remove(); else if (y.dataset.hse !== e.dataset.hse) { e.replaceWith(y); gezdir(y); } };
+	const egriTaze = () => { const e = $('.hesap-e', c); if (!e || e.dataset.n) return; const d = document.createElement('div'); htmlYaz(d, egri()); const y = d.firstChild; if (!y) e.remove(); else if (y.dataset.hse !== e.dataset.hse) { e.replaceWith(y); gezdir(y); } };
 
 	V.doviz = () => {
 		const t = D.cv.t, k = x.v().kur, m = t || k ? metin() : null, l = m ? listeSat() : '';
 		return `<div class="ch kay" data-kay="cv">${BR.map((q, i) => `<button data-t2="cvt" data-a2="${i}" aria-pressed="${t === i}">${q[0]}</button>`).join('')}</div>${m ? `<div class="hesap-iki"><div><div class="hesap-cv"><div>${cvs(0)}<input data-fm="@cv" inputmode="${t === 3 ? 'text' : 'decimal'}" aria-label="${_t('Tutar')}" value="${esc(D.cv.n)}" autocomplete="off" enterkeyhint="done"></div><button data-t2="cvd" aria-label="${_t('Birimleri yer değiştir')}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 19.500v-15M4.500 8L8 4.500 11.500 8M16 4.500v15M12.500 16l3.500 3.500 3.500-3.500"/></svg></button><div>${cvs(1)}<output data-cvo>${m.o}</output></div></div><p class="hesap-bi"><span data-cvn>${esc(m.n)}</span><span data-cvr>${esc(m.r)}</span></p></div><div>${egri()}${l ? `<h3>${t ? _t('Öteki birimlerde') : _t('Öteki paralarda')}</h3>${l}` : ''}</div>${t ? '' : `<p class="hesap-k cn-k">${_t('Merkez Bankası satış kuru, {0}. Orada olmayan paralar piyasa ortalamasıdır. Gram altın ons fiyatından hesaplanır, kuyumcu fiyatı farklıdır.', esc(k.tarih))}${kaynak()}</p>`}</div>` : `<p class="tip">${_t('Kurlar şu an alınamıyor. Bağlantı gelince yenilenir.')}</p>`}`;
 	};
-	const kaynak = () => { const s = seri(...D.cv.s[0]); return s && (!s.deger || s.deger.g.length) ? ' ' + _t('Eğri, merkez bankaları ve resmî kaynakların günlük ortalamasıdır, üstteki kurdan biraz farklı olabilir: {0}.', '<a href="https://frankfurter.dev" target="_blank" rel="noopener">Frankfurter</a>') : ''; };
+	const kaynak = () => { const s = seri(...D.cv.s[0]); return s && (!s.deger || s.deger.g.length) ? ' ' + _t('Eğri, merkez bankaları ve resmî kaynakların günlük ortalamasıdır, üstteki kurdan biraz farklı olabilir: {0}.', '<a href="https://frankfurter.dev">Frankfurter</a>') : ''; };
 	const cvOlc = () => { const i = $('.hesap-cv input', c), o = $('[data-cvo]', c); if (i) sigdir(i, i.value || '0', 38, 20, 2); if (o) sigdir(o, o.textContent, 38, 12, 2); };
 	/* ekran yeniden çizilince eski değerden yenisine geçilir */
 	let eski = {}, kod0 = '';

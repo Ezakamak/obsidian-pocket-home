@@ -4,6 +4,7 @@
  */
 import { _t, yer } from '../dil.ts';
 import { EN_AZ, EN_COK, OLCU, aci, agirlik, agirliktan, dokunTempo, faz, tempo, tempoAdi, vurgu, vurguCevir } from '../veri/ritim.ts';
+import { htmlYaz } from '../cizim.js';
 const GENLIK = 36, ARA = (b) => (b - EN_AZ) / (EN_COK - EN_AZ);
 export function metronom({ x, D, V, A, after, val, bar, sesCal, sesHazir }) {
 	const { c, $, $$, I, toast, calm } = x, M = D.mt = { ...D.mt, b: tempo(D.mt?.b), on: false };
@@ -52,7 +53,7 @@ export function metronom({ x, D, V, A, after, val, bar, sesCal, sesHazir }) {
 		hizYaz(); k.classList.toggle('cal', M.on); $('[data-t2=mtg]', k).textContent = M.on ? _t('Durdur') : _t('Başlat');
 		$$('[data-t2=mto]', k).forEach((e) => e.setAttribute('aria-selected', e.dataset.a2 === olcu()));
 		const v = $$('.ritim-v button', k), g = vur();
-		if (v.length !== g.length) $('.ritim-v', k).innerHTML = vurus(); else v.forEach((e, i) => e.setAttribute('aria-pressed', g[i] === '1'));
+		if (v.length !== g.length) htmlYaz($('.ritim-v', k), vurus()); else v.forEach((e, i) => e.setAttribute('aria-pressed', g[i] === '1'));
 	};
 	const dur = () => {
 		clearInterval(tm); tm = 0; if (!M.on) return;

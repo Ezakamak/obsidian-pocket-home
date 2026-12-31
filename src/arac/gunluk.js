@@ -1,6 +1,7 @@
 /* Alışkanlık ve harcama: iki ekran, ana ekran kartları ve geçişleri. Veri kopru.ts'ten, hesap veri/gunluk_ozet.ts'ten gelir. */
 import { _t, yer } from '../dil.ts';
 import { sayi } from '../veri/gunluk.ts';
+import { htmlKoy, htmlYaz } from '../cizim.js';
 
 const RK = ['#ff5147', '#ff9a2e', '#ffd426', '#a8dc45', '#3ccb62'];
 /* iPhone'da navigator.vibrate yoktur; anahtar biçimli kutu (iOS 17.4 ve sonrası) dokunuşla değişince sistem kendi küçük titreşimini verir. */
@@ -102,7 +103,7 @@ export const gunluk = (x) => {
 	const gunSec = (b) => {
 		if (!b || b.disabled || b.dataset.a2 === S.pag) return;
 		S.pag = b.dataset.a2; for (const q of b.parentElement.children) q.setAttribute('aria-pressed', q === b);
-		const e = $('[data-gunluk-gun]', c); e.innerHTML = gunListe(N.harcama().bugun); if (!calm.matches) oyn(e, [{ opacity: .2 }, { opacity: 1 }], 200);
+		const e = $('[data-gunluk-gun]', c); htmlYaz(e, gunListe(N.harcama().bugun)); if (!calm.matches) oyn(e, [{ opacity: .2 }, { opacity: 1 }], 200);
 	};
 	const kaydir = () => {
 		const e = $('[data-gunluk-c]', c); if (!e) return;
@@ -119,7 +120,7 @@ export const gunluk = (x) => {
 
 	/* ------------------------------------------------------------ dokunuşlar */
 	const isaret = (i) => { const a = S.a[i]; if (!a) return; titre(); void N.aliskanlik(a.ad, !a.ok); paint(); };
-	const ruh = (n) => { S.mood = n; titre(); void N.ruh(n); $$('[data-mood]', c).forEach((q) => q.setAttribute('aria-pressed', +q.dataset.mood === n)); const e = $('.gunluk-r', c); if (e) e.outerHTML = ruhSerit(); };
+	const ruh = (n) => { S.mood = n; titre(); void N.ruh(n); $$('[data-mood]', c).forEach((q) => q.setAttribute('aria-pressed', +q.dataset.mood === n)); const e = $('.gunluk-r', c); if (e) htmlKoy(e, ruhSerit()); };
 	const eylem = {
 		aho: (ad) => { titre(); void N.aliskanlikEkle(ad).then(paint); },
 		ahs: (ad) => void N.aliskanlikSil(ad).then(() => { S.als = undefined; paint(); toast(_t('Kaldırıldı, eski kayıtlar notlarında duruyor')); }),
