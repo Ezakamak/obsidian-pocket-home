@@ -31,6 +31,10 @@ Mood is stored as `mood` in the note's properties. Only the line you act on is c
 
 Layout, chosen tools and small tool data (timetable, score board, subscriptions and so on) are kept in the plugin's `data.json`.
 
+## Special days
+
+The plan has a month view. Holidays of the countries you choose are marked (red: public holiday, yellow: other), and every day lists what is celebrated around the world. Holiday data covers 207 countries from 2026 to 2036 and works offline.
+
 ## What it sends
 
 Nothing is sent until you turn the matching part on.
@@ -59,4 +63,4 @@ npm run build   # main.js and styles.css
 
 ## Credits
 
-Landscape rendered from NASA SRTM elevation data with CC0 assets from Poly Haven. Moon texture: NASA. Weather data by Open-Meteo, CC BY 4.0. QR codes: qrcode-generator (MIT).
+Landscape rendered from NASA SRTM elevation data with CC0 assets from Poly Haven. Moon texture: NASA. Weather data by Open-Meteo, CC BY 4.0. QR codes: qrcode-generator (MIT). Holiday data (`src/veri/gunler.json`) is generated from [date-holidays](https://github.com/commenthol/date-holidays), CC BY-SA 4.0, with some names translated; that file is under the same licence.

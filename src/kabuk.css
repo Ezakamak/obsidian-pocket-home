@@ -1,3 +1,8 @@
 /* Bu görünümde Obsidian'ın üst başlığı gizlenir. */
 .workspace-leaf-content[data-type="pocket-home"] > .view-header { display: none; }
-.workspace-leaf-content[data-type="pocket-home"] > .view-content { padding: 0; }
+.workspace-leaf-content[data-type="pocket-home"] { padding: 0 !important; }
+.workspace-leaf-content[data-type="pocket-home"] > .view-content { padding: 0 !important; margin: 0 !important; }
+/* Telefonda ekran durum çubuğunun altına kadar uzanır: yukarıdaki kaplar yalnız bu görünüm açıkken kırpmaz (main.ts, yerles). */
+.ph-tam { overflow: visible !important; contain: none !important; clip-path: none !important; }
+.ph-gorunum .pocket-home.ph-ekran.ph-tam { overflow: visible !important; }
+body.ph-cubuksuz .mobile-navbar { display: none !important; }

@@ -4,7 +4,7 @@ import type { Ayar } from './ayar.ts';
 
 interface Kayit<T> { zaman: number; deger: T | null; hata: number; is: Promise<T | null> | null; son: number }
 export interface Sonuc<T> { deger: T | null; zaman: number; eski: boolean }
-const DK = 60000;
+const DK = 60000, gunSonra = (n: number): Date => new Date(Date.now() + n * 864e5);
 /** Ağ istekleri: her kaynak kendi süresinde tazelenir, aynı anda bir kez sorulur, hata olunca seyrekleşir. */
 export class Hizmet {
 	private k = new Map<string, Kayit<unknown>>();
@@ -43,7 +43,9 @@ export class Hizmet {
 		const l = this.ayar().haber;
 		return this.oku('haber/' + l.map((h) => h.url).join(' '), 15 * DK, 24 * 60 * DK, async () => { const r = await Promise.all(l.map((h) => this.al(h.url).then((m) => ag.haberOku(m, h.ad)).catch(() => null))); return l.length && r.every((x) => x === null) ? null : ag.harmanla(r.map((x) => x ?? [])); });
 	}
-	maclar(lig: string, gun: Date, canli: boolean): Sonuc<ag.Mac[]> { return this.oku(`mac/${lig}/${gun.toDateString()}`, canli ? 30000 : 10 * DK, 24 * 60 * DK, async () => ag.macOku(await this.al(ag.macUrl(lig, gun)), lig)); }
+	/** Dünden iki hafta sonrasına; "sıradaki maçlar" ayrı istek istemez. */
+	maclar(lig: string, canli: boolean): Sonuc<ag.Mac[]> { return this.oku(`mac/${lig}/${new Date().toDateString()}`, canli ? 30000 : 15 * DK, 24 * 60 * DK, async () => ag.macOku(await this.al(ag.macUrl(lig, gunSonra(-1), gunSonra(14))), lig)); }
+	dunyaMaclari(): Sonuc<ag.Mac[]> { return this.oku(`mac/all/${new Date().toDateString()}`, 60000, 60 * DK, async () => ag.macOku(await this.al(ag.macUrl('all', gunSonra(-1), gunSonra(1))), 'all')); }
 	async sozluk(k: string): Promise<{ kelime: string; anlamlar: string[] } | null | 'hata'> { try { return ag.sozlukOku(await this.al(ag.sozlukUrl(k))); } catch { return 'hata'; } }
 	async yerAra(ad: string, dil: string): Promise<{ ad: string; en: number; boy: number }[] | null> {
 		try { const d = JSON.parse(await this.al(`https://geocoding-api.open-meteo.com/v1/search?count=6&language=${dil}&name=${encodeURIComponent(ad)}`)) as { results?: { name: string; admin1?: string; country?: string; latitude: number; longitude: number }[] }; return (d.results ?? []).map((r) => ({ ad: [r.name, r.admin1 !== r.name ? r.admin1 : '', r.country].filter(Boolean).join(', '), en: Math.round(r.latitude * 100) / 100, boy: Math.round(r.longitude * 100) / 100 })); } catch { return null; }

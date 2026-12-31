@@ -1,3 +1,4 @@
+import ligler from './ligler.json' with { type: 'json' };
 /* Ağ katmanı. Eklentide Obsidian requestUrl, testte fetch verilir. */
 export interface Yanit { metin: string; tarih: string }
 export type Getir = (url: string) => Promise<Yanit>;
@@ -101,7 +102,9 @@ export function harmanla(l: Haber[][], en = 10): Haber[] {
 export interface Mac { id: string; lig: string; ligAd: string; zaman: number; durum: 'once' | 'canli' | 'bitti'; dakika: string; ev: Takim; dep: Takim; link: string }
 export interface Takim { ad: string; kisa: string; gol: string; renk: string; renk2: string }
 const ymd = (d: Date): string => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
-export const macUrl = (lig: string, gun: Date): string => `https://site.api.espn.com/apis/site/v2/sports/soccer/${encodeURIComponent(lig)}/scoreboard?dates=${ymd(gun)}&limit=300`;
+export const macUrl = (lig: string, bas: Date, son = bas): string => `https://site.api.espn.com/apis/site/v2/sports/soccer/${encodeURIComponent(lig)}/scoreboard?dates=${ymd(bas)}${ymd(son) === ymd(bas) ? '' : '-' + ymd(son)}&limit=400`;
+const LIG_ID = new Map(Object.entries(ligler as unknown as Record<string, [number, string]>).map(([k, v]) => [String(v[0]), k]));
+export const LIGLER = Object.fromEntries(Object.entries(ligler as unknown as Record<string, [number, string]>).map(([k, v]) => [k, v[1]]));
 export function macOku(metin: string, lig: string): Mac[] | null {
 	const d = js(metin);
 	if (!Array.isArray(d?.events)) return null;
@@ -110,7 +113,8 @@ export function macOku(metin: string, lig: string): Mac[] | null {
 		const c = e?.competitions?.[0], y = (w: string): any => dizi(c?.competitors).find((x) => x?.homeAway === w), ev = y('home'), dep = y('away'), st = e?.status?.type?.state;
 		if (!ev || !dep) return [];
 		const tk = (x: any): Takim => ({ ad: yaz(x.team?.shortDisplayName) || yaz(x.team?.displayName), kisa: yaz(x.team?.abbreviation).slice(0, 3), gol: st === 'pre' ? '' : yaz(x.score), renk: renk(x.team?.color, '#3a4a6b'), renk2: renk(x.team?.alternateColor, '#ffffff') });
-		return [{ id: yaz(e.id), lig, ligAd, zaman: Date.parse(yaz(e.date)) || 0, durum: st === 'in' ? 'canli' : st === 'post' ? 'bitti' : 'once', dakika: yaz(e.status?.type?.shortDetail) || yaz(e.status?.displayClock), ev: tk(ev), dep: tk(dep), link: adres(yaz(dizi(e.links)[0]?.href)) }];
+		const l = lig === 'all' ? (LIG_ID.get(/\bl:(\d+)/.exec(yaz(e.uid))?.[1] ?? '') ?? 'diger') : lig;
+		return [{ id: yaz(e.id), lig: l, ligAd: LIGLER[l] ?? ligAd, zaman: Date.parse(yaz(e.date)) || 0, durum: st === 'in' ? 'canli' : st === 'post' ? 'bitti' : 'once', dakika: yaz(e.status?.type?.shortDetail) || yaz(e.status?.displayClock), ev: tk(ev), dep: tk(dep), link: adres(yaz(dizi(e.links)[0]?.href)) }];
 	});
 }
 

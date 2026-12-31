@@ -72,7 +72,7 @@ export class Kasa {
 		const k = yol === '/' ? this.app.vault.getRoot() : this.app.vault.getFolderByPath(yol);
 		return (k?.children ?? []).filter((c): c is TFolder => c instanceof TFolder).map((c) => ({ ad: c.name, yol: c.path, sayi: c.children.length })).sort((a, b) => a.ad.localeCompare(b.ad));
 	}
-	sonNotlar(n = 6): TFile[] { return this.app.vault.getMarkdownFiles().sort((a, b) => b.stat.mtime - a.stat.mtime).slice(0, n); }
+	sonNotlar(n = 6): TFile[] { return this.app.vault.getMarkdownFiles().filter((f) => f.name !== 'album.md').sort((a, b) => b.stat.mtime - a.stat.mtime).slice(0, n); }
 	async kartlar(klasor: string): Promise<{ soru: string; cevap: string; not: string }[]> {
 		const k = klasor.trim() ? normalizePath(klasor.trim()) + '/' : '', o: { soru: string; cevap: string; not: string }[] = [];
 		for (const f of this.app.vault.getMarkdownFiles()) if (f.path.startsWith(k)) for (const c of kartlar(await this.app.vault.cachedRead(f))) o.push({ ...c, not: f.path });

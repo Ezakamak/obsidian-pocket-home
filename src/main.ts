@@ -3,7 +3,8 @@ import { type Ayar, ayarOku } from './ayar.ts';
 import { type Ekran, ekran } from './ekran.js';
 import { Hizmet } from './hizmet.ts';
 import { Kasa } from './kasa.ts';
-import { Kopru } from './kopru.ts';
+import { Kopru, ulkeAdi, ulkelerim } from './kopru.ts';
+import { ULKELER } from './veri/ozel.ts';
 import { TR } from './veri/gunluk.ts';
 import resimVeri from 'resimler';
 
@@ -25,10 +26,33 @@ class PocketHomeView extends ItemView {
 		this.contentEl.empty();
 		this.contentEl.addClass('pocket-home', 'ph-ekran');
 		await this.kopru.topla(true);
-		this.e = ekran(this.contentEl.createDiv({ cls: 'c' }), this.kopru, this.p.resim());
+		this.kutu = this.contentEl.createDiv({ cls: 'c' });
+		this.yerles();
+		this.e = ekran(this.kutu, this.kopru, this.p.resim());
+		this.saat = window.setInterval(() => this.yerles(), 700);
 	}
-	onResize(): void { this.e?.yenile(); }
-	async onClose(): Promise<void> { this.e?.kapat(); this.e = null; }
+	private kutu: HTMLElement | null = null;
+	private saat = 0;
+	private acilan: HTMLElement[] = [];
+	private birak(): void { for (const e of this.acilan) e.classList.remove('ph-tam'); this.acilan = []; document.body.classList.remove('ph-cubuksuz'); }
+	/** Telefonda üstteki boşluğu kapatır, alttaki çubuğun kapladığı yeri ölçüp düğmeleri üstüne alır.
+	 *  Obsidian sürümleri bu ölçüleri farklı yerde tuttuğu için sabit sayı yerine ekrandan ölçülür. */
+	yerles(): void {
+		const k = this.kutu, b = document.body, yaz = (ad: string, v: string): void => { if (k && k.style.getPropertyValue(ad) !== v) k.style.setProperty(ad, v); };
+		if (!k) return;
+		const r = this.contentEl.getBoundingClientRect();
+		if (!b.classList.contains('is-phone') || !r.width || r.right <= 0 || r.left >= window.innerWidth) { this.birak(); return; }
+		b.classList.toggle('ph-cubuksuz', this.p.ayar.cubukGizle);
+		if (!this.acilan.length) for (let e: HTMLElement | null = this.contentEl; e && e !== b; e = e.parentElement) { e.classList.add('ph-tam'); this.acilan.push(e); }
+		yaz('--ust', r.top > 0 && r.top < 200 ? `${-Math.round(r.top)}px` : '0px');
+		const guvenli = this.olc('env(safe-area-inset-bottom, 0px)'), n = document.querySelector('.mobile-navbar')?.getBoundingClientRect(), dom = !this.p.ayar.cubukGizle && n && n.height > 0 && n.top < r.bottom ? r.bottom - n.top : 0;
+		const yerel = b.classList.contains('has-native-chrome') ? Math.max(this.olc('var(--native-toolbar-clearance, 76px)'), this.olc('var(--view-bottom-spacing, 0px)')) : 0;
+		/* Çubuk varken düğmeler ona yakın durur; yoksa yalnız ekranın yuvarlak kenarı kadar boşluk kalır. */
+		yaz('--ab', `${Math.round(Math.max(guvenli, dom ? dom - 12 : 0, yerel ? yerel - 12 : 0))}px`);
+	}
+	private olc(v: string): number { const e = this.contentEl.createDiv(); e.style.cssText = `position:absolute;visibility:hidden;width:0;height:${v}`; const h = e.offsetHeight; e.remove(); return h; }
+	onResize(): void { this.yerles(); this.e?.yenile(); }
+	async onClose(): Promise<void> { window.clearInterval(this.saat); this.birak(); this.e?.kapat(); this.e = null; this.kutu = null; }
 	yenile(): void { this.e?.yenile(); }
 	git(b: string): void { this.e?.git(b); }
 }
@@ -85,6 +109,8 @@ class AyarSekmesi extends PluginSettingTab {
 		const metin = (ad: string, ac: string, al: () => string, yaz: (v: string) => void, yer = ''): void => { new Setting(c).setName(ad).setDesc(ac).addText((t) => t.setPlaceholder(yer).setValue(al()).onChange((v) => { yaz(v.trim()); bitti(); })); };
 		new Setting(c).setName('Obsidian açılınca göster').setDesc('Uygulama açıldığında ilk gördüğün ekran burası olur.').addToggle((t) => t.setValue(a.acilista).onChange((v) => { a.acilista = v; p.kaydet(); }));
 
+		new Setting(c).setName('Obsidian çubuğunu gizle').setDesc('Telefonda, yalnız bu ekran açıkken alttaki çubuk gizlenir. Geri dönmek için sol üstteki menü düğmesi çıkar.').addToggle((t) => t.setValue(a.cubukGizle).onChange((v) => { a.cubukGizle = v; p.ayarDegisti(); }));
+
 		new Setting(c).setName('Hava').setHeading();
 		const yer = new Setting(c).setName('Şehir').setDesc(a.konum ? a.konum.ad : 'Seçilmedi. Yalnız şehrin yaklaşık konumu Open-Meteo servisine gider.');
 		let q = '';
@@ -103,6 +129,12 @@ class AyarSekmesi extends PluginSettingTab {
 		metin('Alışkanlıklar', 'Virgülle ayır. Ana kart ilk dördünü gösterir.', () => a.aliskanliklar.join(', '), (v) => { a.aliskanliklar = [...new Set(v.split(',').map((x) => x.trim()).filter(Boolean))]; }, 'Su, Okuma, Koşu');
 		metin('Aylık bütçe', 'Boş bırakırsan yalnız harcama toplamı görünür.', () => (a.butce ? String(a.butce) : ''), (v) => { a.butce = Math.max(0, Number(v.replace(',', '.')) || 0); }, '4000');
 		metin('Gelen kutusu klasörü', 'Yeni notlar buraya açılır. Boşsa kasanın köküne.', () => a.gelenKutusu, (v) => { a.gelenKutusu = v; }, 'Gelen kutusu');
+
+		new Setting(c).setName('Takvim').setHeading();
+		const sec = ulkelerim(a), ulke = new Setting(c).setName('Ülkeler').setDesc('Bu ülkelerin tatilleri takvimde işaretlenir. Diğer ülkeler günün altında listelenir.');
+		ulke.addDropdown((d) => { d.addOption('', 'Ülke ekle'); for (const [k, ad] of ULKELER.map((k) => [k, ulkeAdi(k)] as const).sort((x, y) => x[1].localeCompare(y[1], 'tr'))) if (!sec.includes(k)) d.addOption(k, ad); d.onChange((k) => { if (k) { a.ulkeler = [...sec, k]; p.ayarDegisti(); this.display(); } }); });
+		for (const k of sec) new Setting(c).setName(ulkeAdi(k)).addExtraButton((b) => b.setIcon('x').setTooltip('Kaldır').onClick(() => { a.ulkeler = sec.filter((x) => x !== k); p.ayarDegisti(); this.display(); }));
+		new Setting(c).setName('Uluslararası günler').setDesc('Dünya Kitap Günü, Anneler Günü gibi.').addToggle((t) => t.setValue(a.uluslararasi).onChange((v) => { a.uluslararasi = v; p.ayarDegisti(); }));
 
 		new Setting(c).setName('Ders ve albüm').setHeading();
 		metin('Ders notları klasörü', 'Tekrar kartları bu klasördeki "soru :: cevap" satırlarından çıkar. Boşsa bütün kasa taranır.', () => a.dersNotlari, (v) => { a.dersNotlari = v; }, 'Dersler');
