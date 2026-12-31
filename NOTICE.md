@@ -10,5 +10,7 @@ Pocket Home is licensed under the GNU General Public License v3.0 (see `LICENSE`
 | three.js 0.170.0 | dependency | MIT | https://github.com/mrdoob/three.js |
 | qrcode-generator 2.0.4 | dependency | MIT | https://github.com/kazuhikoarase/qrcode-generator |
 | Holiday data generated from date-holidays 3.40.1, some names translated | `src/veri/gunler.json` | CC BY-SA 4.0 | https://github.com/commenthol/date-holidays |
-| 3D chess set, trees, ground textures and skies used in the renders | `src/satranc`, `src/resim` | CC0 | https://polyhaven.com |
-| Elevation data (SRTM), Moon map | used in the renders | public domain | NASA |
+| Landscape photographs "Champagne Castle 1" and "Stierberg Sunrise", skies and the 3D chess set, cropped and relit | `src/satranc`, `src/resim` | CC0 | https://polyhaven.com |
+| cannon-es 0.20.0 | dependency | MIT | https://github.com/pmndrs/cannon-es |
+| Currency rates outside the Turkish central bank list, fetched at run time | not included | CC0 | https://github.com/fawazahmed0/exchange-api |
+| Moon map | `src/resim/ay.webp` | public domain | NASA |

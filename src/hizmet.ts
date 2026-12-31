@@ -45,7 +45,7 @@ export class Hizmet {
 		return Promise.all([this.al(ag.durakUrl(kod)), this.al(ag.hatlarUrl(kod))]).then(([a, b]) => { const ad = ag.durakAdi(a); return ad ? { ad, hatlar: ag.hatlar(b) ?? [] } : null; }).catch(() => null);
 	}
 	kur(): Sonuc<ag.Kur & { altin: number | null }> {
-		return this.oku('kur', 60 * DK, 96 * 60 * DK, async () => { const k = ag.kurOku(await this.al(ag.KUR_URL)); if (!k) return null; const a = await this.al(ag.ONS_URL).then((m) => ag.gramAltin(m, k.tl.USD!)).catch(() => null); return { ...k, altin: a }; });
+		return this.oku('kur', 60 * DK, 96 * 60 * DK, async () => { const k = ag.kurOku(await this.al(ag.KUR_URL)); if (!k) return null; const [a, tl] = await Promise.all([this.al(ag.ONS_URL).then((m) => ag.gramAltin(m, k.tl.USD!)).catch(() => null), this.al(ag.DUNYA_KUR_URL).then((m) => ag.dunyaKur(m, k.tl)).catch(() => k.tl)]); return { ...k, tl, altin: a }; });
 	}
 	haberler(): Sonuc<ag.Haber[]> {
 		const l = this.ayar().haber;

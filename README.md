@@ -1,6 +1,6 @@
 # Pocket Home
 
-A home screen for your Obsidian vault, made for the phone. A mountain landscape follows the real weather and time of day; glass cards on top show today's plan, habits, spending, notes, news, matches and buses.
+A home screen for your Obsidian vault, made for the phone, upright or sideways. A real mountain photograph follows the weather and time of day where you are; glass cards on top show the forecast, today's plan, lists, habits, spending, notes, news, matches and buses.
 
 The interface is in Turkish for now. English is planned.
 
@@ -27,9 +27,19 @@ Everything goes into plain Markdown, in the daily note that Obsidian's own *Dail
 - [x] Su
 ```
 
+Each list is a note of its own in the `Listeler` folder, with one `- [ ]` line per item. Amounts such as `85 TL` at the end of a line are added up.
+
 Mood is stored as `mood` in the note's properties. Only the line you act on is changed. Tasks are read from anywhere in the note. Lines such as `question :: answer` become flashcards.
 
-Layout, chosen tools and small tool data (timetable, score board, subscriptions and so on) are kept in the plugin's `data.json`.
+Layout, chosen tools and small tool data (score board, timers, chess position and so on) are kept in the plugin's `data.json`.
+
+## Tools
+
+Tools are off until you add them under *Araçlar*: lists, converter (about 150 currencies, gold, length, weight, temperature and more), clock (timer, stopwatch, pomodoro), dice, chess, flashcards, score board, dictionary, metronome, calculator, QR code, habits, spending, matches, albums and Ankara buses.
+
+Dice fall onto the screen as 3D objects. The result is read from the face that lands on top; it is not chosen beforehand. The timer only rings while Obsidian is open on the screen; a plugin cannot wake the phone.
+
+The Moon in the forecast is drawn in its current phase.
 
 ## Special days
 
@@ -37,7 +47,7 @@ The plan has a month view. Holidays of the countries you choose are marked (red:
 
 ## Chess
 
-Turn on *Satranç* under Araçlar. It has a board with Stockfish analysis, a game review, a bot with an approximate strength from 400 to 3190, a position editor and a 3D table in the valley. The engine runs on the phone; nothing is sent. Finished games can be saved as a note in the `Satranç` folder. Use analysis for finished games only, not during a live game elsewhere.
+Turn on *Satranç* under Araçlar. It has a board with Stockfish analysis, a game review, a bot with an approximate strength from 400 to 3190, a position editor and a two-player clock and a 3D table outdoors. The engine runs on the phone; nothing is sent. Finished games can be saved as a note in the `Satranç` folder. Use analysis for finished games only, not during a live game elsewhere.
 
 ## What it sends
 
@@ -47,9 +57,9 @@ Nothing is sent until you turn the matching part on.
 | --- | --- | --- |
 | Weather, city search | open-meteo.com | The city name you search; coordinates rounded to two decimals |
 | Buses (Ankara) | egocptsrvand.ego.gov.tr | Stop and line number |
-| News | The RSS addresses you add | A plain request |
+| News | The sources you choose | A plain request |
 | Matches | site.api.espn.com | League and date |
-| Currency, gold | tcmb.gov.tr, api.gold-api.com | A plain request |
+| Currency, gold | tcmb.gov.tr, api.gold-api.com, cdn.jsdelivr.net | A plain request |
 | Dictionary | sozluk.gov.tr | The word you look up |
 
 The bus, match and dictionary services are unofficial and may change without notice. There is no telemetry.

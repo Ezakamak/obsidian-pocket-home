@@ -94,6 +94,10 @@ function bul(l: string[], satir: number, ham: string): number {
 	const hepsi = l.map((s, i) => (ayni(s) ? i : -1)).filter((i) => i >= 0);
 	return hepsi.length === 1 ? hepsi[0]! : -1;
 }
+/** Bir notun yapılacak satırları; başlık ve düz yazı atlanır. */
+export function listeOku(metin: string): { t: string; ok: boolean; satir: number; ham: string }[] {
+	return metin.split('\n').flatMap((ham, satir) => { const m = /^\s*[-*+] \[(.)\]\s+(\S.*)$/.exec(ham); return m ? [{ t: m[2]!.trim(), ok: m[1] !== ' ', satir, ham }] : []; });
+}
 export function isaretle(metin: string, g: { satir: number; ham: string }, bitti: boolean): string | null {
 	const l = metin.split('\n'), i = bul(l, g.satir, g.ham);
 	if (i < 0) return null;

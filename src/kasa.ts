@@ -1,5 +1,5 @@
 import { type App, TFile, TFolder, moment as m_, normalizePath } from 'obsidian';
-import { type Basliklar, type Gun, ekle, isaretle, kartlar, oku, sil } from './veri/gunluk.ts';
+import { type Basliklar, type Gun, ekle, isaretle, kartlar, listeOku, oku, sil } from './veri/gunluk.ts';
 
 const moment = m_ as unknown as (d?: Date) => { format(f: string): string };
 interface GunlukAyar { folder?: string; format?: string; template?: string }
@@ -67,6 +67,18 @@ export class Kasa {
 		let y = `${kok}${t}.md`;
 		for (let i = 2; this.app.vault.getAbstractFileByPath(y); i++) y = `${kok}${t} ${i}.md`;
 		return this.app.vault.create(y, govde);
+	}
+	/** Listeler: her liste ayrı bir not, her madde bir yapılacak satırı. */
+	async listeler(klasor: string): Promise<{ ad: string; yol: string; m: ReturnType<typeof listeOku> }[]> {
+		const k = this.app.vault.getFolderByPath(normalizePath(klasor)), f = (k?.children ?? []).filter((c): c is TFile => c instanceof TFile && c.extension === 'md').sort((a, b) => a.basename.localeCompare(b.basename, 'tr'));
+		return Promise.all(f.map(async (x) => ({ ad: x.basename, yol: x.path, m: listeOku(await this.app.vault.cachedRead(x)) })));
+	}
+	async listeYaz(yol: string, is: (m: string) => string | null): Promise<boolean> {
+		const f = this.app.vault.getFileByPath(yol);
+		if (!f) return false;
+		let oldu = false;
+		await this.app.vault.process(f, (m) => { const y = is(m); oldu = y !== null; return y ?? m; });
+		return oldu;
 	}
 	klasorler(yol = '/'): { ad: string; yol: string; sayi: number }[] {
 		const k = yol === '/' ? this.app.vault.getRoot() : this.app.vault.getFolderByPath(yol);

@@ -76,6 +76,15 @@ export function kurOku(xml: string): Kur | null {
 	}
 	return tl.USD ? { tarih: /\bTarih="([\d.]+)"/.exec(xml)?.[1] ?? '', tl } : null;
 }
+/* TCMB'nin yayımlamadığı para birimleri buradan gelir: fawazahmed0/exchange-api, CC0. */
+export const DUNYA_KUR_URL = 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.min.json';
+export const PARA = 'AED AFN ALL AMD AOA ARS AUD AWG AZN BAM BBD BDT BHD BIF BMD BND BOB BRL BSD BTN BWP BYN BZD CAD CDF CHF CLP CNY COP CRC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB EUR FJD GBP GEL GHS GIP GMD GNF GTQ GYD HKD HNL HTG HUF IDR ILS INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP SYP SZL THB TJS TMT TND TOP TRY TTD TWD TZS UAH UGX USD UYU UZS VES VND VUV WST XAF XCD XOF XPF YER ZAR ZMW BTC ETH'.split(' ');
+/** 1 birimin TL karşılığı; Merkez Bankası'nda olan birimlerde onun kuru kalır. */
+export function dunyaKur(metin: string, tl: Record<string, number>): Record<string, number> {
+	const u = js(metin)?.usd, o = { ...tl };
+	if (tl.USD) for (const k of PARA) { const v = say(u?.[k.toLowerCase()]); if (!o[k] && v && v > 0) o[k] = tl.USD / v; }
+	return o;
+}
 export const gramAltin = (metin: string, dolar: number): number | null => { const p = say(js(metin)?.price); return p && p > 0 ? (p / 31.1034768) * dolar : null; };
 
 /* ---- Haber: RSS ---- */
@@ -87,7 +96,7 @@ export function haberOku(xml: string, kaynak: string): Haber[] {
 	const o: Haber[] = [];
 	for (const m of xml.matchAll(/<(item|entry)\b[^>]*>([\s\S]*?)<\/\1>/g)) {
 		const g = m[2]!, al = (ad: string): string => duz(new RegExp(`<${ad}\\b[^>]*>([\\s\\S]*?)</${ad}>`).exec(g)?.[1] ?? '');
-		const link = adres(al('link') || coz(/<link\b[^>]*\bhref="([^"]+)"/.exec(g)?.[1] ?? '')), b = al('title'), z = Date.parse(al('pubDate') || al('updated') || al('published'));
+		const link = adres(al('link') || coz(/<link\b[^>]*\bhref="([^"]+)"/.exec(g)?.[1] ?? '')), b = al('title'), z = Date.parse(al('pubDate') || al('updated') || al('published') || al('dc:date'));
 		if (b && link) o.push({ baslik: b, link, zaman: Number.isFinite(z) ? z : 0, kaynak });
 	}
 	return o;

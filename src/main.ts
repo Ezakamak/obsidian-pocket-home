@@ -42,10 +42,13 @@ class PocketHomeView extends ItemView {
 		if (!k) return;
 		const r = this.contentEl.getBoundingClientRect();
 		if (!b.classList.contains('is-phone') || !r.width || r.right <= 0 || r.left >= window.innerWidth) { this.birak(); return; }
-		b.classList.toggle('ph-cubuksuz', this.p.ayar.cubukGizle);
+		const yatay = window.innerWidth > window.innerHeight * 1.15, gizli = this.p.ayar.cubukGizle || yatay;
+		b.classList.toggle('ph-cubuksuz', gizli);
 		if (!this.acilan.length) for (let e: HTMLElement | null = this.contentEl; e && e !== b; e = e.parentElement) { e.classList.add('ph-tam'); this.acilan.push(e); }
 		yaz('--ust', r.top > 0 && r.top < 200 ? `${-Math.round(r.top)}px` : '0px');
-		const guvenli = this.olc('env(safe-area-inset-bottom, 0px)'), n = document.querySelector('.mobile-navbar')?.getBoundingClientRect(), dom = !this.p.ayar.cubukGizle && n && n.height > 0 && n.top < r.bottom ? r.bottom - n.top : 0;
+		yaz('--sol', yatay && r.left > 0 && r.left < 120 ? `${-Math.round(r.left)}px` : '0px');
+		yaz('--sag', yatay && window.innerWidth - r.right > 0 && window.innerWidth - r.right < 120 ? `${-Math.round(window.innerWidth - r.right)}px` : '0px');
+		const guvenli = this.olc('env(safe-area-inset-bottom, 0px)'), n = document.querySelector('.mobile-navbar')?.getBoundingClientRect(), dom = !gizli && n && n.height > 0 && n.top < r.bottom ? r.bottom - n.top : 0;
 		const yerel = b.classList.contains('has-native-chrome') ? Math.max(this.olc('var(--native-toolbar-clearance, 76px)'), this.olc('var(--view-bottom-spacing, 0px)')) : 0;
 		/* Çubuk varken düğmeler ona yakın durur; yoksa yalnız ekranın yuvarlak kenarı kadar boşluk kalır. */
 		yaz('--ab', `${Math.round(Math.max(guvenli, dom ? dom - 12 : 0, yerel ? yerel - 12 : 0))}px`);
@@ -138,7 +141,7 @@ class AyarSekmesi extends PluginSettingTab {
 
 		new Setting(c).setName('Ders ve albüm').setHeading();
 		metin('Ders notları klasörü', 'Tekrar kartları bu klasördeki "soru :: cevap" satırlarından çıkar. Boşsa bütün kasa taranır.', () => a.dersNotlari, (v) => { a.dersNotlari = v; }, 'Dersler');
-		metin('Hata defteri klasörü', 'Yanlış yaptığın soruların fotoğrafları.', () => a.hataKlasoru, (v) => { a.hataKlasoru = v; }, 'Albümler/Hata Defteri');
+		metin('Listeler klasörü', 'Her liste bu klasörde bir nottur.', () => a.listeKlasoru, (v) => { a.listeKlasoru = v || 'Listeler'; }, 'Listeler');
 		metin('Album Gallery kök klasörü', 'Albüm klasörlerinin bulunduğu yer.', () => a.albumKoku, (v) => { a.albumKoku = v; }, 'Albümler');
 
 		new Setting(c).setName('EGO otobüs (Ankara)').setHeading();
