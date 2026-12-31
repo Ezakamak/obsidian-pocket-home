@@ -13,7 +13,8 @@ Pocket Home is licensed under the GNU General Public License v3.0 (see `LICENSE`
 | Landscape photographs "Champagne Castle 1" and "Stierberg Sunrise", skies and the 3D chess set, cropped and relit | `src/satranc`, `src/resim` | CC0 | https://polyhaven.com |
 | Pitch detection from obsidian-chromatic-tuner, Copyright (c) 2026 Damian Evans | `src/veri/pitch.ts`, licence text in the file and in `main.js` | MIT | https://github.com/Damianeire/obsidian-chromatic-tuner |
 | Chess sounds: the "SFX" set from Lichess, by Enigmahack; tags removed | `src/satranc/ses_*.mp3` | AGPL-3.0-or-later | https://github.com/lichess-org/lila/tree/master/public/sound/sfx |
-| Dice on a wooden table, dice in hand, coins, coin in a cup and mechanical metronome, by Joseph Sardin (sounds 0581, 0582, 0583, 0194, 0339, 0468), cut into single hits | `src/ses/zar*`, `src/ses/para*`, `src/ses/metro*` | CC0 | https://bigsoundbank.com |
+| Dice on a wooden table, dice in hand, coins, coin in a cup and mechanical metronome, by Joseph Sardin (sounds 0581, 0582, 0583, 0194, 0339, 0468), cut into single hits | `src/ses/zar*`, `src/ses/para_dus_*`, `src/ses/para_sek.mp3`, `src/ses/metro*` | CC0 | https://bigsoundbank.com |
+| Coin toss: "coin flip" by Raventhornn (Freesound 181189); air while it spins: "swish twig" by blukotek (254866) and "Short Swooshes" by CapsLok (181263), cut, sped up and lined up with the spin by `betik/para_sesi.py` | `src/ses/para_at.mp3`, `src/ses/para_hava.mp3` | CC0 | https://huggingface.co/datasets/Fhrozen/FSD50k |
 | Bell for the timer, "Bell dings/chimes" by PWL, shortened | `src/ses/zil.mp3` | CC0 | https://opengameart.org/content/bell-dingschimes |
 | cannon-es 0.20.0 | dependency | MIT | https://github.com/pmndrs/cannon-es |
 | Currency rates outside the Turkish central bank list, fetched at run time | not included | CC0 | https://github.com/fawazahmed0/exchange-api |
