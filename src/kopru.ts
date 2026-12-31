@@ -123,7 +123,9 @@ export class Kopru {
 	}
 	ligAdlari(): Record<string, string> { return LIGLER; }
 	/** Dünya sekmesi açılınca sorulur. null: yükleniyor ya da ulaşılamadı. */
-	dunyaMac(): unknown[] | null | 'hata' { const r = this.s.hizmet.dunyaMaclari(), l = r.deger; if (!l) return r.hata ? 'hata' : null; return this.satir(l.filter((m) => m.durum === 'canli' || new Date(m.zaman).toDateString() === new Date().toDateString()), (x) => x.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)); }
+	macYeniden(): void { this.s.hizmet.yeniden('mac/'); }
+	macNeden = '';
+	dunyaMac(): unknown[] | null | 'hata' { const r = this.s.hizmet.dunyaMaclari(), l = r.deger; if (!l) { this.macNeden = r.neden; return r.hata ? 'hata' : null; } return this.satir(l.filter((m) => m.durum === 'canli' || new Date(m.zaman).toDateString() === new Date().toDateString()), (x) => x.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)); }
 	ozel(gun: string): { bizim: { ad: string; resmi: boolean }[]; ulus: string[]; dunya: { ad: string; ulkeler: string[] }[] } {
 		const u = ulkelerim(this.s.ayar), bizim = ulkede(gun, u);
 		return { bizim, ulus: this.s.ayar.uluslararasi ? uluslararasi(gun).filter((a) => !bizim.some((b) => b.ad === a) && !dunyada(gun).some((d) => d.ad === a)) : [], dunya: dunyada(gun).filter((x) => !bizim.some((b) => b.ad === x.ad)).map((x) => ({ ad: x.ad, ulkeler: x.ulkeler.map(ulkeAdi).sort((a, b) => a.localeCompare(b, 'tr')) })) };

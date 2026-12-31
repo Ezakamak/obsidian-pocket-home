@@ -143,8 +143,13 @@ export async function ligMaclari(al: Al, lig: string, simdi = Date.now()): Promi
 }
 /** Dünyadaki maçlar. Kaynağın günü ABD saatiyledir; sabah saatlerinde bir önceki gün de sorulur. */
 export async function dunyaMaclari(al: Al, simdi = new Date()): Promise<Mac[] | null> {
-	const gunler = [simdi, ...(simdi.getHours() < 12 ? [new Date(+simdi - 864e5)] : [])], l = await Promise.all(gunler.map((g) => al(macUrl('all', g)).then((m) => macOku(m, 'all')).catch(() => null)));
-	return l.every((x) => x === null) ? null : [...new Map(l.flatMap((x) => x ?? []).map((x) => [x.id, x])).values()];
+	let neden: unknown;
+	const sor = (g?: Date): Promise<Mac[] | null> => al(macUrl('all', g)).then((m) => macOku(m, 'all')).catch((e: unknown) => { neden = e; return null; });
+	const l: (Mac[] | null)[] = await Promise.all([simdi, ...(simdi.getHours() < 12 ? [new Date(+simdi - 864e5)] : [])].map(sor));
+	/* tarihli istek geçmezse tarihsiz olanı da o günü verir */
+	if (!l.some(Boolean)) l.push(await sor());
+	if (neden && !l.some(Boolean)) throw neden;
+	return !l.some(Boolean) ? null : [...new Map(l.flatMap((x) => x ?? []).map((x) => [x.id, x])).values()];
 }
 
 /* ---- Sözlük: TDK ---- */

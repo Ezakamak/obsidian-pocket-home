@@ -2,8 +2,8 @@ import { requestUrl } from 'obsidian';
 import * as ag from './veri/ag.ts';
 import type { Ayar } from './ayar.ts';
 
-interface Kayit<T> { zaman: number; deger: T | null; hata: number; is: Promise<T | null> | null; son: number }
-export interface Sonuc<T> { deger: T | null; zaman: number; eski: boolean; hata: boolean }
+interface Kayit<T> { zaman: number; deger: T | null; hata: number; is: Promise<T | null> | null; son: number; neden: string }
+export interface Sonuc<T> { deger: T | null; zaman: number; eski: boolean; hata: boolean; neden: string }
 const DK = 60000;
 /** Ağ istekleri: her kaynak kendi süresinde tazelenir, aynı anda bir kez sorulur, hata olunca seyrekleşir. */
 export class Hizmet {
@@ -17,23 +17,35 @@ export class Hizmet {
 		this.acik++;
 		try { return await this.sor(url); } finally { this.acik--; this.sirada.shift()?.(); }
 	}
-	private async sor(url: string): Promise<string> {
-		const r = await requestUrl({ url, throw: false });
-		if (r.status < 200 || r.status > 299) throw new Error(`HTTP ${r.status}`);
-		return r.text;
+	/** Kopan bağlantı ve sunucu hatası bir kez hemen yeniden denenir; yanıt gelmezse 20 saniyede bırakılır. */
+	private async sor(url: string, son = false): Promise<string> {
+		let kod = 0;
+		try {
+			const r = await Promise.race([requestUrl({ url, throw: false }), new Promise<never>((_, no) => { setTimeout(() => no(new Error('zaman aşımı')), 20000); })]);
+			kod = r.status;
+			if (kod >= 200 && kod < 300) return r.text;
+			throw new Error(`HTTP ${kod}`);
+		} catch (e) {
+			if (son || (kod >= 400 && kod < 500)) throw e;
+			await new Promise((ok) => { setTimeout(ok, 1200); });
+			return this.sor(url, true);
+		}
 	}
 	/** Eldeki değeri hemen verir, süresi geçtiyse arkada yeniler. */
 	private oku<T>(ad: string, taze: number, omur: number, cek: () => Promise<T | null>): Sonuc<T> {
 		let e = this.k.get(ad) as Kayit<T> | undefined;
-		if (!e) { e = { zaman: 0, deger: null, hata: 0, is: null, son: 0 }; this.k.set(ad, e as Kayit<unknown>); }
+		if (!e) { e = { zaman: 0, deger: null, hata: 0, is: null, son: 0, neden: '' }; this.k.set(ad, e as Kayit<unknown>); }
 		const g = e, n = Date.now(), bekle = g.hata ? Math.min(15 * DK, 20000 * 2 ** Math.min(g.hata, 6)) : taze;
 		if (!g.is && (n - g.son >= bekle || g.son > n)) {
 			g.son = n;
-			g.is = cek().catch(() => null).then((d) => { if (d === null) g.hata++; else { g.deger = d; g.zaman = Date.now(); g.hata = 0; } g.is = null; g.son = Date.now(); this.degisti(); return d; });
+			g.neden = '';
+			g.is = cek().catch((h: unknown) => { g.neden = h instanceof Error ? h.message : String(h); return null; }).then((d) => { if (d === null) { g.hata++; g.neden ||= 'yanıt okunamadı'; } else { g.deger = d; g.zaman = Date.now(); g.hata = 0; } g.is = null; g.son = Date.now(); this.degisti(); return d; });
 		}
-		return { deger: n - g.zaman > omur ? null : g.deger, zaman: g.zaman, eski: n - g.zaman > taze * 2, hata: g.hata > 0 };
+		return { deger: n - g.zaman > omur ? null : g.deger, zaman: g.zaman, eski: n - g.zaman > taze * 2, hata: g.hata > 0, neden: g.neden };
 	}
 	temizle(): void { this.k.clear(); }
+	/** Beklemeden yeniden sorulsun diye hatalı kayıtlar silinir. */
+	yeniden(on: string): void { for (const [k, e] of this.k) if (k.startsWith(on) && e.hata && !e.is) this.k.delete(k); this.degisti(); }
 	hava(): Sonuc<ag.Hava> | null { const y = this.ayar().konum; return y && this.oku(`hava/${y.en}/${y.boy}`, 30 * DK, 180 * DK, async () => ag.havaOku(await this.al(ag.havaUrl(y.en, y.boy)))); }
 	hat(hat: string): Sonuc<ag.Pano> | null {
 		const d = this.ayar().otobus.durak;

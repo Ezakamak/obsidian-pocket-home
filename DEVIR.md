@@ -1,0 +1,48 @@
+# Devir notu
+
+Projeye yeni başlayan (insan ya da yapay zekâ) için kısa harita. Kullanıcıya dönük bilgi README.md'de, lisanslar NOTICE.md'de.
+
+## Nerede ne var
+| Dosya | İş |
+| --- | --- |
+| `src/main.ts` | Eklenti, görünüm, ayar sekmesi, telefonda tam ekran ve yatay yerleşim |
+| `src/kopru.ts` | Arayüz ile Obsidian arasındaki tek kapı: okuma, yazma, ayar |
+| `src/kasa.ts`, `src/veri/*.ts` | Günlük not okuma/yazma ve ağ okuyucuları. Obsidian'a bağlı değildir, `npm test` bunları sınar |
+| `src/hizmet.ts` | İstekler: önbellek, sıra, bir kez hemen yeniden deneme, hata olunca seyrekleşme |
+| `src/ekran.js`, `src/stil.css` | Arayüzün kendisi |
+| `src/araclar.js` | Araç kataloğu: her araç `T` kaydı + `V` görünüm + `A` eylem |
+| `src/satranc.js`, `src/tasses.js`, `src/uc.js` | Satranç, taş sesi, three.js dışa aktarımları |
+| `src/zar3.js` | Ekrana düşen zarlar |
+| `src/resim`, `src/satranc` | Resim, 3D model ve motor. `main.js` içine gömülür |
+| `betik/` | Tatil ve lig verisini, `betik/manzara` fotoğrafları yeniden üretir (Poly Haven kaynakları ayrıca indirilir) |
+
+## Komutlar
+```
+npm ci && npm run check && npm test && npm run build
+node test/tarayici/kur.mjs
+node test/tarayici/dene.cjs     # genel akış
+node test/tarayici/zor.cjs      # ağ hatası, bozuk veri, hız
+node test/tarayici/tasma.cjs    # beş ekran boyunda taşma
+node test/tarayici/satranc.cjs  # satranç ve 3D
+node test/tarayici/goz.cjs 21 0 ana arac:analiz yatay:arac:skor   # gözle bakmak için resim çizer: test/cikti/g0.png…
+```
+Testler ayrı kapı kullanır, birlikte koşabilir. `goz.cjs` aynı anda bir kez.
+
+## Yayın
+Sürüm numarası dört yerde aynı olmalı: `manifest.json`, `package.json`, `package-lock.json` (iki satır), `versions.json`. Yayını depo sahibi Actions → *Sürüm yayınla* → *Run workflow* ile yapar, telefonda BRAT günceller.
+
+## Tasarım ölçütleri
+- Bir iş tek yerde. Sırf sayı artsın diye araç eklenmez.
+- Apple dili: az yazı, simgeli düğme, tutarlı kalite. Gerçekçi bir resmin yanına düz çizim konmaz.
+- Şehir, kaynak, durak gibi ayarlar ilgili ekranda yapılır, kullanıcı ayar sekmesine yollanmaz.
+- Her ekran yatayda da tasarlanır. Gösterilen veri gerçek veridir, uydurma tavsiye yazılmaz.
+- Notlar düz Markdown'dır, yalnız dokunulan satır değişir.
+
+## iOS'ta öğrenilenler
+- Üst katman soluklaşınca `backdrop-filter` bir an kapanır: ana ekran kartlarında bulanıklık yoktur.
+- Ekrandan geniş bir katmanı uzun süre `transform` ile kaydırmak kenarda boş şerit bırakır: gökyüzü kaymaz.
+- Tuval okuması renkli gürültü katabilir: WebGL dokusu gerekiyorsa sayıdan üretilir.
+- `⏮ ▶` gibi karakterler emojiye döner: simgeler SVG'dir.
+- Obsidian'ın genel stilleri `img`, `button`, `input` üstüne yazar; sıfırlama `stil.css` başındadır. Kısa sınıf adları çakışabilir, yeni bileşene kendine özgü ad verilir.
+- Kutuya yazarken düğmeye basmak odağı bozmaz; arka plan yenilemesi odak varken paneli çizmez, eylem kendisi `paint()` çağırır.
+- WebGL üstünde bulanık cam kullanılmaz; 3D sahne yalnız değişince çizilir.
