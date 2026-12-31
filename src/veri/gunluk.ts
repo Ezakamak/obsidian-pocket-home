@@ -1,0 +1,123 @@
+/*
+ * Günlük not okuma ve yazma. Obsidian'a bağlı değildir: metin alır, metin döndürür.
+ * Kural: yalnız ilgili satıra dokunulur, kullanıcının yazdığı başka hiçbir şey değişmez.
+ */
+export interface Basliklar { plan: string; harcama: string; aliskanlik: string }
+export const TR: Basliklar = { plan: 'Plan', harcama: 'Harcama', aliskanlik: 'Alışkanlık' };
+export const EN: Basliklar = { plan: 'Plan', harcama: 'Spending', aliskanlik: 'Habits' };
+
+export interface Gorev { satir: number; ham: string; bitti: boolean; saat: string; metin: string }
+export interface Harcama { satir: number; ham: string; ad: string; tutar: number }
+export interface Aliskanlik { satir: number; ham: string; bitti: boolean; ad: string }
+export interface Gun { gorevler: Gorev[]; harcamalar: Harcama[]; aliskanliklar: Aliskanlik[] }
+
+const GOREV = /^(\s*[-*+] \[)(.)(\] )(?:(\d{1,2}:\d{2})\s+)?(.+?)\s*$/;
+const HARCAMA = /^\s*[-*+] (.+?):\s*(\d[\d.,]*)\s*(?:TL|₺|[A-Z]{3}|[$€£])?\s*$/;
+
+/** "1.250,50", "1250.5" ve "1,250.50" aynı sayıya çıkar. */
+export function sayi(s: string): number {
+	const t = s.trim().replace(/\s/g, '');
+	const v = t.lastIndexOf(','), n = t.lastIndexOf('.');
+	let d: string;
+	if (v >= 0 && n >= 0) d = v > n ? t.replace(/\./g, '').replace(',', '.') : t.replace(/,/g, '');
+	else if (v >= 0) d = t.split(',').length > 2 ? t.replace(/,/g, '') : t.replace(',', '.');
+	else if (n >= 0 && /^\d{1,3}(\.\d{3})+$/.test(t)) d = t.replace(/\./g, '');
+	else d = t;
+	return /^-?\d+(\.\d+)?$/.test(d) ? Number(d) : NaN;
+}
+
+/** Satırları, kod bloğu ve frontmatter dışında kalanların başlığıyla birlikte gezer. */
+function* gez(metin: string): Generator<{ i: number; s: string; baslik: string; duzey: number }> {
+	const l = metin.split('\n');
+	let baslik = '', duzey = 0, cit = '', i = 0;
+	if (l[0]?.trimEnd() === '---') {
+		const son = l.findIndex((s, k) => k > 0 && s.trimEnd() === '---');
+		if (son > 0) i = son + 1;
+	}
+	for (; i < l.length; i++) {
+		const s = (l[i] ?? '').replace(/\r$/, '');
+		const f = /^\s{0,3}(`{3,}|~{3,})/.exec(s)?.[1];
+		if (cit) { if (f && f[0] === cit[0] && f.length >= cit.length) cit = ''; continue; }
+		if (f) { cit = f; continue; }
+		const h = /^(#{1,6})\s+(.+?)\s*#*$/.exec(s);
+		if (h) { baslik = h[2]!; duzey = h[1]!.length; yield { i, s, baslik, duzey: -duzey }; continue; }
+		yield { i, s, baslik, duzey };
+	}
+}
+
+export function oku(metin: string, b: Basliklar): Gun {
+	const gun: Gun = { gorevler: [], harcamalar: [], aliskanliklar: [] };
+	for (const { i, s, baslik, duzey } of gez(metin)) {
+		if (duzey < 0) continue;
+		if (baslik === b.harcama) {
+			const m = HARCAMA.exec(s), t = m ? sayi(m[2]!) : NaN;
+			if (m && Number.isFinite(t)) gun.harcamalar.push({ satir: i, ham: s, ad: m[1]!, tutar: t });
+			continue;
+		}
+		const m = GOREV.exec(s);
+		if (!m) continue;
+		const bitti = m[2] === 'x' || m[2] === 'X';
+		if (baslik === b.aliskanlik) gun.aliskanliklar.push({ satir: i, ham: s, bitti, ad: (m[4] ? m[4] + ' ' : '') + m[5]! });
+		/* Başka başlıklardaki görevler de sayılır; iptal edilen [-] gibi özel işaretler sayılmaz. */
+		else if (bitti || m[2] === ' ') gun.gorevler.push({ satir: i, ham: s, bitti, saat: (m[4] ?? '').padStart(m[4] ? 5 : 0, '0'), metin: m[5]! });
+	}
+	return gun;
+}
+
+/** Satırı başlığın sonuna ekler; başlık yoksa notun sonunda açar. */
+export function ekle(metin: string, baslik: string, satir: string): string {
+	const eol = metin.includes('\r\n') ? '\r\n' : '\n';
+	const l = metin.split(/\r?\n/);
+	let bas = -1, duzey = 0, son = l.length;
+	for (const g of gez(metin)) {
+		if (g.duzey >= 0) continue;
+		if (bas < 0 && g.baslik === baslik) { bas = g.i; duzey = -g.duzey; }
+		else if (bas >= 0 && -g.duzey <= duzey) { son = g.i; break; }
+	}
+	if (bas < 0) {
+		const govde = metin.replace(/\s+$/, '');
+		return (govde ? govde + eol + eol : '') + `## ${baslik}${eol}${satir}${eol}`;
+	}
+	/* Alt başlık varsa onun önüne: satır doğru başlığın altında kalsın. */
+	for (const g of gez(metin)) if (g.duzey < 0 && g.i > bas && g.i < son) { son = g.i; break; }
+	let k = son;
+	while (k > bas + 1 && !l[k - 1]?.trim()) k--;
+	l.splice(k, 0, satir);
+	if (l[k + 1] !== undefined && /^#{1,6}\s/.test(l[k + 1]!)) l.splice(k + 1, 0, '');
+	return l.join(eol) + (k === l.length - 1 ? eol : '');
+}
+
+/** Satır arada değiştiyse aynı metni arar; bulamazsa null döner, yanlış satıra yazılmaz. */
+function bul(l: string[], satir: number, ham: string): number {
+	const ayni = (s?: string): boolean => (s ?? '').replace(/\r$/, '') === ham;
+	if (ayni(l[satir])) return satir;
+	const hepsi = l.map((s, i) => (ayni(s) ? i : -1)).filter((i) => i >= 0);
+	return hepsi.length === 1 ? hepsi[0]! : -1;
+}
+export function isaretle(metin: string, g: { satir: number; ham: string }, bitti: boolean): string | null {
+	const l = metin.split('\n'), i = bul(l, g.satir, g.ham);
+	if (i < 0) return null;
+	l[i] = l[i]!.replace(/^(\s*[-*+] \[).(\])/, `$1${bitti ? 'x' : ' '}$2`);
+	return l.join('\n');
+}
+export function sil(metin: string, g: { satir: number; ham: string }): string | null {
+	const l = metin.split('\n'), i = bul(l, g.satir, g.ham);
+	if (i < 0) return null;
+	l.splice(i, 1);
+	return l.join('\n');
+}
+
+const tek = (s: string): string => s.replace(/\s+/g, ' ').trim();
+export const gorevSatiri = (metin: string, saat = ''): string => `- [ ] ${saat ? saat + ' ' : ''}${tek(metin)}`;
+export const harcamaSatiri = (ad: string, tutar: number, birim = 'TL'): string =>
+	`- ${tek(ad.replace(/:/g, ' '))}: ${tutar.toFixed(2).replace(/\.00$/, '').replace('.', ',')} ${birim}`;
+
+/** "soru :: cevap" satırları; kod blokları sayılmaz. */
+export function kartlar(metin: string): { soru: string; cevap: string }[] {
+	const o: { soru: string; cevap: string }[] = [];
+	for (const { s, duzey } of gez(metin)) {
+		const m = duzey < 0 ? null : /^\s*(?:[-*+] )?(.+?)\s+::\s+(.+?)\s*$/.exec(s);
+		if (m) o.push({ soru: m[1]!, cevap: m[2]! });
+	}
+	return o;
+}

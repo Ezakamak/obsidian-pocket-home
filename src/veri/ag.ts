@@ -1,0 +1,124 @@
+/* Ağ katmanı. Eklentide Obsidian requestUrl, testte fetch verilir. */
+export interface Yanit { metin: string; tarih: string }
+export type Getir = (url: string) => Promise<Yanit>;
+const dizi = (v: unknown): any[] => (Array.isArray(v) ? v : []);
+const say = (v: unknown): number | null => { const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() ? Number(v.replace(',', '.')) : NaN; return Number.isFinite(n) ? n : null; };
+const yaz = (v: unknown): string => (typeof v === 'string' || typeof v === 'number' ? String(v).trim() : '');
+const js = (s: string): any => { try { return JSON.parse(s); } catch { return null; } };
+/** Yalnız http(s); haber ve maç bağlantıları dışarıdan gelir. */
+const adres = (s: string): string => { try { const u = new URL(s); return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : ''; } catch { return ''; } };
+
+/* ---- Hava: Open-Meteo ---- */
+export type HavaTuru = 'acik' | 'az' | 'bulut' | 'sis' | 'yagmur' | 'firtina' | 'kar';
+export interface Hava { tur: HavaTuru; derece: number; gece: boolean; karKalinlik: number; dogus: string; batis: string; saatler: { saat: string; tur: HavaTuru; derece: number }[]; gunler: { gun: string; tur: HavaTuru; enAz: number; enCok: number; yagis: number }[] }
+export function havaTuru(k: number): HavaTuru {
+	if (k === 0 || k === 1) return 'acik';
+	if (k === 2) return 'az';
+	if (k === 45 || k === 48) return 'sis';
+	if ((k >= 71 && k <= 77) || k === 85 || k === 86) return 'kar';
+	if (k >= 95) return 'firtina';
+	return k >= 51 ? 'yagmur' : 'bulut';
+}
+export const havaUrl = (en: number, boy: number): string =>
+	`https://api.open-meteo.com/v1/forecast?latitude=${en.toFixed(2)}&longitude=${boy.toFixed(2)}&current=temperature_2m,weather_code,is_day,snow_depth&hourly=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=auto&forecast_days=5`;
+export function havaOku(metin: string): Hava | null {
+	const d = js(metin), c = d?.current, g = d?.daily, h = d?.hourly, t = say(c?.temperature_2m), k = say(c?.weather_code);
+	if (t === null || k === null) return null;
+	const simdi = yaz(c.time).slice(0, 13), bas = Math.max(0, dizi(h?.time).findIndex((x) => yaz(x).slice(0, 13) === simdi) + 1);
+	return {
+		tur: havaTuru(k), derece: Math.round(t), gece: c.is_day === 0, karKalinlik: say(c.snow_depth) ?? 0,
+		dogus: yaz(dizi(g?.sunrise)[0]).slice(11, 16), batis: yaz(dizi(g?.sunset)[0]).slice(11, 16),
+		saatler: dizi(h?.time).slice(bas, bas + 12).map((s, i) => ({ saat: yaz(s).slice(11, 16), tur: havaTuru(say(h.weather_code?.[bas + i]) ?? 3), derece: Math.round(say(h.temperature_2m?.[bas + i]) ?? t) })),
+		gunler: dizi(g?.time).map((s, i) => ({ gun: yaz(s), tur: havaTuru(say(g.weather_code?.[i]) ?? 3), enAz: Math.round(say(g.temperature_2m_min?.[i]) ?? t), enCok: Math.round(say(g.temperature_2m_max?.[i]) ?? t), yagis: say(g.precipitation_probability_max?.[i]) ?? 0 })),
+	};
+}
+
+/* ---- Otobüs: EGO Ankara (belgesiz servis). Canlı araç ile tarife ayrı tutulur. ---- */
+export interface Arac { plaka: string; varis: number; durak: number | null }
+export interface Pano { ad: string; araclar: Arac[]; tarife: string }
+const EGO = 'https://egocptsrvand.ego.gov.tr/';
+export const hatUrl = (hat: string, durak: string): string => `${EGO}mblSrv14/service.asp?FNC=Otobus&VER=3.1.0&LAN=tr&HAT=${encodeURIComponent(hat)}&DURAK=${encodeURIComponent(durak)}`;
+export const durakUrl = (durak: string): string => `${EGO}hibrit/action.asp?FNC=Durak&KOD=${encodeURIComponent(durak)}`;
+export const hatlarUrl = (durak: string): string => `${EGO}hibrit/action.asp?FNC=DuraktanGecenHatlar&KOD=${encodeURIComponent(durak)}`;
+const baslik = (s: unknown): string => yaz(s).toLocaleLowerCase('tr').replace(/(^|[\s\-/(.,])(\p{L})/gu, (_, a: string, b: string) => a + b.toLocaleUpperCase('tr'));
+const tablo = (metin: string): any[] | null => { const d = js(metin); return Array.isArray(d?.table) && !(d.table.length === 0 && yaz(d.status).toUpperCase() === 'FALSE') ? d.table : null; };
+export function panoOku(metin: string, simdi: number): Pano | null {
+	const t = tablo(metin);
+	if (!t) return null;
+	const o: Pano = { ad: '', araclar: [], tarife: '' };
+	for (const r of t) {
+		const id = yaz(r?.plaka_no) || (yaz(r?.arac_no) === '-' ? '' : yaz(r?.arac_no)), s = say(r?.saniye), a = say(r?.durak_sira_no), b = say(r?.secili_durak_sira_no), uzak = a !== null && b !== null ? b - a : null;
+		o.ad ||= baslik(r?.hat_ad);
+		if (!id) { const m = /(\d{1,2}):(\d{2})/.exec(yaz(r?.sure)); if (m && !o.tarife) o.tarife = m[1]!.padStart(2, '0') + ':' + m[2]; }
+		else if (s !== null && s >= 0 && s < 21600 && yaz(r.durum) !== 'gecti' && !(uzak !== null && uzak < 0)) o.araclar.push({ plaka: id, varis: simdi + s * 1000, durak: uzak });
+	}
+	o.araclar.sort((x, y) => x.varis - y.varis);
+	return o;
+}
+export const durakAdi = (metin: string): string | null => { const t = tablo(metin); return t ? baslik(t[0]?.ad) : null; };
+export const hatlar = (metin: string): { kod: string; ad: string }[] | null => tablo(metin)?.filter((r) => yaz(r?.kod) && !/METRO|ANKARAY|BANL/.test(yaz(r?.tur))).map((r) => ({ kod: yaz(r.kod), ad: baslik(r.ad) })) ?? null;
+/** Sorma aralığı (ms): araç yakınken sık, hata olunca giderek seyrek. */
+export function aralik(varis: number, simdi: number, hata: number): number {
+	if (hata) return Math.min(300, 20 * 2 ** (Math.min(hata, 5) - 1)) * 1000;
+	const dk = varis ? (varis - simdi) / 60000 : 99;
+	return (varis ? (dk < 6 ? 20 : dk < 16 ? 30 : 60) : 90) * 1000;
+}
+
+/* ---- Döviz: TCMB ---- */
+export interface Kur { tarih: string; tl: Record<string, number> }
+export const KUR_URL = 'https://www.tcmb.gov.tr/kurlar/today.xml', ONS_URL = 'https://api.gold-api.com/price/XAU';
+export function kurOku(xml: string): Kur | null {
+	const tl: Record<string, number> = { TRY: 1 };
+	for (const m of xml.matchAll(/<Currency\b[^>]*\bCurrencyCode="([A-Z]{3})"[^>]*>([\s\S]*?)<\/Currency>/g)) {
+		const al = (ad: string): number => Number(new RegExp(`<${ad}>\\s*([\\d.]+)\\s*</${ad}>`).exec(m[2]!)?.[1] ?? NaN), f = al('ForexSelling'), a = al('ForexBuying'), v = (f > 0 ? f : a) / (al('Unit') || 1);
+		if (v > 0) tl[m[1]!] = v;
+	}
+	return tl.USD ? { tarih: /\bTarih="([\d.]+)"/.exec(xml)?.[1] ?? '', tl } : null;
+}
+export const gramAltin = (metin: string, dolar: number): number | null => { const p = say(js(metin)?.price); return p && p > 0 ? (p / 31.1034768) * dolar : null; };
+
+/* ---- Haber: RSS ---- */
+export interface Haber { baslik: string; link: string; zaman: number; kaynak: string }
+const HTML: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+const coz = (s: string): string => s.replace(/&(#x[\da-f]+|#\d+|\w+);/gi, (h, k: string) => { if (k[0] !== '#') return HTML[k.toLowerCase()] ?? h; const n = /^#x/i.test(k) ? parseInt(k.slice(2), 16) : Number(k.slice(1)); return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : ''; });
+const duz = (s: string): string => { const c = /^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/.exec(s)?.[1]; return coz(coz(c ?? s).replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim(); };
+export function haberOku(xml: string, kaynak: string): Haber[] {
+	const o: Haber[] = [];
+	for (const m of xml.matchAll(/<(item|entry)\b[^>]*>([\s\S]*?)<\/\1>/g)) {
+		const g = m[2]!, al = (ad: string): string => duz(new RegExp(`<${ad}\\b[^>]*>([\\s\\S]*?)</${ad}>`).exec(g)?.[1] ?? '');
+		const link = adres(al('link') || coz(/<link\b[^>]*\bhref="([^"]+)"/.exec(g)?.[1] ?? '')), b = al('title'), z = Date.parse(al('pubDate') || al('updated') || al('published'));
+		if (b && link) o.push({ baslik: b, link, zaman: Number.isFinite(z) ? z : 0, kaynak });
+	}
+	return o;
+}
+/** Kaynakları birleştirir: yeniden eskiye, aynı başlık bir kez. */
+export function harmanla(l: Haber[][], en = 10): Haber[] {
+	const g = new Set<string>();
+	return l.flat().sort((a, b) => b.zaman - a.zaman).filter((h) => { const k = h.baslik.toLocaleLowerCase('tr').replace(/[^\p{L}\d]/gu, ''); return g.has(k) ? false : (g.add(k), true); }).slice(0, en);
+}
+
+/* ---- Maç: ESPN ---- */
+export interface Mac { id: string; lig: string; ligAd: string; zaman: number; durum: 'once' | 'canli' | 'bitti'; dakika: string; ev: Takim; dep: Takim; link: string }
+export interface Takim { ad: string; kisa: string; gol: string; renk: string; renk2: string }
+const ymd = (d: Date): string => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+export const macUrl = (lig: string, gun: Date): string => `https://site.api.espn.com/apis/site/v2/sports/soccer/${encodeURIComponent(lig)}/scoreboard?dates=${ymd(gun)}&limit=300`;
+export function macOku(metin: string, lig: string): Mac[] | null {
+	const d = js(metin);
+	if (!Array.isArray(d?.events)) return null;
+	const ligAd = yaz(d.leagues?.[0]?.name) || lig, renk = (s: unknown, y: string): string => (/^[\da-f]{6}$/i.test(yaz(s)) ? '#' + yaz(s) : y);
+	return d.events.flatMap((e: any): Mac[] => {
+		const c = e?.competitions?.[0], y = (w: string): any => dizi(c?.competitors).find((x) => x?.homeAway === w), ev = y('home'), dep = y('away'), st = e?.status?.type?.state;
+		if (!ev || !dep) return [];
+		const tk = (x: any): Takim => ({ ad: yaz(x.team?.shortDisplayName) || yaz(x.team?.displayName), kisa: yaz(x.team?.abbreviation).slice(0, 3), gol: st === 'pre' ? '' : yaz(x.score), renk: renk(x.team?.color, '#3a4a6b'), renk2: renk(x.team?.alternateColor, '#ffffff') });
+		return [{ id: yaz(e.id), lig, ligAd, zaman: Date.parse(yaz(e.date)) || 0, durum: st === 'in' ? 'canli' : st === 'post' ? 'bitti' : 'once', dakika: yaz(e.status?.type?.shortDetail) || yaz(e.status?.displayClock), ev: tk(ev), dep: tk(dep), link: adres(yaz(dizi(e.links)[0]?.href)) }];
+	});
+}
+
+/* ---- Sözlük: TDK ---- */
+export const sozlukUrl = (k: string): string => `https://sozluk.gov.tr/gts?ara=${encodeURIComponent(k.trim().toLocaleLowerCase('tr'))}`;
+export function sozlukOku(metin: string): { kelime: string; anlamlar: string[] } | null {
+	const d = js(metin);
+	if (!Array.isArray(d) || !d.length) return null;
+	const anlamlar = d.flatMap((m: any) => dizi(m?.anlamlarListe).map((a) => yaz(a?.anlam))).filter(Boolean);
+	return anlamlar.length ? { kelime: yaz(d[0].madde), anlamlar } : null;
+}

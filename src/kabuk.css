@@ -1,0 +1,3 @@
+/* Bu görünümde Obsidian'ın üst başlığı gizlenir. */
+.workspace-leaf-content[data-type="pocket-home"] > .view-header { display: none; }
+.workspace-leaf-content[data-type="pocket-home"] > .view-content { padding: 0; }

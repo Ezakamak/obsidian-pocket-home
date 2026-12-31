@@ -1,0 +1,35 @@
+export type Dil = 'oto' | 'tr' | 'en';
+export interface Ayar {
+	surum: 1; dil: Dil; acilista: boolean;
+	konum: { ad: string; en: number; boy: number } | null;
+	birim: string; aliskanliklar: string[]; araclar: string[]; yerlesim: [string, 's' | 'w' | 'b'][];
+	otobus: { durak: string; hatlar: string[]; yurume: number };
+	ligler: string[]; haber: { ad: string; url: string }[];
+	gelenKutusu: string; dersNotlari: string; hataKlasoru: string; albumKoku: string; butce: number;
+	/** Tekrar kutuları: kart sorusu -> { kutu, sonraki gün }. */
+	kartlar: Record<string, { k: number; g: string }>;
+	/** Araçların kendi verisi; araç kimliği -> düz JSON. */
+	veri: Record<string, unknown>;
+}
+export const VARSAYILAN: Ayar = {
+	surum: 1, dil: 'oto', acilista: false, konum: null, birim: 'TL', aliskanliklar: [], araclar: [], yerlesim: [['hava', 'w'], ['is', 'w'], ['kls', 'w'], ['haber', 'w'], ['not', 's'], ['yb', 's']],
+	otobus: { durak: '', hatlar: [], yurume: 5 }, ligler: [], haber: [], gelenKutusu: '', dersNotlari: '', hataKlasoru: '', albumKoku: 'Albümler', butce: 0, kartlar: {}, veri: {},
+};
+const nesne = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+/** Kayıtlı veriyi varsayılanla birleştirir; türü tutmayan alan varsayılana döner, bozuk dosya eklentiyi açılmaz yapmaz. */
+export function ayarOku(ham: unknown): Ayar {
+	const o = structuredClone(VARSAYILAN), h = nesne(ham) ? ham : {}, m = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+	if (h.dil === 'tr' || h.dil === 'en') o.dil = h.dil;
+	for (const k of ['birim', 'gelenKutusu', 'dersNotlari', 'hataKlasoru', 'albumKoku'] as const) if (typeof h[k] === 'string') o[k] = h[k];
+	o.acilista = h.acilista === true;
+	if (typeof h.butce === 'number' && h.butce >= 0) o.butce = h.butce;
+	const k = h.konum;
+	if (nesne(k) && typeof k.en === 'number' && typeof k.boy === 'number' && Math.abs(k.en) <= 90 && Math.abs(k.boy) <= 180) o.konum = { ad: typeof k.ad === 'string' ? k.ad : '', en: k.en, boy: k.boy };
+	for (const a of ['aliskanliklar', 'araclar', 'ligler'] as const) if (Array.isArray(h[a])) o[a] = [...new Set(m(h[a]))];
+	if (Array.isArray(h.yerlesim)) { const g = new Set<string>(); o.yerlesim = h.yerlesim.filter((x): x is [string, 's' | 'w' | 'b'] => Array.isArray(x) && typeof x[0] === 'string' && ['s', 'w', 'b'].includes(x[1]) && !g.has(x[0]) && !!g.add(x[0])); }
+	if (nesne(h.otobus)) o.otobus = { durak: typeof h.otobus.durak === 'string' ? h.otobus.durak : '', hatlar: m(h.otobus.hatlar), yurume: typeof h.otobus.yurume === 'number' ? Math.max(0, Math.min(60, h.otobus.yurume)) : 5 };
+	if (Array.isArray(h.haber)) o.haber = h.haber.filter((x): x is { ad: string; url: string } => nesne(x) && typeof x.ad === 'string' && typeof x.url === 'string' && /^https:\/\//.test(x.url));
+	if (nesne(h.kartlar)) for (const [s, v] of Object.entries(h.kartlar)) if (nesne(v) && typeof v.k === 'number' && typeof v.g === 'string') o.kartlar[s] = { k: v.k, g: v.g };
+	if (nesne(h.veri)) o.veri = h.veri;
+	return o;
+}

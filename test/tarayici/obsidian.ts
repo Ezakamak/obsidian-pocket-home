@@ -1,0 +1,34 @@
+/* Deneme için küçük bir Obsidian: bellekteki kasa ve ekranın kullandığı uçlar. */
+import moment_ from 'moment';
+export const moment = moment_;
+export const normalizePath = (p: string) => p.replace(/\\/g, '/').replace(/\/+/g, '/').replace(/^\/|\/$/g, '') || '/';
+export class TFolder { children: any[] = []; parent: any = null; constructor(public path: string) {} get name() { return this.path.split('/').pop()!; } }
+export class TFile { parent: any = null; stat = { ctime: Date.now(), mtime: Date.now(), size: 0 }; constructor(public path: string) {} get name() { return this.path.split('/').pop()!; } get extension() { return this.name.split('.').pop()!; } get basename() { return this.name.replace(/\.[^.]+$/, ''); } }
+class Olay { l: Record<string, any[]> = {}; on(n: string, f: any) { (this.l[n] ??= []).push(f); return { n, f }; } trigger(n: string, ...a: any[]) { (this.l[n] ?? []).forEach((f) => f(...a)); } }
+export class Vault extends Olay {
+	m = new Map<string, any>([['/', new TFolder('/')]]); d = new Map<string, string>();
+	getRoot() { return this.m.get('/'); }
+	getAbstractFileByPath(p: string) { return this.m.get(p) ?? null; }
+	getFileByPath(p: string) { const f = this.m.get(p); return f instanceof TFile ? f : null; }
+	getFolderByPath(p: string) { const f = this.m.get(p); return f instanceof TFolder ? f : null; }
+	getMarkdownFiles() { return [...this.m.values()].filter((f) => f instanceof TFile && f.extension === 'md'); }
+	getResourcePath(f: TFile) { return 'resim/w_folder.webp?' + encodeURIComponent(f.path); }
+	private ko(f: any) { const u = f.path.split('/').slice(0, -1).join('/') || '/'; const p = this.m.get(u); if (!p) throw Error('üst klasör yok: ' + u); f.parent = p; p.children.push(f); this.m.set(f.path, f); }
+	async createFolder(p: string) { if (this.m.has(p)) throw Error('Folder already exists.'); this.ko(new TFolder(p)); }
+	async create(p: string, s: string) { await 0; if (this.m.has(p)) throw Error('File already exists.'); const f = new TFile(p); this.ko(f); this.d.set(p, s); this.trigger('create', f); return f; }
+	async cachedRead(f: TFile) { return this.d.get(f.path) ?? ''; }
+	async process(f: TFile, is: (s: string) => string) { const y = is(this.d.get(f.path)!); this.d.set(f.path, y); f.stat.mtime = Date.now(); this.trigger('modify', f); return y; }
+}
+export const app: any = { vault: new Vault(), metadataCache: Object.assign(new Olay(), { getFileCache(f: TFile) { const m = /^---\n([\s\S]*?)\n---/.exec(app.vault.d.get(f.path) ?? ''); return { frontmatter: m ? Object.fromEntries(m[1]!.split('\n').map((x) => { const [k, ...v] = x.split(':'); const s = v.join(':').trim(); return [k, /^\d+$/.test(s) ? +s : s]; })) : undefined }; }, getFirstLinkpathDest: () => null }),
+	fileManager: { async processFrontMatter(f: TFile, is: any) { await app.vault.process(f, (s: string) => { const m = /^---\n([\s\S]*?)\n---\n?/.exec(s), o: any = app.metadataCache.getFileCache(f).frontmatter ?? {}; is(o); return `---\n${Object.entries(o).map(([k, v]) => `${k}: ${v}`).join('\n')}\n---\n` + (m ? s.slice(m[0].length) : s); }); } },
+	internalPlugins: { getPluginById: () => ({ instance: { options: { folder: 'Günlük', format: 'YYYY-MM-DD' } } }) },
+	workspace: Object.assign(new Olay(), { acilan: [] as string[], yaprak: null as any, activeLeaf: null, onLayoutReady: (f: any) => f(), getLeavesOfType() { return app.workspace.yaprak ? [app.workspace.yaprak] : []; }, async revealLeaf() {}, getLeaf() { const y: any = { async openFile(f: TFile) { app.workspace.acilan.push(f.path); }, async setViewState({ type }: any) { app.workspace.yaprak = y; y.view = (globalThis as any).KAYIT[type](y); await y.view.onOpen(); } }; return y; } }) };
+export class ItemView { containerEl = document.querySelector('#yaprak') as HTMLElement; contentEl = document.querySelector('#icerik') as HTMLElement; app = app; constructor(public leaf: any) {} }
+export class Notice { constructor(m: string) { ((globalThis as any).BILDIRIM ??= []).push(m); } }
+export class Plugin { app = app; manifest = { id: 'pocket-home' }; async loadData() { return (globalThis as any).VERI; } async saveData(d: any) { (globalThis as any).VERI = JSON.parse(JSON.stringify(d)); } registerView(t: string, f: any) { ((globalThis as any).KAYIT ??= {})[t] = f; } addRibbonIcon() {} addCommand() {} addSettingTab(s: any) { (globalThis as any).SEKME = s; } registerEvent() {} registerInterval() {} registerDomEvent() {} }
+export class PluginSettingTab { containerEl = document.createElement('div'); constructor(public app: any, public p: any) {} }
+class Oge { constructor(public el: HTMLElement) {} setPlaceholder() { return this; } setValue(v: any) { (this.el as any).value = v; return this; } onChange(f: any) { this.el.oninput = () => f((this.el as any).value); return this; } setButtonText(t: string) { this.el.textContent = t; return this; } onClick(f: any) { this.el.onclick = f; return this; } setIcon() { return this; } setTooltip() { return this; } }
+export class Setting { el = document.createElement('div'); constructor(c: HTMLElement) { c.append(this.el); } setName(s: string) { this.el.dataset.ad = s; return this; } setDesc() { return this; } setHeading() { return this; } private ek(t: string, f: any) { const e = document.createElement(t); this.el.append(e); f(new Oge(e)); return this; } addText(f: any) { return this.ek('input', f); } addToggle(f: any) { return this.ek('input', f); } addButton(f: any) { return this.ek('button', f); } addExtraButton(f: any) { return this.ek('button', f); } }
+export const debounce = (f: any, n: number) => { let t: any; return (...a: any[]) => { clearTimeout(t); t = setTimeout(() => f(...a), n); }; };
+export async function requestUrl({ url }: { url: string }) { ((globalThis as any).ISTEK ??= []).push(url); const y = (globalThis as any).CEVAP?.(url); return y === undefined ? { status: 503, text: '' } : { status: 200, text: typeof y === 'string' ? y : JSON.stringify(y) }; }
+const p = HTMLElement.prototype as any; p.empty = function () { this.replaceChildren(); }; p.addClass = function (...c: string[]) { this.classList.add(...c); }; p.createEl = function (t: string, o: any = {}) { const e = document.createElement(t); if (o.cls) e.className = o.cls; if (o.text) e.textContent = o.text; this.append(e); return e; }; p.createDiv = function (o: any) { return this.createEl('div', o); };

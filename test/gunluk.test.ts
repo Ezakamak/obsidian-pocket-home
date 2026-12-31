@@ -1,0 +1,48 @@
+import test from 'node:test';
+import eq from 'node:assert/strict';
+import { TR, ekle, gorevSatiri, harcamaSatiri, isaretle, kartlar, oku, sayi, sil } from '../src/veri/gunluk.ts';
+
+const NOT = `---\nmood: 4\n# yorum: başlık değil\n---\n# Bugün\n\nSerbest yazı.\n\n## Plan\n- [ ] 9:05 Ekmek al\n- [x] Fizik testi\n- [-] iptal\n\n### Alt\n- [ ] alt iş\n\n## Harcama\n- Market: 1.250,50 TL\n- Not: yarın öde\n\n\`\`\`\n- [ ] kod\n## Plan\n\`\`\`\n`;
+test('günü okur', () => {
+	const g = oku(NOT, TR);
+	eq.deepEqual(g.gorevler.map((x) => [x.saat, x.metin, x.bitti]), [['09:05', 'Ekmek al', false], ['', 'Fizik testi', true], ['', 'alt iş', false]]);
+	eq.deepEqual(g.harcamalar.map((x) => [x.ad, x.tutar]), [['Market', 1250.5]]);
+});
+test('sayılar', () => {
+	for (const [a, b] of [['1.250,50', 1250.5], ['1,250.50', 1250.5], ['12,5', 12.5], ['12.5', 12.5], ['1.250', 1250], ['45', 45]] as const) eq.equal(sayi(a), b, a);
+	eq.ok(Number.isNaN(sayi('1.2.3')));
+});
+test('ekleme başka satırı bozmaz', () => {
+	const y = ekle(NOT, 'Plan', gorevSatiri('Su  al\nhemen', '18:00'));
+	const once = NOT.split('\n'), sonra = y.split('\n');
+	const i = sonra.indexOf('- [ ] 18:00 Su al hemen');
+	eq.equal(sonra[i - 1], '- [-] iptal');
+	sonra.splice(i, 1);
+	eq.deepEqual(sonra, once);
+	eq.equal(oku(y, TR).gorevler.find((x) => x.saat === '18:00')?.metin, 'Su al hemen');
+});
+test('başlık yoksa açar', () => {
+	eq.equal(ekle('', 'Plan', '- [ ] a'), '## Plan\n- [ ] a\n');
+	eq.equal(ekle('yazı\n', 'Plan', '- [ ] a'), 'yazı\n\n## Plan\n- [ ] a\n');
+	eq.equal(ekle('## Plan', 'Plan', '- [ ] a'), '## Plan\n- [ ] a\n');
+	eq.equal(ekle('## Plan\n## Son\n', 'Plan', '- [ ] a'), '## Plan\n- [ ] a\n\n## Son\n');
+});
+test('windows satır sonu korunur', () => {
+	eq.equal(ekle('## Plan\r\n- [ ] a\r\n', 'Plan', '- [ ] b'), '## Plan\r\n- [ ] a\r\n- [ ] b\r\n');
+	const m = '## Plan\r\n- [ ] a\r\n', g = oku(m, TR).gorevler[0]!;
+	eq.equal(isaretle(m, g, true), '## Plan\r\n- [x] a\r\n');
+});
+test('işaretleme kayan satırı bulur, belirsizse yazmaz', () => {
+	const g = oku(NOT, TR).gorevler[0]!;
+	eq.match(isaretle('yeni\n' + NOT, g, true)!, /- \[x\] 9:05 Ekmek al/);
+	eq.equal(isaretle('başka', g, true), null);
+	eq.equal(isaretle('x\n- [ ] a\n- [ ] a', { satir: 0, ham: '- [ ] a' }, true), null);
+	eq.ok(!sil(NOT, g)!.includes('Ekmek'));
+});
+test('harcama gidiş dönüş', () => {
+	const m = ekle('', TR.harcama, harcamaSatiri('Çay: demli', 1250.5));
+	eq.deepEqual(oku(m, TR).harcamalar.map((x) => [x.ad, x.tutar]), [['Çay demli', 1250.5]]);
+});
+test('kartlar', () => {
+	eq.deepEqual(kartlar('a :: b\n- soru iki :: cevap\nstd::vector\n```\nx :: y\n```'), [{ soru: 'a', cevap: 'b' }, { soru: 'soru iki', cevap: 'cevap' }]);
+});
