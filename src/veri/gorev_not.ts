@@ -50,10 +50,18 @@ export function taskNotes(f: Ozellik, ad: string, a: TnAyar): NotIsi | null {
 	const o = yaziya(f[k.priority]), w = a.oncelik.find((x) => x[0] === o)?.[1], oncelik = /^(highest|urgent|critical)$/i.test(o) ? 3 : /^high$/i.test(o) || (w !== undefined && a.oncelik.length > 2 && w >= Math.max(...a.oncelik.map((x) => x[1]))) ? 2 : 0;
 	return { tur: 'not', metin: metne(f[k.title]) || ad, durum: bitti ? 'bitti' : 'acik', gunler, s: '', b: '', gec: g || son || plan, oncelik, tekrar };
 }
-/** Özellikleri yerinde değiştirir. Eklentinin kendisi gibi: ilk "tamamlandı" durumu ve tamamlanma günü; geri alınca gün silinir. false: not artık görev değil ya da yineleniyor, yazılmadı. */
-export function tnIsaretle(f: Ozellik, a: TnAyar, ok: boolean, bugun: string): boolean {
+/** İşaretlemenin değiştirdiği iki özellik: durum ve tamamlanma günü. Yoksa undefined. */
+export type TnIz = [durum: unknown, gun: unknown];
+export const tnIz = (f: Ozellik, a: TnAyar): TnIz => [f[a.alanlar.status], f[a.alanlar.completedDate]];
+/** Özellikleri yerinde değiştirir. Eklentinin kendisi gibi: ilk "tamamlandı" durumu ve tamamlanma günü; geri alınca gün silinir. geri: bu oturumda değiştirilmeden önceki hâli, istenen duruma uyuyorsa o konur.
+ *  false: not artık görev değil ya da yineleniyor, yazılmadı. */
+export function tnIsaretle(f: Ozellik, a: TnAyar, ok: boolean, bugun: string, geri?: TnIz): boolean {
 	const k = a.alanlar, v = taskNotes(f, '', a), d = ok ? a.bitti[0]! : a.acik;
 	if (!v || v.tekrar) return false;
+	if (geri) {
+		[k.status, k.completedDate].forEach((x, i) => { if (geri[i] === undefined) delete f[x]; else f[x] = geri[i]; });
+		if ((taskNotes(f, '', a)?.durum === 'bitti') === ok) return true;
+	}
 	f[k.status] = /^(true|false)$/i.test(d) ? d.toLowerCase() === 'true' : d;
 	if (ok) f[k.completedDate] = bugun; else delete f[k.completedDate];
 	return true;

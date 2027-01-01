@@ -11,6 +11,11 @@ test('günü okur', () => {
 	eq.deepEqual(isler(NOT).map((x) => [x.saat, x.metin, x.bitti]), [['09:05', 'Ekmek al', false], ['', 'Fizik testi', true], ['', 'alt iş', false]]);
 	eq.deepEqual(g.harcamalar.map((x) => [x.ad, x.tutar]), [['Market', 1250.5]]);
 });
+test('alışkanlık ve harcama başlığındaki onay kutusu ancak tarihi varsa görevdir', () => {
+	const g = oku('## Alışkanlık\n- [ ] Vitamin 📅 2027-01-07\n- [x] Spor\n## Harcama\n- [ ] Kirayı yatır 📅 2027-01-08\n- Market: 50 TL\n## Plan\n- [ ] a\n', TR);
+	eq.deepEqual(g.kutular, [{ satir: 1, ham: '- [ ] Vitamin 📅 2027-01-07', tarihli: true }, { satir: 4, ham: '- [ ] Kirayı yatır 📅 2027-01-08', tarihli: true }, { satir: 7, ham: '- [ ] a' }]);
+	eq.deepEqual([g.aliskanliklar.map((x) => x.bitti), g.harcamalar.length], [[false, true], 1]);
+});
 test('sayılar', () => {
 	for (const [a, b] of [['1.250,50', 1250.5], ['1,250.50', 1250.5], ['12,5', 12.5], ['12.5', 12.5], ['1.250', 1250], ['45', 45]] as const) eq.equal(sayi(a), b, a);
 	eq.ok(Number.isNaN(sayi('1.2.3')));

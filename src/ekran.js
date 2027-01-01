@@ -194,8 +194,8 @@ const cls=()=>{c.classList.toggle('gz',v.gizli||c.classList.contains('yt'));c.cl
 const toast=t=>{$('.ts',c)?.remove();const e=doc.createElement('div');e.className='ts';e.setAttribute('role','status');e.textContent=t;c.append(e);window.setTimeout(()=>e.remove(),2000)};
 /* Kart, sayfaya dönüşerek açılır */
 let from=null;const morph=(r,rev)=>{if(calm.matches||!r)return null;const f=cs.getBoundingClientRect(),k={transform:`translate(${r.left+r.width/2-f.left-f.width/2}px,${r.top+r.height/2-f.top-f.height/2}px) scale(${r.width/f.width},${r.height/f.height})`,opacity:.2,visibility:'visible'},z={transform:'none',opacity:1,visibility:'visible'};return cs.animate(rev?[z,k]:[k,z],{duration:rev?260:460,easing:rev?'ease-in':'cubic-bezier(.2,1.1,.3,1)'})};
-const go=(m,el)=>{if(m.startsWith('arac:')){S.tool=TOOL[m.slice(5)]?m.slice(5):'';m='arac'}else if(m==='arac')S.tool='';const was=sec;const r=el&&el.getBoundingClientRect();from=el?.closest('.wd')?.dataset.k||null;open=false;sec=m;if(m!=='not'||el?.dataset.m==='not'){S.dir=''}S.eg=m==='ekle'?el?.dataset.gun||'':'';if(m==='plan'&&!S.ayg)S.day=S.day<key(0)||S.day>key(6)?key(0):S.day;ci.dataset.t=m==='arac'?S.tool||'arac':m;bas(ci,V[m]());ci.scrollTop=0;fill();cls();if(!was)morph(r);if(m==='ekle')$('#qe',c)?.focus()};
-const shut=()=>{const el=from&&$(`.wd[data-k="${from}"]`,c);morph(el?.getBoundingClientRect(),true);sec=null;if(lastT){X.leave();CN.ayril(lastT);lastT=''}S.qe='';cls();paint()};
+const go=(m,el)=>{if(m.startsWith('arac:')){S.tool=TOOL[m.slice(5)]?m.slice(5):'';m='arac'}else if(m==='arac')S.tool='';const was=sec;const r=el&&el.getBoundingClientRect();from=el?.closest('.wd')?.dataset.k||null;open=false;sec=m;if(m!=='plan')S.gch=0;if(m!=='not'||el?.dataset.m==='not'){S.dir=''}S.eg=m==='ekle'?el?.dataset.gun||'':'';if(m==='plan'&&!S.ayg)S.day=S.day<key(0)||S.day>key(6)?key(0):S.day;ci.dataset.t=m==='arac'?S.tool||'arac':m;bas(ci,V[m]());ci.scrollTop=0;fill();cls();if(!was)morph(r);if(m==='ekle')$('#qe',c)?.focus()};
+const shut=()=>{const el=from&&$(`.wd[data-k="${from}"]`,c);morph(el?.getBoundingClientRect(),true);sec=null;if(lastT){X.leave();CN.ayril(lastT);lastT=''}S.qe='';S.gch=0;cls();paint()};
 /* menü: bas, kaydır, bırak */
 let press=null;const near=e=>{if(Math.hypot(e.clientX-press.x,e.clientY-press.y)<40)return null;let b=null,bd=46;$$('.pt',c).forEach(p=>{const r=p.getBoundingClientRect(),d=Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2);if(d<bd){bd=d;b=p}});return b};
 const tapOrb=()=>{if(ed){ed=false;save();paint()}else if(sec)shut();else{open=!open;cls()}};
@@ -247,7 +247,7 @@ c.addEventListener('click',e=>{if(zo&&e.target.closest('.zo')&&!e.target.closest
  else if(ed&&gr.contains(b))return;
  else if(d.done||d.isac){/* liste arada değiştiyse dokunulan iş artık yoktur: yenisi çizilir, başka iş işaretlenmez */const n=+(d.done||d.isac),t=S.t.find(t=>t.id===n)||gecik(n);if(!t)paint();else if(d.isac)void N.gorevAc(t);else{const ok=!t.ok;void N.gorev(t,ok).then(o=>{if(o&&ok)toast(_t('Bitti: ')+t.t)})}}
  else if('gck' in d){S.d.gck=S.d.gck?0:1;N.aracVeri(S.d);paint()}
- else if('gch' in d){S.gch=S.gch?0:1;paint()}
+ else if(d.gch){S.gch=+d.gch;paint()}
  else if(d.hab!==undefined)X.view.isaret(+d.hab);
  else if(d.mood)X.view.ruh(+d.mood);
  else if(d.wk){S.walk=Math.min(20,Math.max(1,S.walk+ +d.wk));N.yurume(S.walk);paint()}

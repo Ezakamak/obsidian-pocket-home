@@ -6,8 +6,9 @@
 import { type App, type CachedMetadata, type EventRef, TFile, moment as m_, normalizePath } from 'obsidian';
 import type { Ayar } from './ayar.ts';
 import type { Kasa } from './kasa.ts';
-import { type Durum, type GorevKurali, type IsGunu, type Pano, VARSAYILAN, acikMi, degistir, duzIsaret, gorevCoz, gunMu, gunleri, panoAyari, panoKur, saatMi, satirlar, tasksIsaret } from './veri/gorev.ts';
-import { type TnAyar, fcKlasorleri, fullCalendar, taskNotes, tnAyari, tnIsaretle } from './veri/gorev_not.ts';
+import { type Durum, type GorevKurali, type IsGunu, type Pano, VARSAYILAN, acikMi, degistir, duzIsaret, gorevCoz, gunMu, gunleri, panoAyari, panoKur, saatMi, satirlar, tasksGorur, tasksIsaret } from './veri/gorev.ts';
+import { type TnAyar, type TnIz, fcKlasorleri, fullCalendar, taskNotes, tnAyari, tnIsaretle, tnIz } from './veri/gorev_not.ts';
+import { GUNLU } from './veri/gunluk.ts';
 import { alan, dizi, yaziya } from './veri/json.ts';
 
 const moment = m_ as unknown as (d?: string | Date, f?: string, kesin?: boolean) => { format(f: string): string; isValid(): boolean };
@@ -17,7 +18,7 @@ export interface Is { yol: string; not: string; tur: 'satir' | 'not' | 'etkinlik
 export type Sonuc = 'tamam' | 'kayip' | 'tekrar';
 interface Kural { gorev: GorevKurali; tasks: { tarih: boolean; dataview: boolean }; kanban: Record<string, string>; tn: TnAyar | null; fc: string[]; sablon: string[]; sablonNot: string; atla: string[] }
 
-const TASKS = 'obsidian-tasks-plugin', BOS: Is[] = [], GUNLU = /\d{4}-\d{2}-\d{2}/;
+const TASKS = 'obsidian-tasks-plugin', BOS: Is[] = [];
 const TIP: Record<string, Durum> = { TODO: 'acik', IN_PROGRESS: 'suren', ON_HOLD: 'acik', DONE: 'bitti', CANCELLED: 'iptal', NON_TASK: 'degil' };
 const KANBAN = ['date-trigger', 'time-trigger', 'date-format', 'time-format'] as const;
 const klasor = (s: string): string => { const k = normalizePath(s.trim()); return s.trim() && k !== '/' ? k + '/' : ''; };
@@ -37,6 +38,9 @@ export class Dizin {
 	private basladi = false;
 	private suren = false;
 	private tur = 0;
+	/** Bu oturumda işaretlenenlerin önceki hâli. Satırda anahtar yol ve yazılan satır, görev notunda yol. */
+	private geriSatir = new Map<string, { eski: string; t: number }>();
+	private geriNot = new Map<string, { eski: TnIz; yeni: TnIz; t: number }>();
 	/** Kural değişince artar; çözülmüş günlük notlar buna göre yenilenir. */
 	surum = 0;
 	constructor(private app: App, private ayar: () => Ayar, private kasa: Kasa, private haber: () => void) {}
@@ -165,13 +169,12 @@ export class Dizin {
 			if (n) o.push({ yol: f.path, not: f.basename, satir: -1, ham: '', bag: '', ...n });
 		}
 		if (!metin || (no && !no.length)) return o;
-		const pano = !!fm?.['kanban-plugin'], p = pano ? this.pano(metin) : undefined, ozel = !!p, gunluk = k.gorev.suzgec !== '' && this.kasa.gunu(f.path) !== '', kendi = new Set(o.flatMap((x) => x.gunler.map((g) => g.g)));
+		const pano = !!fm?.['kanban-plugin'], p = pano ? this.pano(metin) : undefined, ozel = !!p, gunluk = k.gorev.suzgec !== '' && this.kasa.gunu(f.path) !== '';
 		for (const s of satirlar(metin, no, pano)) {
 			if (!ozel && !GUNLU.test(s.ham)) continue;
 			if (k.gorev.suzgec && !gunluk && !s.ham.includes(k.gorev.suzgec)) continue;
 			const x = this.satirdan(f.path, f.basename, s, p);
-			/* notun kendisi o gün zaten listede: aynı nottaki satır ikinci kez yazılmaz */
-			if (x?.gunler.length) { if (kendi.size) { x.gunler = x.gunler.filter((g) => !kendi.has(g.g)); if (!x.gunler.length) continue; } o.push(x); }
+			if (x?.gunler.length) o.push(x);
 		}
 		return o.length ? o : BOS;
 	}
@@ -195,31 +198,38 @@ export class Dizin {
 	/** İşaretler ya da geri alır. Yalnız o satır, görev notunda yalnız iki özellik değişir. */
 	async isaretle(x: Is, ok: boolean): Promise<Sonuc> {
 		await this.hazirla(true);
-		const k = this.kural, bugun = bugunu();
+		/* İşareti kaldırmak önceki hâli geri getirir ([/], "in-progress"). Yeniden koymak ancak hemen ardındansa: sonradan bitirilen iş bugün biter */
+		const k = this.kural, bugun = bugunu(), geri = <T extends { t: number }>(e: T | undefined): T | undefined => (e && (!ok || Date.now() - e.t < 60000) ? e : undefined);
 		if (x.tur !== 'satir') {
 			if (x.tekrar || x.tur === 'etkinlik') return 'tekrar';
 			let oldu = false;
-			const tn = k.tn;
-			if (tn) await this.kasa.ozellik(x.yol, (f) => { oldu = tnIsaretle(f, tn, ok, bugun); });
+			const tn = k.tn, e = geri(this.geriNot.get(x.yol));
+			if (tn) await this.kasa.ozellik(x.yol, (f) => {
+				const eski = tnIz(f, tn);
+				oldu = tnIsaretle(f, tn, ok, bugun, e && JSON.stringify(e.yeni) === JSON.stringify(eski) ? e.eski : undefined);
+				if (oldu) this.geriNot.set(x.yol, { eski, yeni: tnIz(f, tn), t: Date.now() });
+			});
 			if (oldu) x.durum = ok ? 'bitti' : 'acik';
 			return oldu ? 'tamam' : 'kayip';
 		}
-		const c = gorevCoz(x.ham, k.gorev), islev = this.tasksIslevi(), bizim = !k.gorev.suzgec || x.ham.includes(k.gorev.suzgec);
-		/* Tasks yinelemeyi yalnız kendi biçiminde ve süzgecine uyan satırda görür; göremezse sonraki tarih yazılmaz */
-		if (c?.tekrar && (c.tekrar === 'reminder' || !islev || !bizim || (c.tekrar === 'dataview') !== k.tasks.dataview)) return 'tekrar';
-		let yeni = '', kaldi = false;
+		const c = gorevCoz(x.ham, k.gorev), islev = this.tasksIslevi(), bizim = tasksGorur(x.ham, k.gorev), e = geri(this.geriSatir.get(`${x.yol}\n${x.ham}`));
+		/* Tasks yinelemeyi yalnız kendi biçiminde ve tanıdığı satırda görür; göremezse sonraki tarih yazılmaz */
+		if (!e && c?.tekrar && (c.tekrar === 'reminder' || !islev || !bizim || (c.tekrar === 'dataview') !== k.tasks.dataview)) return 'tekrar';
+		let yeni = '', satir = '', kaldi = false;
 		const oldu = await this.kasa.listeYaz(x.yol, (m) => {
 			const y = degistir(m, x, (ham) => {
-				let s: string | null = null;
-				if (islev) try { s = tasksIsaret(ham, ok, k.gorev, (q) => islev(q, x.yol)); } catch (e) { console.error('Pocket Home', e); }
-				if (s !== null) return s;
-				if (c?.tekrar) { kaldi = true; return null; }
-				return duzIsaret(ham, ok, k.tasks.tarih && bizim ? bugun : '', k.tasks.dataview);
+				let s: string | null = e?.eski ?? null;
+				if (s === null && islev) try { s = tasksIsaret(ham, ok, k.gorev, (q) => islev(q, x.yol)); } catch (e) { console.error('Pocket Home', e); }
+				if (s === null && c?.tekrar) { kaldi = true; return null; }
+				return satir = s ?? duzIsaret(ham, ok, k.tasks.tarih && bizim ? bugun : '', k.tasks.dataview);
 			});
 			if (y !== null) yeni = y;
 			return y;
 		});
 		if (!oldu) return kaldi ? 'tekrar' : 'kayip';
+		/* yinelenip silinen görevden kalan satır bitmiş değildir, geri alınacak bir şey yoktur */
+		const s = satir.includes('\n') ? null : gorevCoz(satir, k.gorev);
+		if (s && (s.durum === 'bitti') === ok) this.geriSatir.set(`${x.yol}\n${satir}`, { eski: x.ham, t: Date.now() });
 		/* Obsidian'ın önbelleği birazdan yenilenir; o zamana kadar yazılan metin geçerlidir */
 		const f = this.app.vault.getFileByPath(x.yol), fc = f && this.app.metadataCache.getFileCache(f);
 		if (f && this.basladi && !this.atlanir(f, fc)) this.kayit.set(f.path, { t: f.stat.mtime, l: this.coz(f, yeni, fc, null) });

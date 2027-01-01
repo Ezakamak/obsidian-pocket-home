@@ -1,5 +1,5 @@
 /* Büyük kasa: 5000 not, 20.000 görev (4000 notta beşer tane, yarısı tarihli). Gerçek saatle, telefona benzesin diye işlemci 4 kat yavaş ve her okuma gecikmeli.
- * Ölçülen: açılış, dizinin kurulma süresi, ekranı bekleten en uzun iş, tek notun güncellenmesi, çizim. Yavaş makinede de geçsin diye sınırlar geniştir; asıl sayılar ekrana yazılır. */
+ * Ölçülen: açılış, dizinin kurulma süresi, ekranı bekleten en uzun iş, tek notun güncellenmesi, çizim, uzun geciken listesinin açılması. Yavaş makinede de geçsin diye sınırlar geniştir; asıl sayılar ekrana yazılır. */
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), K = process.cwd() + '/', T = { js: 'text/javascript', css: 'text/css', html: 'text/html', webp: 'image/webp' };
 const s = http.createServer((q, r) => { const u = q.url.split('?')[0], f = u === '/styles.css' ? K + 'styles.css' : K + 'test/cikti' + (u === '/' ? '/index.html' : u); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': T[f.split('.').pop()] || 'text/plain' }); r.end(b || ''); }); }).listen(0, async () => {
 	const b = await chromium.launch(), hata = []; let kotu = 0; setTimeout(() => { console.log('SÜRE', hata); process.exit(3); }, 90000);
@@ -23,11 +23,12 @@ const s = http.createServer((q, r) => { const u = q.url.split('?')[0], f = u ===
 			const y = O.app.workspace.yaprak.view, olc = (n, f) => { const t = performance.now(); for (let i = 0; i < n; i++) f(); return Math.round((performance.now() - t) / n * 10) / 10; };
 			const kur = olc(10, () => y.kopru.islerKur()), ciz = olc(10, () => y.yenile()), f = v.getFileByPath('K1/n1.md'), m = v.d.get(f.path).replace('Görev 1-0', 'Yeni ad'); okuma = 0;
 			v.d.set(f.path, m); ob.set(f.path, coz(m)); const tek = olc(1, () => mc.trigger('changed', f, m, ob.get(f.path))), tekOku = okuma; await bekle(1200); okuma = 0; E.dizin.basla(0); await bekle(1500); const yine = okuma;
-			E.ac('plan'); await bekle(300); return { kapali, acik, dizin, okunan, d, engel, kur, ciz, tek, tekOku, yine, gec: y.kopru.al().gec.length, satir: document.querySelectorAll('.ci .rw[data-done],.ci .isn').length };
+			E.ac('plan'); await bekle(300); const say = () => document.querySelectorAll('.ci .rw[data-done],.ci .isn').length, satir = say(), cizim = (f) => { const t = performance.now(); f(); void document.body.offsetHeight; return Math.round(performance.now() - t); };
+			const gecAc = cizim(() => document.querySelector('[data-gch]').click()); await bekle(300); const gecYine = cizim(() => y.yenile()), gecSatir = say() - satir; return { gecAc, gecYine, gecSatir, kapali, acik, dizin, okunan, d, engel, kur, ciz, tek, tekOku, yine, gec: y.kopru.al().gec.length, satir };
 		});
-		console.log(`    açılış ms, okunan not: görevler kapalı ${o.kapali}, açık ${o.acik}\n    dizin ${o.dizin} ms, ${o.okunan} okuma, ${o.d.is} tarihli görev\n    50 ms'yi geçen işler: ${o.engel.length ? o.engel.join(', ') + ' ms' : 'yok'}\n    liste kurma ${o.kur} ms, çizim ${o.ciz} ms, tek not ${o.tek} ms, geciken ${o.gec}`);
+		console.log(`    açılış ms, okunan not: görevler kapalı ${o.kapali}, açık ${o.acik}\n    dizin ${o.dizin} ms, ${o.okunan} okuma, ${o.d.is} tarihli görev\n    50 ms'yi geçen işler: ${o.engel.length ? o.engel.join(', ') + ' ms' : 'yok'}\n    liste kurma ${o.kur} ms, çizim ${o.ciz} ms, tek not ${o.tek} ms, geciken ${o.gec}\n    geciken listesini açma ${o.gecAc} ms, açıkken yenileme ${o.gecYine} ms`);
 		iyi('açılış aynı notları okur', o.acik[1], o.kapali[1]); iyi('açılış uzamaz', o.acik[0] < o.kapali[0] * 1.5 + 60); iyi('bütün görevli notlar dizinde', [o.d.is, o.d.bekleyen], [12000, 0]);
-		iyi('her not bir kez okunur', o.okunan <= 4029 + 12); iyi('değişmeyen kasa yeniden okunmaz', o.yine, 0); iyi('tek not değişince okuma yok', o.tekOku, 0); iyi('ekran beklemez', Math.max(0, ...o.engel) < 250); iyi('liste kurma', o.kur < 120); iyi('planda satırlar var', o.satir > 5);
+		iyi('her not bir kez okunur', o.okunan <= 4029 + 12); iyi('değişmeyen kasa yeniden okunmaz', o.yine, 0); iyi('tek not değişince okuma yok', o.tekOku, 0); iyi('ekran beklemez', Math.max(0, ...o.engel) < 250); iyi('liste kurma', o.kur < 120); iyi('planda satırlar var', o.satir > 5); iyi('uzun liste bir kerede çizilmez', [o.gecSatir, Math.max(o.gecAc, o.gecYine) < 700], [45, true]);
 	} catch (e) { hata.push(e.message.split('\n').slice(0, 3).join(' | ')); }
 	console.log('hatalar', hata); process.exit(kotu || hata.length ? 1 : 0);
 });

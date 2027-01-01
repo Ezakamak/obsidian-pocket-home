@@ -47,21 +47,21 @@ Layout, chosen tools and small tool data (score board and its history, recent ti
 
 ## Tasks from your whole vault
 
-A task with a date appears on that day in the plan, the month view and the home screen card, whichever note it is in. Tap the circle to tick it, tap the text to open its note at that line. Unfinished tasks whose day has passed are gathered under today as *Overdue*. A task without a date stays in the daily note it was written in.
+A task with a date appears on that day in the plan, the month view and the home screen card, whichever note it is in. In the plan, tap the circle to tick a task and tap its text to open its note at that line; a task of that day's own daily note, and a task on the home screen card, is ticked by tapping anywhere on its row. Tap again to undo. Unfinished tasks whose day has passed are gathered under today as *Overdue*. A task without a date stays in the daily note it was written in.
 
 Only notes that have checkboxes are read, after the screen is drawn and a few at a time; a note is read again only when it changes. Code blocks, Excalidraw drawings, archived Kanban cards and template folders are skipped. Under *Settings → Pocket Home → Calendar and tasks* you can skip more folders, hide overdue tasks, or turn all of this off.
 
 ### Works with
 
-None of these plugins is needed. When one is installed, its settings are followed.
+None of these plugins is needed. When Tasks, Kanban, TaskNotes or Full Calendar is turned on, its settings are followed. The others are read in their default form.
 
 | Plugin | What Pocket Home reads | What it writes |
 | --- | --- | --- |
 | Tasks | `📅` due, `⏳` scheduled, `🛫` start, `🔁`, priorities; the global filter and your own statuses | Ticks through the Tasks plugin itself, so done dates and the next date of a repeating task are right |
 | Dataview | `[due:: 2027-02-03]`, `[scheduled:: …]` and the other task fields | The checkbox |
 | Kanban | `@{2027-02-03}`, `@[[2027-02-03]]`, `@@{14:00}`, and a board's own triggers and date format | The checkbox |
-| Reminder | `(@2027-02-03 14:00)`, `⏰ 2027-02-03 14:00` | The checkbox |
-| Day Planner | `10:00 - 11:30` at the start of a task | The checkbox |
+| Reminder | `(@2027-02-03 14:00)`, `⏰ 2027-02-03 14:00`; not a date format of your own | The checkbox |
+| Day Planner | `10:00 - 11:30` or `9.30-10.15` at the start of a task, unless it reads like an amount (`3.50-4.20 TL`) | The checkbox |
 | TaskNotes | Task notes, from their properties | The status and the completion date |
 | Full Calendar | Event notes in its calendar folders, single or repeating | Nothing; a tap opens the note |
 

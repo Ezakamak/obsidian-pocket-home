@@ -1,6 +1,6 @@
 import test from 'node:test';
 import eq from 'node:assert/strict';
-import { fcKlasorleri, fullCalendar, kuralGunleri, taskNotes, tnAyari, tnIsaretle } from '../src/veri/gorev_not.ts';
+import { fcKlasorleri, fullCalendar, kuralGunleri, taskNotes, tnAyari, tnIsaretle, tnIz } from '../src/veri/gorev_not.ts';
 
 const A = tnAyari({}), tn = (f: Record<string, unknown>, a = A) => taskNotes(f, 'Dosya adı', a);
 /** 2027 yılının, verilen kurala uyan günleri; baştan n tane. */
@@ -28,6 +28,15 @@ test('TaskNotes: yinelenen görev yalnız planlanan gününde, burada işaretlen
 	const f = { tags: ['task'], recurrence: 'DTSTART:20270201;FREQ=DAILY', scheduled: '2027-02-03', due: '2027-02-10', complete_instances: ['2027-02-02'] };
 	eq.deepEqual([tn(f)!.gunler.map((x) => x.g), tn(f)!.gec, tn(f)!.durum, tn(f)!.tekrar], [['2027-02-03'], '2027-02-03', 'acik', true]);
 	eq.equal(tn({ ...f, complete_instances: ['2027-02-03'] })!.durum, 'bitti'); eq.equal(tn({ ...f, skipped_instances: ['2027-02-03'] }), null); eq.equal(tnIsaretle({ ...f }, A, true, '2027-01-05'), false);
+});
+test('TaskNotes: geri alınca önceki durum ve gün döner', () => {
+	const a = tnAyari({ customStatuses: [{ value: 'open' }, { value: 'in-progress' }, { value: 'done', isCompleted: true }, { value: 'cancelled', isCompleted: true }] });
+	for (const [f0, ok] of [[{ status: 'in-progress' }, true], [{}, true], [{ status: 'cancelled', completedDate: '2026-12-01' }, false]] as [Record<string, unknown>, boolean][]) {
+		const ilk = { tags: ['task'], due: '2027-02-03', ...f0 }, f: Record<string, unknown> = { ...ilk }, iz = tnIz(f, a);
+		eq.equal(tnIsaretle(f, a, ok, '2027-01-05'), true); eq.equal(f.status, ok ? 'done' : 'open'); eq.equal(tnIsaretle(f, a, !ok, '2027-01-05', iz), true); eq.deepEqual(f, ilk);
+	}
+	/* saklanan durum istenene uymuyorsa olağan yol */
+	const f: Record<string, unknown> = { tags: ['task'], due: '2027-02-03', status: 'done' }; tnIsaretle(f, a, false, '2027-01-05', ['done', undefined]); eq.equal(f.status, 'open');
 });
 test('TaskNotes: bozuk ayar varsayılana döner', () => { for (const a of [null, 5, 'x', { customStatuses: 'x', fieldMapping: 3, excludedFolders: 7 }, { customStatuses: [null, {}] }]) eq.deepEqual([tnAyari(a).bitti, tnAyari(a).etiket, tnAyari(a).alanlar.due], [['done'], 'task', 'due']); });
 

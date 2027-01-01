@@ -1,5 +1,5 @@
 /* Kasadaki tarihli görevler: plan, ay, geciken, ana kart, işaretleme (Tasks varken ve yokken), TaskNotes, Full Calendar, Kanban, atlanan notlar, tek dosyanın güncellenmesi, ayarlar.
- * Önbellek taklidi burada kurulur: gerçek Obsidian gibi onay kutularının satırını ve özellikleri verir, not değişince 'changed' gönderir. RESIM=klasör verilirse ekran resimleri oraya yazılır. */
+ * Önbellek taklidi burada kurulur: gerçek Obsidian gibi onay kutularının satırını ve özellikleri verir, not değişince 'changed' gönderir. */
 const KASA = {
 	'Günlük/2027-01-05.md': '## Plan\n- [ ] 18:00 Annemi ara\n- [ ] Kargoyu teslim et\n- [x] Çiçekleri sula\n- [ ] Kitabı geri ver 📅 2027-01-07\n- [/] Dolabı topla\n',
 	'Günlük/2026-12-30.md': '## Plan\n- [ ] Pasaport fotoğrafı ⏳ 2027-01-04\n- [ ] tarihsiz eski iş\n',
@@ -29,6 +29,7 @@ const kur = async (p, a = {}) => {
 			return c;
 		};
 		mc.getFileCache = (f) => { const m = v.d.get(f.path); if (m === undefined) return null; const o = ob.get(f.path); if (o?.m === m) return o.c; const c = coz(m); ob.set(f.path, { m, c }); return c; };
+		mc.getFirstLinkpathDest = (l) => { const y = l.replace(/\.md$/, '') + '.md', h = v.getMarkdownFiles(); return v.getFileByPath(y) ?? h.find((f) => f.path.endsWith('/' + y)) ?? null; };
 		if (!globalThis.DEG) { globalThis.DEG = 1; v.on('modify', (f) => setTimeout(() => mc.trigger('changed', f, v.d.get(f.path), mc.getFileCache(f)), 30)); }
 		O.app.fileManager.processFrontMatter = (f, is) => v.process(f, (s) => { const m = /^---\n([\s\S]*?)\n---\n?/.exec(s), o = { ...(mc.getFileCache(f).frontmatter ?? {}) }; is(o); return `---\n${Object.entries(o).map(([k, x]) => `${k}: ${Array.isArray(x) ? `[${x.join(', ')}]` : x}`).join('\n')}\n---\n` + (m ? s.slice(m[0].length) : s); });
 		v.delete ??= async (f) => { v.m.delete(f.path); v.d.delete(f.path); f.parent.children = f.parent.children.filter((x) => x !== f); v.trigger('delete', f); };
@@ -119,8 +120,8 @@ if (require.main === module) require('./ortak.cjs')(async ({ ac: ac0, iyi }) => 
 
 	/* görev notları ve takvim */
 	p = await ac({ kasa: NOTLAR, tn: {}, fc: 1, kanban: { 'date-format': 'DD.MM.YYYY' } }); await p.git('plan');
-	iyi('TaskNotes ve Full Calendar', await p.satir(), ['Yüzme||07:00–08:00|', 'Bitkilere bak||08:00|', 'Diş hekimi||16:00–16:45|', 'Sunumu hazırla|||!']);
-	iyi('etkinliğin kutusu yok', await p.evaluate(() => [...document.querySelectorAll('.ci .isn')].map((e) => !!e.querySelector('[data-done]'))), [false, true, false, true]);
+	iyi('TaskNotes ve Full Calendar', await p.satir(), ['Yüzme||07:00–08:00|', 'Bitkilere bak||08:00|', 'Diş hekimi||16:00–16:45|', 'Sunumu hazırla|||!', 'Grafikleri çiz|Sunum hazırla||']);
+	iyi('etkinliğin kutusu yok', await p.evaluate(() => [...document.querySelectorAll('.ci .isn')].map((e) => !!e.querySelector('[data-done]'))), [false, true, false, true, true]);
 	iyi('görev notu açılmadan okunur', await p.evaluate(() => OKU.filter((y) => /Etkinlik|Blog|Bitki/.test(y))), []);
 	await p.dokun('Sunumu hazırla'); iyi('durum ve gün özelliklere yazılır', await p.not('TaskNotes/Tasks/Sunum hazırla.md'), NOTLAR['TaskNotes/Tasks/Sunum hazırla.md'].replace('status: open', 'status: done').replace('renk: mavi', 'renk: mavi\ncompletedDate: 2027-01-05')); iyi('bitti görünür', await p.var_('.ci .isn.ok'), 1);
 	await p.dokun('Sunumu hazırla'); iyi('geri alma', await p.not('TaskNotes/Tasks/Sunum hazırla.md'), NOTLAR['TaskNotes/Tasks/Sunum hazırla.md']);

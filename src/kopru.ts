@@ -87,6 +87,7 @@ export class Kopru {
 		const sn = kasa.sonNotlar()[0], ozet = sn ? notOzeti(await app.vault.cachedRead(sn).catch(() => '')) : '';
 		await kural;
 		if (n !== this.sira) return;
+		for (const [id, s] of this.yazilan) if (s < n) this.yazilan.delete(id);
 		this.ozet = ozet;
 		this.gunler = gunler; this.ayGun = ayGun; this.kart = kart; this.liste = liste; this.mood = kasa.ruh(bugun);
 		this.islerKur();
@@ -105,29 +106,33 @@ export class Kopru {
 	/** Kasadaki görevler değişti. Gösterilen bir şey değişmediyse ekran yeniden çizilmez. */
 	islerDegisti(): void { const iz = (): string => [...this.isler, ...this.gec].map((x) => `${x.id} ${x.d} ${x.ok} ${x.h} ${x.b} ${x.t} ${x.not} ${x.on}`).join('\n'), a = iz(); this.islerKur(); if (iz() !== a) this.ciz(); }
 	private islerKur(): void {
-		const { dizin, kasa, ayar } = this.s, bugun = iso(new Date()), t: EkranGorev[] = [], gec: EkranGorev[] = [], gunluk = [...this.gunler, ...this.ayGun].map((x) => ({ ...x, g: iso(x.tarih), yol: kasa.yol(x.tarih) })), G = new Set(gunluk.map((x) => x.g)), okunan = new Set(gunluk.map((x) => x.yol)), eski = this.kimlik, sirala = new Intl.Collator(yer());
+		const { app, dizin, kasa, ayar } = this.s, bugun = iso(new Date()), t: EkranGorev[] = [], gec: EkranGorev[] = [], gunluk = [...this.gunler, ...this.ayGun].map((x) => ({ ...x, g: iso(x.tarih), yol: kasa.yol(x.tarih) })), G = new Set(gunluk.map((x) => x.g)), okunan = new Set(gunluk.map((x) => x.yol)), eski = this.kimlik, sirala = new Intl.Collator(yer());
 		this.kimlik = new Map();
 		/* numara işin kendisine bağlıdır: liste yenilenince ekrandaki düğme başka işi işaretlemez */
 		const no = (x: Is): number => { const k = `${x.yol}\n${x.satir}\n${x.ham}`, n = this.kimlik.get(k) ?? eski.get(k) ?? ++this.kimSon; this.kimlik.set(k, n); return n; };
 		const yap = (x: Is, d: string, h: string, b: string, son: boolean, ac = true): EkranGorev => ({ id: no(x), d, t: x.metin, h, b, ok: x.durum === 'bitti', ac, not: ac && x.tur === 'satir' ? x.not : '', son, on: x.oncelik, ol: x.tur === 'etkinlik', is: x });
+		/* Görev notunun kendi kutusu ve yalnız o nota giden bağlantı satırı aynı iştir, notun göründüğü gün bir kez yazılır. Yazısı notun adından başkaysa ayrı iştir; not bittiyse açık satır saklanmaz */
+		const l = ayar.gorevKasa ? dizin.hepsi() : [], notlar = new Map(l.flatMap((x) => (x.tur === 'not' ? [[x.yol, x] as const] : []))), adlar = new Set([...notlar.values()].flatMap((x) => [x.metin.toLowerCase(), x.not.toLowerCase()]));
+		const tekle = (x: Is): Is => {
+			const ad = adlar.size && x.tur === 'satir' ? x.metin.toLowerCase() : '', n = adlar.has(ad) ? notlar.get(x.bag ? app.metadataCache.getFirstLinkpathDest(x.bag, x.yol)?.path ?? '' : x.yol) : undefined;
+			if (!n || (ad !== n.metin.toLowerCase() && ad !== n.not.toLowerCase()) || (acikMi(x) && !acikMi(n))) return x;
+			const var_ = (g: string): boolean => n.gunler.some((y) => y.g === g);
+			return { ...x, gunler: x.gunler.filter((g) => !var_(g.g)), gec: var_(x.gec) || var_(bugun) ? '' : x.gec };
+		};
 		const koy = (x: Is, kendi = ''): void => {
 			if (x.olur) { for (const g of G) if (x.olur(g)) t.push(yap(x, g, x.s, x.b, false)); } else for (const g of x.gunler) if (G.has(g.g)) t.push(yap(x, g.g, g.s, g.b, g.son, g.g !== kendi));
 			if (ayar.gorevGec && x.gec && x.gec < bugun && acikMi(x) && !x.gunler.some((g) => g.g === bugun)) gec.push(yap(x, x.gec, '', '', false));
 		};
 		for (const { g, gun, yol } of gunluk) {
-			const iz = `${dizin.surum} ${yol}`;
+			const iz = `${dizin.surum} ${ayar.gorevKasa} ${yol}`;
 			let s = this.satirlari.get(gun);
-			if (s?.s !== iz) this.satirlari.set(gun, s = { s: iz, l: gun.kutular.flatMap((k) => dizin.satirdan(yol, yol.split('/').pop()!.slice(0, -3), k) ?? []) });
+			if (s?.s !== iz) this.satirlari.set(gun, s = { s: iz, l: gun.kutular.flatMap((k) => { const x = k.tarihli && !ayar.gorevKasa ? null : dizin.satirdan(yol, yol.split('/').pop()!.slice(0, -3), k); return x && (x.gunler.length || !k.tarihli) ? [x] : []; }) });
 			/* kendi tarihi olan satır o güne aittir, tarihi olmayan notun gününde kalır */
-			for (const x of s.l) if (ayar.gorevKasa && x.gunler.length) koy(x, g); else t.push(yap(x, g, x.s, x.b, false, false));
+			for (const x of s.l) if (ayar.gorevKasa && x.gunler.length) koy(tekle(x), g); else t.push(yap(x, g, x.s, x.b, false, false));
 		}
-		if (ayar.gorevKasa) {
-			const l = dizin.hepsi(), notlar = new Set(l.flatMap((x) => (x.tur === 'satir' ? [] : x.gunler.map((g) => `${g.g}/${x.not}`))));
-			const n = t.length;
-			/* "- [ ] [[Görev notu]]" satırı o gün zaten listede olan notu gösteriyorsa bir kez yazılır */
-			for (const x of l) if (!okunan.has(x.yol) || x.tur !== 'satir') koy(x.bag && x.gunler.some((g) => notlar.has(`${g.g}/${x.bag}`)) ? { ...x, gec: '', gunler: x.gunler.filter((g) => !notlar.has(`${g.g}/${x.bag}`)) } : x);
-			t.push(...t.splice(n).sort((a, b) => sirala.compare(a.is.yol, b.is.yol) || a.is.satir - b.is.satir));
-		}
+		const n = t.length;
+		for (const x of l) if (!okunan.has(x.yol) || x.tur !== 'satir') koy(tekle(x));
+		t.push(...t.splice(n).sort((a, b) => sirala.compare(a.is.yol, b.is.yol) || a.is.satir - b.is.satir));
 		this.isler = t; this.gec = gec.sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0) || b.on - a.on || sirala.compare(a.t, b.t));
 	}
 	/* Alışkanlık, harcama ve ruh hâlinin geçmişi. Anahtar gün (iso), bugün burada değildir. */
@@ -278,10 +283,15 @@ export class Kopru {
 	menu(): void { this.s.app.workspace.leftSplit.expand(); }
 
 	private uyar(ok: boolean): void { if (!ok) new Notice(_t('Not bu arada değişti, işaretlenemedi. Yeniden dene.')); void this.topla(); }
+	/** Yazılan işler. İkinci dokunuş, yazılan not okunup liste yenilenene kadar yok sayılır: yoksa eski satırla bir kez daha yazılır. Değer, yazma bittiğindeki okuma sırası. */
+	private yazilan = new Map<number, number>();
 	/** false: yazılmadı. Yinelenen görevin sonraki tarihini biz yazamayız: notu açılır. */
 	async gorev(g: EkranGorev, ok: boolean): Promise<boolean> {
+		if (this.yazilan.has(g.id)) return false;
+		this.yazilan.set(g.id, Infinity);
 		const s = await this.s.dizin.isaretle(g.is, ok).catch((e): 'kayip' => { console.error('Pocket Home', e); return 'kayip'; });
-		if (s === 'tekrar') { new Notice(_t('Yinelenen görev. Sonraki tarihi yazılsın diye notunda işaretle.')); await this.gorevAc(g); return false; }
+		if (s === 'tekrar') { new Notice(_t('Yinelenen görev. Sonraki tarihi yazılsın diye notunda işaretle.')); await this.gorevAc(g).finally(() => this.yazilan.delete(g.id)); return false; }
+		this.yazilan.set(g.id, this.sira);
 		this.uyar(s === 'tamam');
 		return s === 'tamam';
 	}

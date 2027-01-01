@@ -16,11 +16,13 @@ export function uygun(metin: string, b: Basliklar): Basliklar {
 
 export interface Harcama { satir: number; ham: string; ad: string; tutar: number }
 export interface Aliskanlik { satir: number; ham: string; bitti: boolean; ad: string }
-/** kutular: alışkanlık ve harcama dışındaki bütün onay kutuları, işareti ne olursa olsun; planda bunlar çözülür (gorev.ts). */
-export interface Gun { kutular: { satir: number; ham: string }[]; harcamalar: Harcama[]; aliskanliklar: Aliskanlik[] }
+/** kutular: bütün onay kutuları, işareti ne olursa olsun; planda bunlar çözülür (gorev.ts). tarihli: alışkanlık ya da harcama başlığında, görevse ancak kendi tarihinde görünür. */
+export interface Gun { kutular: { satir: number; ham: string; tarihli?: true }[]; harcamalar: Harcama[]; aliskanliklar: Aliskanlik[] }
 
 const ALISKANLIK = /^\s*[-*+] \[(.)\] (.+?)\s*$/;
 const KUTU = /^[\s>]*(?:[-*+]|\d+[.)])\s+\[.\]\s+\S/u;
+/** İçinde tarih olabilecek satır. */
+export const GUNLU = /\d{4}-\d{2}-\d{2}/;
 const HARCAMA = /^\s*[-*+] (.+?):\s*(\d[\d.,]*)\s*(?:TL|₺|[A-Z]{3}|[$€£])?\s*$/;
 
 /** "1.250,50", "1250.5" ve "1,250.50" aynı sayıya çıkar. */
@@ -58,6 +60,7 @@ export function oku(metin: string, b: Basliklar): Gun {
 	const gun: Gun = { kutular: [], harcamalar: [], aliskanliklar: [] };
 	for (const { i, s, baslik, duzey } of gez(metin)) {
 		if (duzey < 0) continue;
+		if ((baslik === b.harcama || baslik === b.aliskanlik) && GUNLU.test(s) && KUTU.test(s)) gun.kutular.push({ satir: i, ham: s, tarihli: true });
 		if (baslik === b.harcama) {
 			const m = HARCAMA.exec(s), t = m ? sayi(m[2]!) : NaN;
 			if (m && Number.isFinite(t)) gun.harcamalar.push({ satir: i, ham: s, ad: m[1]!, tutar: t });
