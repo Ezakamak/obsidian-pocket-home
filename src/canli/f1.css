@@ -52,7 +52,7 @@
 .f1-cp{margin:12px 0 10px}.f1-cp.kay{margin-left:-20px;margin-right:-20px}
 /* portre ve amblem: takım renginde yuvarlak */
 .f1-yz{position:relative;display:grid;place-items:center;overflow:hidden;width:46px;height:46px;border-radius:50%;background:linear-gradient(180deg,color-mix(in srgb,var(--r),#fff 10%),color-mix(in srgb,var(--r) 52%,#0f1728));box-shadow:inset 0 0 0 1px #ffffff38;font-style:normal;font-size:13px;font-weight:750;letter-spacing:-.01em;color:#fff;text-shadow:0 1px 3px #0a122880}
-.f1-yz img{position:absolute;left:50%;top:1px;width:140%;max-width:none;transform:translateX(-50%)}.f1-am img{position:static;width:64%;height:56%;object-fit:contain;transform:none}
+.f1-yz img{position:absolute;left:50%;top:1px;width:140%;max-width:none;transform:translateX(-50%)}.f1-am{font-size:11px;line-height:1.02;text-align:center;letter-spacing:-.02em}.f1-am img{position:static;width:auto;height:auto;max-width:80%;max-height:58%;transform:none}
 .f1-bir{padding-right:120px;min-height:132px}.f1-bir h2 small{display:block;font-size:17px;font-weight:600;letter-spacing:-.01em}.f1-bir i{position:absolute;right:-6px;bottom:-34px;font-style:normal;font-size:120px;font-weight:850;letter-spacing:-.06em;line-height:1;opacity:.13;text-shadow:none}
 .f1-pp{position:absolute;right:18px;top:16px;text-align:right}.f1-pp b{display:block;font-size:44px;line-height:1;font-weight:750;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.f1-pp small{font-size:13px;font-weight:600;opacity:.9}
 /* fotoğraflı afiş: yazı solda, pilot sağda alttan çıkar */

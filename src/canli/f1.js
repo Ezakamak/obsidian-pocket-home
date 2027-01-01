@@ -15,8 +15,8 @@ const OT = () => ({ fp1: [_t('Antrenman 1'), _t('Ant. 1')], fp2: [_t('Antrenman 
 const GP = () => ({ 'bahrain-grand-prix': _t('Bahreyn GP'), 'saudi-arabia-grand-prix': _t('Suudi Arabistan GP'), 'australian-grand-prix': _t('Avustralya GP'), 'japanese-grand-prix': _t('Japonya GP'), 'chinese-grand-prix': _t('Çin GP'), 'miami-grand-prix': _t('Miami GP'), 'canadian-grand-prix': _t('Kanada GP'), 'monaco-grand-prix': _t('Monako GP'), 'portuguese-grand-prix': _t('Portekiz GP'), 'british-grand-prix': _t('Britanya GP'), 'austrian-grand-prix': _t('Avusturya GP'), 'belgian-grand-prix': _t('Belçika GP'), 'hungarian-grand-prix': _t('Macaristan GP'), 'italian-grand-prix': _t('İtalya GP'), 'spanish-grand-prix': _t('İspanya GP'), 'azerbaijan-grand-prix': _t('Azerbaycan GP'), 'turkish-grand-prix': _t('Türkiye GP'), 'singapore-grand-prix': _t('Singapur GP'), 'us-grand-prix': _t('ABD GP'), 'mexican-grand-prix': _t('Meksika GP'), 'brazilian-grand-prix': _t('Brezilya GP'), 'las-vegas-grand-prix': _t('Las Vegas GP'), 'qatar-grand-prix': _t('Katar GP'), 'abu-dhabi-grand-prix': _t('Abu Dabi GP'), 'dutch-grand-prix': _t('Hollanda GP'), 'barcelona-catalunya-grand-prix': _t('Barselona-Katalonya GP'), 'emilia-romagna-grand-prix': _t('Emilia-Romagna GP'), 'bahrain-malaysia-grand-prix': _t('Bahreyn GP (Malezya)') });
 /* Türkçesi başka yazılan şehirler */
 const SEHIR = () => ({ Jeddah: _t('Cidde'), Shanghai: _t('Şanghay'), Baku: _t('Bakü'), Istanbul: _t('İstanbul|şehir'), Singapore: _t('Singapur'), Budapest: _t('Budapeşte'), Barcelona: _t('Barselona'), 'Mexico City': _t('Meksiko'), 'Sao Paulo': 'São Paulo', Portimao: 'Portimão', 'Spa-Francorchamps': 'Spa' });
-/* Serbest amblemi olmayan takımlar harfle yazılır */
-const KISA = { ferrari: 'SF', red_bull: 'RBR', rb: 'RB', aston_martin: 'AMR', williams: 'W' };
+/* Serbest logosu olmayan takımın adı, Red Bull'unki gibi iki satır yazılır */
+const YAZI = { rb: 'Racing<br>Bulls' };
 /* antrenman sonucunda yalnız üç harfli kod gelir */
 const KOD = new Map(Object.entries(foto).map(([id, f]) => [f.k, id]));
 const OK = '<svg class="i f1-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>';
@@ -100,8 +100,8 @@ export const f1 = {
 		const portre = (x) => y.R['y_' + (x.id || KOD.get(x.kod))] ?? '';
 		/** Takım renginde yuvarlak: içinde portre, fotoğrafı olmayan pilotta üç harfi. */
 		const yuz = (x) => { const u = portre(x); return `<i class="f1-yz">${u ? `<img src="${u}" alt="">` : esc(x.kod || x.soyad.slice(0, 3).toUpperCase())}</i>`; };
-		/** Takımın amblemi (src/resim/l_*.webp); serbest lisanslısı yoksa harfi. */
-		const amblem = (x, cls = 'f1-yz') => { const u = y.R['l_' + x.tk]; return `<i class="${cls} f1-am">${u ? `<img src="${u}" alt="">` : KISA[x.tk] ?? esc(takim(x).ad.slice(0, 3).toUpperCase())}</i>`; };
+		/** Takımın amblemi ya da yazı logosu (src/resim/l_*.webp); yoksa adı. */
+		const amblem = (x, cls = 'f1-yz') => { const u = y.R['l_' + x.tk]; return `<i class="${cls} f1-am">${u ? `<img src="${u}" alt="">` : YAZI[x.tk] ?? esc(takim(x).ad.slice(0, 3).toUpperCase())}</i>`; };
 		const KURSU = [1, 0, 2];
 		/** Kürsü: takım rengi, sıra, ad. */
 		const kursu = (l, z) => `<div class="f1-k ${z} ${z !== 's' && l.slice(0, 3).some(portre) ? 'f1-kf' : ''}">${KURSU.map((i) => { const x = l[i], t = takim(x); return `<div style="--r:${t.renk}" class="s${i + 1}"><b class="${z === 'b' ? (x.soyad.length > 13 ? 'u' : x.soyad.length > 9 ? 'o' : '') : ''}">${z === 'b' ? esc(x.soyad) : esc(x.kod)}</b>${z === 'b' ? `<small>${bitis(x)}</small>` : ''}${z !== 's' && portre(x) ? `<img src="${portre(x)}" alt="">` : ''}<i>${i + 1}</i></div>`; }).join('')}</div>`;
@@ -128,7 +128,7 @@ export const f1 = {
 		/* ---- ekran ---- */
 		const kaynak = (s, l) => y.kaynak(l.map((k) => ({ t: y.bag('https://f1calendar.com', 'f1calendar.com', 'f1-bg'), j: `${y.bag('https://github.com/jolpica/jolpica-f1', 'Jolpica F1', 'f1-bg')} (CC BY-NC-SA 4.0)`, o: `${y.bag('https://openf1.org', 'OpenF1', 'f1-bg')} (CC BY-NC-SA 4.0)` })[k]).join(', '), s, `${_t('Saatler telefonunun saat dilimine göredir.')} ${_t('Resmî Formula 1 uygulaması değildir.')}`);
 		/** Fotoğrafların çekenleri ve lisansları: CC BY ve CC BY-SA şartı, kaldırılmaz. */
-		const fotoKaynak = () => `<button class="f1-fd" data-t2="f1.@" data-a2="fk,${T.fk ? '' : '1'}" aria-expanded="${!!T.fk}">${_t('Fotoğrafların kaynağı')}</button>${T.fk ? `<p class="cn-k">${_t('Wikimedia Commons fotoğrafları. Arka planı silindi, kırpıldı, tek tona çevrildi; değişmiş hâlleri de aynı lisanstadır.')} ${Object.values(foto).map((f) => `${y.bag('https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(f.d), esc(f.a))}: ${esc(f.y)}, ${y.bag(f.u, esc(f.l))}`).join('. ')}. ${_t('Takım amblemleri sahiplerinin markasıdır.')}</p>` : ''}`;
+		const fotoKaynak = () => `<button class="f1-fd" data-t2="f1.@" data-a2="fk,${T.fk ? '' : '1'}" aria-expanded="${!!T.fk}">${_t('Fotoğrafların kaynağı')}</button>${T.fk ? `<p class="cn-k">${_t('Wikimedia Commons fotoğrafları. Arka planı silindi, kırpıldı, tek tona çevrildi; değişmiş hâlleri de aynı lisanstadır.')} ${Object.values(foto).map((f) => `${y.bag('https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(f.d), esc(f.a))}: ${esc(f.y)}, ${y.bag(f.u, esc(f.l))}`).join('. ')}. ${_t('Williams amblemi')}: ${y.bag('https://commons.wikimedia.org/wiki/File:Williams_Racing_Monogram.png', 'DJClements')}, ${y.bag('https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY-SA 4.0')}. ${_t('Takım logoları sahiplerinin markasıdır.')}</p>` : ''}`;
 		const sayacli = (t) => `<div class="f1-c">${[...(t - Date.now() < GUN ? [] : [['G', _t('gün|sayaç')]]), ['S', _t('sa|sayaç')], ['D', _t('dk|sayaç')], ['N', _t('sn|sayaç')]].map(([b, a]) => `<div>${y.geri(t, b)}<small>${a}</small></div>`).join('')}</div>`;
 		const rozet = (h) => `<span class="f1-r">${h.iptal ? _t('İptal') : _t('{0}. yarış', h.tur)}${h.o.some((s) => s.k === 'sprint') ? ` · ${_t('Sprint')}` : ''}${h.tbc ? ` · ${_t('kesinleşmedi')}` : ''}</span>`;
 		/** Afişin üstü: solda ad ve yer, sağda pist. */
@@ -148,7 +148,7 @@ export const f1 = {
 		const zirve = (D) => {
 			const a = suruculer(D), b = puan('takim', D), x = a.deger?.l[0], t = b.deger?.l[0];
 			if (!x || !t) return '';
-			const kutu = (p, ust, ad, alt, git) => `<button class="f1-z" style="--r:${takim(p).renk}" ${y.ey('puan', git)}>${git === 'takim' ? (y.R['l_' + p.tk] ? amblem(p, 'f1-zr') : '') : portre(p) ? `<img class="f1-zr" src="${portre(p)}" alt="">` : ''}<small>${ust}</small><b>${esc(ad)}</b><small>${alt}</small></button>`;
+			const kutu = (p, ust, ad, alt, git) => `<button class="f1-z" style="--r:${takim(p).renk}" ${y.ey('puan', git)}>${git === 'takim' ? (y.R['l_' + p.tk] || YAZI[p.tk] ? amblem(p, 'f1-zr') : '') : portre(p) ? `<img class="f1-zr" src="${portre(p)}" alt="">` : ''}<small>${ust}</small><b>${esc(ad)}</b><small>${alt}</small></button>`;
 			return `<h3>${a.bitti ? _t('{0} şampiyonları', a.yil) : _t('Şampiyona liderleri')}</h3><div class="f1-i">${kutu(x, _t('Sürücü|şampiyon'), x.soyad, _t('{0} puan', puanYaz(x.p)), 'surucu')}${kutu(t, _t('Takım|şampiyon'), takim(t).ad, _t('{0} puan', puanYaz(t.p)), 'takim')}</div>`;
 		};
 		const sekmeYaris = (D) => {

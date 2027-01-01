@@ -148,7 +148,7 @@ require('./ortak.cjs')(async ({ ac, iyi }) => {
 	const yz = () => p.evaluate(() => [...document.querySelectorAll('.f1-q .f1-yz')].map((e) => { const i = e.querySelector('img'); return i ? (i.naturalWidth > 0 ? 'resim' : 'bozuk') : e.textContent; }));
 	iyi('portreler, fotoğrafı olmayan harfle', await yz(), ['resim', 'resim', 'YEN', 'resim']);
 	iyi('şampiyonun portresi', await p.evaluate(() => document.querySelectorAll('.f1-by img').length), 1); iyi('portreli ekran düzgün', await p.duzgun(), []);
-	await p.bas('[data-a2="pn,takim"]'); await p.ilerlet(300); iyi('amblemler, serbest olmayan harfle', await yz(), ['resim', 'SF', 'RBR']); iyi('takımın iki pilotu', await p.evaluate(() => document.querySelectorAll('.f1-by img').length), 2);
+	await p.bas('[data-a2="pn,takim"]'); await p.ilerlet(300); iyi('amblemler', await yz(), ['resim', 'resim', 'resim']); iyi('takımın iki pilotu', await p.evaluate(() => document.querySelectorAll('.f1-by img').length), 2);
 	iyi('fotoğraf kaynağı kapalı', /Yu Chu Chin/.test(await p.yazi()), false); await p.bas('.f1-fd'); iyi('fotoğraf kaynağı', /Wikimedia Commons fotoğrafları.*Antonelli: Yu Chu Chin, CC BY-SA 4\.0/.test(await p.yazi()), true); iyi('kaynak düzgün', await p.duzgun(), []);
 	await p.close();
 
