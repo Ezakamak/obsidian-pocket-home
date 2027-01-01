@@ -5,6 +5,7 @@ import { Depo } from './depo.ts';
 import { Hizmet } from './hizmet.ts';
 import { Kasa } from './kasa.ts';
 import { Kopru, ulkeAdi, ulkelerim } from './kopru.ts';
+import { SEHIRLER, type Sehir } from './veri/otobus.ts';
 import { ULKELER } from './veri/ozel.ts';
 import { EN, TR } from './veri/gunluk.ts';
 import { _t, dilSec, ingilizce, yer as bolge } from './dil.ts';
@@ -154,13 +155,13 @@ export default class PocketHomePlugin extends Plugin {
 		const ham: unknown = await this.loadData().catch(() => null);
 		/* yarım yazılmış ya da silinmiş dosya */
 		if (!ham) return;
-		const yeni = ayarOku(ham), a = this.ayar, giden = a.araclar.filter((k) => !yeni.araclar.includes(k)), durak = a.otobus.durak, taban = kopya(yeni.veri);
+		const yeni = ayarOku(ham), a = this.ayar, giden = a.araclar.filter((k) => !yeni.araclar.includes(k)), durak = a.otobus.sehir + a.otobus.durak, taban = kopya(yeni.veri);
 		veriBirles(a.veri, this.taban, yeni.veri);
 		this.taban = taban;
 		Object.assign(a, yeni, { veri: a.veri });
 		for (const k of giden) this.hizmet.unut(k + '/');
 		this.dilKur();
-		this.her((v) => { if (a.otobus.durak !== durak) v.kopru.durakDegisti(); v.tazele(); void v.kopru.topla(true); });
+		this.her((v) => { if (a.otobus.sehir + a.otobus.durak !== durak) v.kopru.durakDegisti(); v.tazele(); void v.kopru.topla(true); });
 	}
 	/** kim: değişikliği yapan görünüm; öbür açık görünümler ayarı yeniden okur. */
 	kaydet(kim?: Kopru): void { this.taban = kopya(this.ayar.veri); if (kim) this.her((v) => { if (v.kopru !== kim) v.tazele(); }); void this.saveData(this.ayar).catch(() => new Notice(_t('Pocket Home ayarları kaydedilemedi.'))); }
@@ -197,6 +198,8 @@ class AyarSekmesi extends PluginSettingTab {
 		const { p, bitti } = this, a = p.ayar, simdi = (): void => { p.ayarDegisti(); this.tazele(); };
 		const metin = (name: string, desc: string, al: () => string, yaz: (v: string) => void, yer = ''): Satir => ({ name, desc, render: (s) => { s.addText((t) => t.setPlaceholder(yer).setValue(al()).onChange((v) => { yaz(v.trim()); bitti(); })); } });
 		const sec = ulkelerim(a);
+		/* numaranın aranacağı şehir; kayıtlı şehir durak bulununca değişir */
+		let sehir = a.otobus.sehir;
 		return [
 			{ name: _t('Dil'), render: (s) => { s.addDropdown((d) => d.addOption('oto', _t('Obsidian ile aynı')).addOption('tr', 'Türkçe').addOption('en', 'English').setValue(a.dil).onChange((v) => { a.dil = v as Dil; p.dilKur(); simdi(); })); } },
 			{ name: _t('Obsidian açılınca göster'), desc: _t('Uygulama açıldığında ilk gördüğün ekran burası olur.'), render: (s) => { s.addToggle((t) => t.setValue(a.acilista).onChange((v) => { a.acilista = v; p.kaydet(); })); } },
@@ -247,17 +250,22 @@ class AyarSekmesi extends PluginSettingTab {
 				metin(_t('Album Gallery kök klasörü'), _t('Albüm klasörlerinin bulunduğu yer.'), () => a.albumKoku, (v) => { a.albumKoku = v; }, _t('Albümler')),
 			] },
 
-			{ type: 'group', heading: _t('EGO otobüs (Ankara)'), items: [
-				{ name: _t('Durak numarası'), desc: _t('Durağın tabelasında yazan numara. Yalnız bu numara ve hatlar EGO servisine gider.'), render: (s) => {
+			{ type: 'group', heading: _t('Otobüs'), items: [
+				{ name: _t('Durağın şehri'), render: (s) => { s.addDropdown((d) => { for (const k of SEHIRLER) d.addOption(k, { ankara: 'Ankara', izmir: _t('İzmir'), istanbul: _t('İstanbul') }[k]); d.setValue(sehir).onChange((k) => { sehir = k as Sehir; p.hizmet.durakBirak(); }); }); } },
+				{ name: _t('Durak numarası'), desc: _t('Durağın tabelasında yazan numara. Yalnız durak ve hat numarası, seçtiğin şehrin otobüs servisine gider.'), render: (s) => {
 					const alt = altYer(s), yazi = (text: string): HTMLElement => { const e = alt.yeni(); e.createEl('p', { text }); return e; };
 					let kod = a.otobus.durak;
 					s.addText((t) => t.setPlaceholder('10001').setValue(kod).onChange((v) => { kod = v.trim(); }));
 					s.addButton((b) => b.setButtonText(_t('Bul')).onClick(async () => {
-						alt.sil();
-						if (!/^\d{3,7}$/.test(kod)) { if (!kod) { a.otobus.durak = ''; a.otobus.hatlar = []; p.ayarDegisti(); } else yazi(_t('Durak numarası yalnız rakamdan oluşur.')); return; }
-						const d = await p.hizmet.durakBilgi(kod);
-						if (!d) { yazi(_t('Durak bulunamadı ya da servise ulaşılamadı.')); return; }
-						if (a.otobus.durak !== kod) { a.otobus.durak = kod; a.otobus.hatlar = []; p.ayarDegisti(); }
+						/* yanıt gelene kadar kutu ve şehir değişebilir: aranan numara neyse o kaydedilir, eski aramanın sonucu geçersizdir */
+						const no = kod, y = sehir;
+						p.hizmet.durakBirak(); alt.sil();
+						if (!/^\d{3,7}$/.test(no)) { if (!no) { a.otobus.durak = ''; a.otobus.hatlar = []; p.ayarDegisti(); } else yazi(_t('Durak numarası yalnız rakamdan oluşur.')); return; }
+						const bekle = yazi(_t('Aranıyor')), d = await p.hizmet.durakAra(y, no);
+						bekle.remove();
+						if (!d) return;
+						if (d === 'hata' || d === 'yok') { yazi(d === 'hata' ? _t('Servise ulaşılamadı') : _t('Durak bulunamadı')); return; }
+						if (a.otobus.durak !== no || a.otobus.sehir !== y) { Object.assign(a.otobus, { sehir: y, durak: no, hatlar: [] }); p.ayarDegisti(); }
 						const hat = yazi(_t('{0} durağı. Takip etmek istediğin hatları aç.', d.ad));
 						for (const h of d.hatlar) new Setting(hat).setName(h.kod).setDesc(h.ad).addToggle((t) => t.setValue(a.otobus.hatlar.includes(h.kod)).onChange((v) => { a.otobus.hatlar = v ? [...a.otobus.hatlar, h.kod] : a.otobus.hatlar.filter((x) => x !== h.kod); if (v && !a.araclar.includes('bus')) a.araclar.push('bus'); bitti(); }));
 					}));

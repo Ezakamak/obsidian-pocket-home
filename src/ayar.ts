@@ -1,9 +1,11 @@
+import { type Sehir, SEHIRLER } from './veri/otobus.ts';
 export type Dil = 'oto' | 'tr' | 'en';
 export interface Ayar {
 	surum: 2; dil: Dil; acilista: boolean;
 	konum: { ad: string; en: number; boy: number } | null;
 	birim: string; aliskanliklar: string[]; araclar: string[]; yerlesim: [string, 's' | 'w' | 'b'][];
-	otobus: { durak: string; hatlar: string[]; yurume: number };
+	/** sehir: kayıtlı durağın şehri. 0.7.2'ye kadar yalnız Ankara vardı, alan yoksa odur. */
+	otobus: { sehir: Sehir; durak: string; hatlar: string[]; yurume: number };
 	ligler: string[]; haber: { ad: string; url: string }[];
 	gelenKutusu: string; dersNotlari: string; hataKlasoru: string; listeKlasoru: string; albumKoku: string; butce: number;
 	/** Takvimde öne çıkan ülkeler; null: henüz seçilmedi, cihazın bölgesi kullanılır. */
@@ -15,7 +17,7 @@ export interface Ayar {
 }
 export const VARSAYILAN: Ayar = {
 	surum: 2, dil: 'oto', acilista: false, konum: null, birim: 'TL', aliskanliklar: [], araclar: ['liste', 'zaman', 'zar'], yerlesim: [['hava', 'w'], ['is', 'w'], ['liste', 's'], ['zaman', 's'], ['kls', 'w'], ['haber', 'w'], ['not', 's'], ['yb', 's']],
-	otobus: { durak: '', hatlar: [], yurume: 5 }, ligler: [], haber: [], gelenKutusu: '', dersNotlari: '', hataKlasoru: '', listeKlasoru: 'Listeler', albumKoku: 'Albümler', butce: 0, ulkeler: null, uluslararasi: true, cubukGizle: false, hareketli: true, kartlar: {}, veri: {},
+	otobus: { sehir: 'ankara', durak: '', hatlar: [], yurume: 5 }, ligler: [], haber: [], gelenKutusu: '', dersNotlari: '', hataKlasoru: '', listeKlasoru: 'Listeler', albumKoku: 'Albümler', butce: 0, ulkeler: null, uluslararasi: true, cubukGizle: false, hareketli: true, kartlar: {}, veri: {},
 };
 const ESKI: Record<string, string[]> = { birim: ['doviz'], abone: ['liste'], fiyat: ['liste'], dinle: ['liste'], tally: ['skor'], satranc: ['analiz'], krono: ['zaman'], say: ['zaman'], pomo: ['zaman'], sinav: [], ders: [], hata: [], nefes: [], cark: [], ortak: [] };
 const nesne = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -51,7 +53,8 @@ export function ayarOku(ham: unknown): Ayar {
 	o.araclar = [...new Set(o.araclar.flatMap(cev))];
 	if (Array.isArray(h.yerlesim)) { const g = new Set<string>(); o.yerlesim = h.yerlesim.filter((x): x is [string, 's' | 'w' | 'b'] => Array.isArray(x) && typeof x[0] === 'string' && (['s', 'w', 'b'] as unknown[]).includes(x[1]) && !g.has(x[0]) && !!g.add(x[0])); }
 	{ const g = new Set<string>(); o.yerlesim = o.yerlesim.flatMap(([k, z]): Ayar['yerlesim'] => cev(k).map((y) => [y, z])).filter((x) => !g.has(x[0]) && !!g.add(x[0])); }
-	if (nesne(h.otobus)) o.otobus = { durak: typeof h.otobus.durak === 'string' ? h.otobus.durak : '', hatlar: m(h.otobus.hatlar), yurume: typeof h.otobus.yurume === 'number' ? Math.max(0, Math.min(60, h.otobus.yurume)) : 5 };
+	const b = h.otobus;
+	if (nesne(b)) o.otobus = { sehir: SEHIRLER.find((x) => x === b.sehir) ?? 'ankara', durak: typeof b.durak === 'string' ? b.durak : '', hatlar: m(b.hatlar), yurume: typeof b.yurume === 'number' ? Math.max(0, Math.min(60, b.yurume)) : 5 };
 	if (Array.isArray(h.haber)) o.haber = h.haber.filter((x): x is { ad: string; url: string } => nesne(x) && typeof x.ad === 'string' && typeof x.url === 'string' && /^https:\/\//.test(x.url));
 	if (nesne(h.kartlar)) for (const [s, v] of Object.entries(h.kartlar)) if (nesne(v) && typeof v.k === 'number' && typeof v.g === 'string') o.kartlar[s] = { k: v.k, g: v.g };
 	if (nesne(h.veri)) o.veri = h.veri;
