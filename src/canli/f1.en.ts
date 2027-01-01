@@ -17,5 +17,5 @@ export const EN_F1: Record<string, string> = {
 	/* puan durumu */
 	'Puan': 'Standings', 'Sürücüler': 'Drivers', 'Takımlar': 'Teams', 'Sürücü|şampiyon': 'Driver', 'Takım|şampiyon': 'Team', '{0} şampiyonları': '{0} champions', '{0} şampiyonu': '{0} champion', 'Şampiyona liderleri': 'Championship leaders', 'Lider, {0}. yarış sonrası': 'Leader after round {0}', '{0} puan': '{0} pts', 'puan|birim': 'points', '{0} galibiyet': '{0} win{0||s}', 'Puan durumu henüz yok': 'No standings yet', 'Puan durumu şu an alınamıyor': 'Standings are not available right now',
 	'Saatler telefonunun saat dilimine göredir.': 'Times are in your phone\'s time zone.', 'Resmî Formula 1 uygulaması değildir.': 'Not an official Formula 1 app.',
-	'Fotoğrafların kaynağı': 'Photo credits', 'Wikimedia Commons fotoğrafları. Arka planı silindi, kırpıldı, tek tona çevrildi; değişmiş hâlleri de aynı lisanstadır.': 'Photos from Wikimedia Commons. Background removed, cropped and turned monochrome; the changed versions are under the same licence.', 'Williams amblemi': 'Williams emblem', 'Takım logoları sahiplerinin markasıdır.': 'Team logos are trademarks of their owners.',
+	'Williams amblemi': 'Williams emblem', 'Takım logoları sahiplerinin markasıdır.': 'Team logos are trademarks of their owners.',
 };

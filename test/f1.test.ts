@@ -1,6 +1,5 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
 import { anahtarOku, gomulu, idmanOku, kazanan, kazananOku, kesin, pistBul, pistYolu, puanOku, simdi, siralamaOku, sonPuan, sonucOku, sureYaz, takim, takimlar, takvimOku, tazelik, type Hafta } from '../src/veri/f1.ts';
 /* sürücü, takım ve sonuçlar uydurmadır */
 const T = (s: string): number => Date.parse(s), SA = 36e5, GUN = 864e5;
@@ -95,12 +94,4 @@ test('antrenman: anahtar bir saatlik kaymaya dayanır, iptal ve deneme günü al
 test('pist yolu: kapalı, ince uzun olan yatırılır', () => {
 	const u = pistYolu([[0, 0], [200, 0], [200, 1000], [0, 1000]]), k = pistYolu([[0, 0], [800, 0], [800, 1000]]);
 	assert.deepEqual([u.w, u.h, k.w, k.h], [1000, 200, 800, 1000]); assert.match(k.d, /^M[\d ]+Q0 0 [\d ]+(L[\d ]+Q[\d ]+){2}Z$/); assert.doesNotMatch(u.d, /NaN|-/);
-});
-test('pilot fotoğrafları: her gömülü portrenin çekeni, lisansı ve NOTICE satırı var', () => {
-	const oku = (y: string): string => readFileSync(new URL('../' + y, import.meta.url), 'utf8'), f = JSON.parse(oku('src/veri/f1_foto.json')) as Record<string, { k: string; a: string; y: string; l: string; u: string; d: string }>;
-	const gomulu = readdirSync(new URL('../src/resim/', import.meta.url)).filter((x) => x.startsWith('y_')).map((x) => x.slice(2, -5)).sort();
-	assert.deepEqual(Object.keys(f).sort(), gomulu);
-	const not = oku('NOTICE.md');
-	for (const [id, x] of Object.entries(f)) { assert.match(x.k, /^[A-Z]{3}$/, id); assert.ok(x.a && x.y && not.includes(x.d), id); assert.match(x.l, /^(CC BY(-SA)? [234]\.0|CC0)$/, id); assert.match(x.u, /^https:\/\/creativecommons\.org\//, id); }
-	assert.equal(new Set(Object.values(f).map((x) => x.k)).size, gomulu.length);
 });
