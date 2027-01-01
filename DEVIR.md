@@ -33,6 +33,7 @@ node test/tarayici/satranc.cjs  # satranç ve 3D
 node test/tarayici/akort.cjs    # akort cihazı, sahte mikrofonla
 node test/tarayici/namaz.cjs    # kartlar: namaz, eczane, yakit, f1, sinema, epic
 node test/tarayici/sozluk.cjs   # araç ekranları: sozluk, kart, ritim, hesap, gunluk, liste; arka plan: gok; ses: ses
+node test/tarayici/otobus.cjs   # otobüs: üç şehirde durak, hat, canlı liste, kart, kopuk bağlantı
 node test/tarayici/kartlar.cjs  # altı kartın ana ekrandaki yazıları beş genişlikte: üst üste binme, taşma, kırpılma. Kart biçimi değişince koşulur
 node test/tarayici/goz.cjs 21 0 ana arac:analiz yatay:arac:skor   # gözle bakmak için resim çizer: test/cikti/g0.png…
 ```
@@ -83,6 +84,13 @@ Kodda ses üretilmez (osilatör, gürültü yok): sentez ses kullanıcıya çıt
 - Eklenti masaüstünde ayrı pencerede açılabilir: `.js` dosyalarında `document` yazılmaz, `c.ownerDocument` kullanılır (`activeDocument` o an başka pencere olabilir). Görünüm pencere değiştirince `yerles()` ekranı baştan kurar.
 - Ayar satırları `AyarSekmesi.satirlar()` içinde bir kez yazılır: Obsidian 1.13 ve sonrası `getSettingDefinitions()` ile kendisi çizer ve aramada gösterir, eskisinde `display()` çizer. Yenilemek için `tazele()` çağrılır. 1.13 çizimi gerçek uygulamada görülmedi, yalnız taklitte denendi.
 
+## Otobüs
+Ayrıştırma `src/veri/otobus.ts`; şehre göre adresler ve okuyucular `KAYNAK` tablosunda, yeni şehir oraya eklenir. Ayar `otobus.sehir` (`ankara`, `izmir`, `istanbul`); alan yoksa Ankara'dır. Durak ekranındaki şehir düğmesi yalnız numaranın nerede aranacağını seçer, kayıtlı şehir, durak ve hatlar durak bulununca birlikte değişir.
+- Ankara (EGO) ve İstanbul (İETT'nin kendi sitesi, iett.istanbul) belgesizdir, yazılı izin de yasak da yok; biçim haber verilmeden değişebilir. İzmir belediyenin belgeli açık veri servisidir, CC BY 4.0: atıf satırı ve lisans bağlantısı kaldırılmaz.
+- Ankara'da hat başına, İzmir ve İstanbul'da durak başına tek istek gider; hat seçmek yeni istek getirmez. Sorma aralığı `aralik()`. Durak adı ve hatları 6 saat bellekte kalır.
+- İzmir: süre saniyedir ve aracın `gpsTime` anındaki yerinden hesaplanır, yanıt ise sunucuda bir dakika saklanır. Varış bu yüzden yanıtın değil konumun anından sayılır. Hat adı iki yönde aynı yazılır, yönü `starting` ve `ending` söyler. Süzgeçsiz durak listesi 5 MB'tır, OData süzgeciyle sorulur ve yanıtın biçimi değişir (`value`). Tarife ucu ilk duraktan kalkışı verir, bu duraktaki saat diye gösterilmez.
+- İstanbul: yalnız tam dakika gelir, yanında yazan saat dakikayla tutmayabilir; dakika esas alınır. Durak adı 84 KB'lık sayfadan değil arama ucundan okunur. Sayfanın açıkladığı "B işaretli" saat (araç yola çıkmadı ya da sinyali yok) canlı sayılmaz, planlanan saat olarak gösterilir. Gerçek bir B örneği görülemedi: ayrıştırma açıklamaya göre yazıldı, örnek bulununca `test/otobus.test.ts`'e eklenir.
+
 ## Hareketli arka plan
 `src/arac/gok.js`: resimlerin üstündeki saydam WebGL2 tuvali yalnız gökyüzünü boyar: bulut akar, yıldız titrer. Arazi fotoğrafın kendisidir. 0.7.0'da otlar da fotoğraf bükülerek oynatılıyordu; kullanıcı bunu sahte buldu ve iptal etti, 3B ot önerisini de istemedi: geri getirilmez. Bulut hızı `ruz / 82`, hava başına `RUZGAR`. Açık gündüz göğünde kıpırdayan bir şey olmadığı için tuval kurulmaz. Panel açıkken, gizliyken ve Hareketi Azalt açıkken durur. Kullanıcı tek ayar istedi, ayrı ayrı değil.
 
@@ -102,7 +110,7 @@ Kaynak metin Türkçedir ve anahtarın kendisidir: `_t('{0} kart var', n)`. İng
 ## Açık işler
 - Son yayın 0.7.2. Topluluk dizininde yayında: community.obsidian.md/plugins/pocket-home. BRAT artık gerekmez.
 - iPhone'da doğrulanan: akort cihazı (keman), satranç botu, maçların gelmesi. Doğrulanacak: yeni sesler (kayıtlar kulakla dinlenmedi, ölçümle seçildi), haber görselleri, takım logoları, yüz renkleri, dosya listesi kısayolu, uyumlu tema, Album Gallery vitrinindeki düğmenin mağaza sayfasını açması.
-- Telefonda doğrulanacak: hareketli arka planın akıcılığı ve ısınma, kaydırarak silme, skorda yukarı aşağı kaydırma, tekrar kartında yana kaydırma, QR paylaşma, eğride parmakla gezinme, işaretlemede titreşim, sözlükte serif yazı.
+- Telefonda doğrulanacak: İzmir ve İstanbul otobüsü (canlı yanıtlar bilgisayardan doğrulandı), hareketli arka planın akıcılığı ve ısınma, kaydırarak silme, skorda yukarı aşağı kaydırma, tekrar kartında yana kaydırma, QR paylaşma, eğride parmakla gezinme, işaretlemede titreşim, sözlükte serif yazı.
 - `main.js` yaklaşık 13,5 MB (resim, model, motor). Açılış yavaşsa önce resimler küçültülür.
 
 ## Canlı bilgi kartları
@@ -113,5 +121,5 @@ Kaynak metin Türkçedir ve anahtarın kendisidir: `_t('{0} kart var', n)`. İng
 - Kullanıcının başlatmadığı çizim `ciz()` (ekran.js) ile istenir: yazarken, taşırken, düzenlerken, menü ya da zar açıkken bekler, engel kalkınca bir kez çizilir.
 - `S.d` bütün görünümlerin ortak nesnesidir (`ayar.veri`), kopyalanmaz ve yerine yenisi konmaz. Dosya dışarıdan değişince `veriBirles` onu yerinde günceller; yarım yazı (`fm`) ve sayaç (`tm`) bu cihazın kalır.
 - Bulunamayan veriler, sahtesi konmadı: Formula 1 canlı sıralama; Fab'ın fiyatı ve sıradakileri (sitesi otomatik okumayı yasaklıyor, yalnız Epic'in forum duyurusu okunur); ilçe ya da istasyon akaryakıt fiyatı ve yarınki zam; İstanbul'un tam nöbetçi listesi; bayram namazı saati.
-- İzni belirsiz kaynaklar: sinemalar.com ve nobetcieczane.org (herkese açık, yazılı izin yok), maç kartındaki ESPN (şartları betikle erişimi yasaklıyor, izinli bir kaynak bulunursa değiştirilmeli).
+- İzni belirsiz kaynaklar: sinemalar.com, nobetcieczane.org, EGO ve İETT (herkese açık, yazılı izin yok), maç kartındaki ESPN (şartları betikle erişimi yasaklıyor, izinli bir kaynak bulunursa değiştirilmeli).
 - Telefonda denenmedi: pusula, arama ve harita düğmeleri, iPhone'dan EPDK isteği.

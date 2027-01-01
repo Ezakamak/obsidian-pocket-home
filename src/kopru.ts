@@ -7,7 +7,7 @@ import type { CanliAl, Hizmet, Secenek, Sonuc } from './hizmet.ts';
 import type { Kasa } from './kasa.ts';
 import { type Gorev, type Gun, type Harcama, gorevSatiri, harcamaSatiri, isaretle, sil } from './veri/gunluk.ts';
 import { type HarcamaOzeti, harcamaOzeti, seri } from './veri/gunluk_ozet.ts';
-import { type Hava, LIGLER, type Mac } from './veri/ag.ts';
+import { type Durak, type Hava, KAYNAK, LIGLER, type Mac, type Sehir } from './veri/ag.ts';
 import { type AyEvresi, ayEvresi } from './veri/ay.ts';
 import { geriKoy } from './veri/liste.ts';
 import { dunyada, siradaki, ulkede, uluslararasi } from './veri/ozel.ts';
@@ -28,7 +28,8 @@ interface Not { yol: string; t: string; w: string; d: string }
 export interface Durum {
 	hava: (Hava & { kar: number }) | null; t: EkranGorev[]; p: { id: number; t: string; n: number; ham: Harcama }[]; butce: number;
 	a: Aliskanlik[]; mood: number; ozet: string; no: Not[]; klasor(yol: string): Klasor[]; notlar(yol: string): Not[];
-	durak: string; durakAd: string; bus: { kod: string; ad: string; varis: number[]; tarife: string }[];
+	/** hal: canlı bilgi neden yok. tam: kaynak yalnız tam dakika verir. */
+	sehir: Sehir; durak: string; durakAd: string; bus: { kod: string; ad: string; varis: number[]; tarife: string; hal: '' | 'bekle' | 'hata'; tam: boolean }[];
 	mac: unknown[]; haber: [string, string, string, number, string][]; haberVar: boolean; kart: { soru: string; cevap: string; not: string }[];
 	hata: { id: string; src: string; ad: string }[]; foto: { yil: { src: string; ad: string; yil: number } | null; albumler: { ad: string; src: string; sayi: number; yol: string }[]; durum: 'yok' | 'kapali' | 'bos' };
 	sonra: unknown[]; bekliyor: boolean; macHata: boolean; ozelBugun: string; tatil: { ad: string; gun: number } | null; gizli: boolean; mobil: boolean;
@@ -53,6 +54,7 @@ export class Kopru {
 	private foto: Omit<Durum['foto'], 'durum'> = { yil: null, albumler: [] };
 	private hata: Durum['hata'] = [];
 	private durakAd = '';
+	private hatAd = new Map<string, string>();
 	private sira = 0;
 	private kayit = 0;
 	constructor(private s: Sahip, private ciz: () => void) {}
@@ -86,8 +88,8 @@ export class Kopru {
 		if (tam || !this.foto.albumler.length) this.fotoTopla();
 		this.ciz();
 		if (this.eskiIstendi) void this.eskiOku();
-		const d = ayar.otobus.durak;
-		if (d && !this.durakAd && Date.now() - this.durakSon > 60000 && ayar.araclar.includes('bus')) { this.durakSon = Date.now(); void this.s.hizmet.durakBilgi(d).then((b) => { if (b && ayar.otobus.durak === d) { this.durakAd = b.ad; this.ciz(); } }); }
+		const { durak: d, sehir } = ayar.otobus;
+		if (d && !this.durakAd && Date.now() - this.durakSon > 60000 && ayar.araclar.includes('bus')) { this.durakSon = Date.now(); void this.s.hizmet.durakBilgi(sehir, d).then((b) => { if (b && b !== 'hata' && ayar.otobus.durak === d && ayar.otobus.sehir === sehir) { this.durakOku(b); this.ciz(); } }); }
 	}
 	/* Alışkanlık, harcama ve ruh hâlinin geçmişi. Anahtar gün (iso), bugün burada değildir. */
 	private eski = new Map<string, Gun>();
@@ -132,7 +134,8 @@ export class Kopru {
 	tutar(n: number): string { n = Math.round(n * 100) / 100; return `${n.toLocaleString(yer(), { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })} ${this.s.ayar.birim}`; }
 	private ozet = '';
 	private durakSon = 0;
-	durakDegisti(): void { this.durakAd = ''; this.durakSon = 0; }
+	durakDegisti(): void { this.durakAd = ''; this.durakSon = 0; this.hatAd.clear(); }
+	private durakOku(b: Durak): void { this.durakAd = b.ad; this.hatAd = new Map(b.hatlar.map((h) => [h.kod, h.ad])); }
 	/** Album Gallery kurulu mu, açık mı. Eklenti listesi belgelenmemiş bir uçtur; yoksa kurulu değil sayılır. */
 	private galeri(): 'yok' | 'kapali' | 'bos' { const p = (this.s.app as unknown as { plugins?: { manifests?: Record<string, unknown>; enabledPlugins?: Set<string> } }).plugins; return !p?.manifests?.[GALERI] ? 'yok' : p.enabledPlugins?.has(GALERI) ? 'bos' : 'kapali'; }
 	/** Kuruluysa galeriyi açar, değilse Obsidian'ın eklenti sayfasını. Kurma kararı orada kullanıcınındır. */
@@ -170,8 +173,8 @@ export class Kopru {
 			a: this.aliskanliklar(),
 			ozet: this.ozet, no: kasa.sonNotlar().map(this.not), klasor: (y) => kasa.klasorler(y || '/'),
 			notlar: (y) => (app.vault.getFolderByPath(y)?.children ?? []).filter((c): c is TFile => c instanceof TFile && c.extension === 'md').sort((a, b) => b.stat.mtime - a.stat.mtime).slice(0, 100).map(this.not),
-			durak: ayar.otobus.durak, durakAd: this.durakAd,
-			bus: var_('bus') && ayar.otobus.durak ? ayar.otobus.hatlar.map((kod) => { const p = hizmet.hat(kod)?.deger; return { kod, ad: p?.ad ?? '', varis: p?.araclar.map((a) => a.varis) ?? [], tarife: p?.tarife ?? '' }; }) : [],
+			sehir: ayar.otobus.sehir, durak: ayar.otobus.durak, durakAd: this.durakAd,
+			bus: var_('bus') && ayar.otobus.durak ? ayar.otobus.hatlar.map((kod) => { const r = hizmet.hat(kod), p = r?.deger; return { kod, ad: p?.ad || (this.hatAd.get(kod) ?? ''), varis: p?.araclar.map((a) => a.varis) ?? [], tarife: p?.tarife ?? '', hal: p ? '' : r?.hata ? 'hata' : 'bekle', tam: KAYNAK[ayar.otobus.sehir].tam }; }) : [],
 			mac: this.satir(mac.filter(bugunMu), e), bekliyor: bekle.length > 0 && bekle.every(Boolean), macHata: bozuk.length > 0 && bozuk.every(Boolean),
 			sonra: this.satir(mac.filter((m) => m.durum === 'once' && m.zaman > Date.now() && !bugunMu(m)).sort((a, b) => a.zaman - b.zaman).slice(0, 40), e),
 			ozelBugun: ulkede(g0, u)[0]?.ad ?? '', tatil: siradaki(g0, u), gizli: ayar.cubukGizle, mobil: Platform.isMobile,
@@ -203,12 +206,30 @@ export class Kopru {
 	yerSec(i: number): void { const y = this.yerler[i]; if (!y) return; this.s.ayar.konum = y; this.yerler = []; this.s.ayarDegisti(); }
 	kaynaklar(): { ad: string; url: string }[] { return this.s.ayar.haber; }
 	kaynak(ad: string, url: string, ac: boolean): void { const a = this.s.ayar; a.haber = [...a.haber.filter((h) => h.url !== url), ...(ac ? [{ ad, url }] : [])]; this.s.ayarDegisti(); }
-	/** EGO durağını arar; hatları seçmek için döner. */
-	durakHat: { kod: string; ad: string; hatlar: { kod: string; ad: string }[] } | null = null;
-	async durakAra(kod: string): Promise<boolean> { const b = await this.s.hizmet.durakBilgi(kod); if (!b) return false; this.durakHat = { kod, ...b }; const o = this.s.ayar.otobus; if (o.durak !== kod) { o.durak = kod; o.hatlar = b.hatlar.slice(0, 3).map((h) => h.kod); this.s.ayarDegisti(); } return true; }
+	/** Aranıp bulunan durak; hatları seçmek için durur. */
+	durakHat: (Durak & { sehir: Sehir; kod: string }) | null = null;
+	private arama = 0;
+	/** Süren aramanın sonucu artık istenmiyor: şehir değişti ya da yeni arama başladı. */
+	durakBirak(): void { this.arama++; }
+	/** Kayıtlı durak, hatlar ve şehir yalnız durak bulununca değişir. null: arama yarıda bırakıldı. */
+	async durakAra(kod: string, sehir: Sehir): Promise<'var' | 'yok' | 'hata' | null> {
+		const n = ++this.arama, b = await this.s.hizmet.durakBilgi(sehir, kod);
+		if (n !== this.arama) return null;
+		if (!b || b === 'hata') return b ?? 'yok';
+		this.durakHat = { sehir, kod, ...b };
+		const o = this.s.ayar.otobus;
+		if (o.durak !== kod || o.sehir !== sehir) { Object.assign(o, { sehir, durak: kod, hatlar: b.hatlar.slice(0, 3).map((h) => h.kod) }); this.s.ayarDegisti(); }
+		return 'var';
+	}
+	/** Hava için seçilmiş şehir bunlardan birine yakınsa o; yalnız ilk seçimi önermek içindir, hiçbir yere gitmez. */
+	otobusSehri(): Sehir {
+		const o = this.s.ayar.otobus, k = this.s.ayar.konum, M: [Sehir, number, number][] = [['ankara', 39.93, 32.86], ['izmir', 38.42, 27.14], ['istanbul', 41.01, 28.98]];
+		return o.durak || !k ? o.sehir : (M.find(([, en, boy]) => Math.abs(k.en - en) < 0.7 && Math.abs(k.boy - boy) < 0.9)?.[0] ?? o.sehir);
+	}
 	hareketli(): boolean { return this.s.ayar.hareketli; }
 	hatlar(): string[] { return this.s.ayar.otobus.hatlar; }
-	hat(kod: string): void { const o = this.s.ayar.otobus; o.hatlar = o.hatlar.includes(kod) ? o.hatlar.filter((x) => x !== kod) : [...o.hatlar, kod]; this.s.ayarDegisti(); }
+	/** Önbellek boşalmaz: eldeki yanıt öbür hatlar için de geçerlidir. */
+	hat(kod: string): void { const o = this.s.ayar.otobus; o.hatlar = o.hatlar.includes(kod) ? o.hatlar.filter((x) => x !== kod) : [...o.hatlar, kod]; this.s.kaydet(this); }
 	butce(n: number): void { this.s.ayar.butce = n; this.s.kaydet(); void this.topla(); }
 	menu(): void { this.s.app.workspace.leftSplit.expand(); }
 

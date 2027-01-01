@@ -47,9 +47,10 @@ Layout, chosen tools and small tool data (score board and its history, recent ti
 
 ## Tools
 
-Tools are off until you add them under *Tools*: lists, converter (about 150 currencies, gold, length, weight, temperature and more), clock (timer, stopwatch, pomodoro), instrument tuner, dice, chess, flashcards, score board, dictionary, metronome, calculator, QR code, habits, spending, matches, albums and Ankara buses.
+Tools are off until you add them under *Tools*: lists, converter (about 150 currencies, gold, length, weight, temperature and more), clock (timer, stopwatch, pomodoro), instrument tuner, dice, chess, flashcards, score board, dictionary, metronome, calculator, QR code, habits, spending, matches, albums and buses.
 
 - **Habits and spending** live in your daily notes: tick a ring to keep a streak and see the last five weeks at a glance; follow the month day by day with your top expenses, the difference from last month and what is left per day.
+- **Buses** in Ankara, Izmir and Istanbul: type the number on your stop and pick your lines. You see the minutes left, the bus after that, and when to leave the house. Times that are planned rather than live are marked as such.
 - **Lists** show progress and the remaining total, suggest what you add often, and let you swipe left to delete, with undo. The **score board** keeps the course of the game as a curve, with undo and an optional target.
 - **Dictionary** (Turkish, TDK): part of speech, numbered meanings, example sentences with their authors, origin, and compounds and idioms you can tap. Your last lookups stay on the device.
 - **Flashcards** are a deck: flip, then swipe right if you knew it or left if you forgot. **QR code** makes codes for links, text and Wi-Fi; Wi-Fi names and passwords are never saved to the plugin's settings.
@@ -88,7 +89,9 @@ Pocket Home needs the network only to show live information: weather, news, matc
 | Part | Service | What it receives |
 | --- | --- | --- |
 | Weather, city search | open-meteo.com | The city name you search; coordinates rounded to two decimals |
-| Buses (Ankara) | egocptsrvand.ego.gov.tr | Stop and line number |
+| Buses: Ankara | EGO (egocptsrvand.ego.gov.tr) | Stop and line number |
+| Buses: Izmir | Open data service of Izmir Metropolitan Municipality (acikveriwapi.izmir.bel.tr) | Stop number |
+| Buses: Istanbul | The website of IETT (iett.istanbul) | Stop number |
 | News | The sources you choose, and the image addresses in their feeds | A plain request |
 | Matches | site.api.espn.com, site.web.api.espn.com; club logos are shown from a.espncdn.com | League and date |
 | Currency, gold | tcmb.gov.tr, api.gold-api.com, cdn.jsdelivr.net | A plain request |
@@ -111,7 +114,7 @@ Pocket Home needs the network only to show live information: weather, news, matc
 | Free games: Fab assets (can be turned off) | forums.unrealengine.com, Epic's public announcement thread; its images are shown from the address given there (cloudfront.net) | A plain request, only while the screen is open |
 | Free games: regular price, only when the store gives none | gamerpower.com | A plain request, only while the screen is open |
 
-The bus, match, dictionary, pharmacy, cinema, prayer time and free game services are unofficial or undocumented and may change without notice. There is no telemetry, no account and no payment.
+The bus (except Izmir's open data), match, dictionary, pharmacy, cinema, prayer time and free game services are unofficial or undocumented and may change without notice. There is no telemetry, no account and no payment.
 
 There are no ads. While you have no albums, the Albums card invites you to install [Album Gallery](https://community.obsidian.md/plugins/album-gallery), a free plugin by the same author.
 

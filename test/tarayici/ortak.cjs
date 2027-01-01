@@ -11,7 +11,7 @@ module.exports = async (is, sure = 55000) => {
 	const s = await sunucu(), b = await chromium.launch(), hata = []; let kotu = 0;
 	setTimeout(() => { console.log('SÜRE DOLDU', hata); process.exit(3); }, sure);
 	const iyi = (n, a, x = true) => { const o = JSON.stringify(a) === JSON.stringify(x); if (!o) kotu++; console.log(o ? 'ok  ' : 'HATA', n, o ? '' : JSON.stringify(a) + ' ≠ ' + JSON.stringify(x)); };
-	const ac = async ({ en = 393, boy = 852, dil = 'tr', zaman = '2026-12-31T20:10:00+03:00', dilim = 'Europe/Istanbul', araclar = [], yerlesim, veri = {}, konum = null, cevap = '', depo = null, izin = null, hareket = false } = {}) => {
+	const ac = async ({ en = 393, boy = 852, dil = 'tr', zaman = '2026-12-31T20:10:00+03:00', dilim = 'Europe/Istanbul', araclar = [], yerlesim, veri = {}, otobus, konum = null, cevap = '', depo = null, izin = null, hareket = false } = {}) => {
 		const x = await b.newContext({ viewport: { width: en, height: boy }, isMobile: en < 1000, hasTouch: en < 1000, reducedMotion: hareket ? 'no-preference' : 'reduce', locale: dil === 'tr' ? 'tr-TR' : 'en-GB', timezoneId: dilim, ...(izin ? { geolocation: izin, permissions: ['geolocation'] } : {}) }), p = await x.newPage();
 		p.on('pageerror', (e) => hata.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|ERR_/.test(m.text())) hata.push(m.text()); });
 		await p.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
@@ -22,9 +22,9 @@ module.exports = async (is, sure = 55000) => {
 		await p.evaluate(async (a) => {
 			if (innerWidth > innerHeight) document.querySelector('#kap').style.paddingTop = 0;
 			if (a.depo) globalThis.DEPO = a.depo;
-			globalThis.VERI = { surum: 2, dil: a.dil, konum: a.konum, araclar: a.araclar, yerlesim: a.yerlesim ?? a.araclar.map((k) => [k, 'w']), veri: a.veri, hareketli: false };
+			globalThis.VERI = { surum: 2, dil: a.dil, konum: a.konum, araclar: a.araclar, yerlesim: a.yerlesim ?? a.araclar.map((k) => [k, 'w']), veri: a.veri, hareketli: false, ...(a.otobus && { otobus: a.otobus }) };
 			const e = new P(); globalThis.E = e; await e.onload(); await e.ac();
-		}, { dil, araclar, yerlesim, veri, konum, depo });
+		}, { dil, araclar, yerlesim, veri, otobus, konum, depo });
 		await p.clock.runFor(700);
 		return Object.assign(p, {
 			git: async (m) => { await p.evaluate((m) => E.ac(m), m); await p.clock.runFor(600); },

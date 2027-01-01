@@ -33,36 +33,8 @@ export function havaOku(metin: string): Hava | null {
 	};
 }
 
-/* ---- Otobüs: EGO Ankara (belgesiz servis). Canlı araç ile tarife ayrı tutulur. ---- */
-export interface Arac { plaka: string; varis: number; durak: number | null }
-export interface Pano { ad: string; araclar: Arac[]; tarife: string }
-const EGO = 'https://egocptsrvand.ego.gov.tr/';
-export const hatUrl = (hat: string, durak: string): string => `${EGO}mblSrv14/service.asp?FNC=Otobus&VER=3.1.0&LAN=tr&HAT=${encodeURIComponent(hat)}&DURAK=${encodeURIComponent(durak)}`;
-export const durakUrl = (durak: string): string => `${EGO}hibrit/action.asp?FNC=Durak&KOD=${encodeURIComponent(durak)}`;
-export const hatlarUrl = (durak: string): string => `${EGO}hibrit/action.asp?FNC=DuraktanGecenHatlar&KOD=${encodeURIComponent(durak)}`;
-const baslik = (s: unknown): string => yaz(s).toLocaleLowerCase('tr').replace(/(^|[\s\-/(.,])(\p{L})/gu, (_, a: string, b: string) => a + b.toLocaleUpperCase('tr'));
-const tablo = (metin: string): unknown[] | null => { const d = js(metin), t = alan(d, 'table'); return Array.isArray(t) && !(t.length === 0 && yaz(alan(d, 'status')).toUpperCase() === 'FALSE') ? t : null; };
-export function panoOku(metin: string, simdi: number): Pano | null {
-	const t = tablo(metin);
-	if (!t) return null;
-	const o: Pano = { ad: '', araclar: [], tarife: '' };
-	for (const r of t) {
-		const no = yaz(alan(r, 'arac_no')), id = yaz(alan(r, 'plaka_no')) || (no === '-' ? '' : no), s = say(alan(r, 'saniye')), a = say(alan(r, 'durak_sira_no')), b = say(alan(r, 'secili_durak_sira_no')), uzak = a !== null && b !== null ? b - a : null;
-		o.ad ||= baslik(alan(r, 'hat_ad'));
-		if (!id) { const m = /(\d{1,2}):(\d{2})/.exec(yaz(alan(r, 'sure'))); if (m && !o.tarife) o.tarife = m[1]!.padStart(2, '0') + ':' + m[2]; }
-		else if (s !== null && s >= 0 && s < 21600 && yaz(alan(r, 'durum')) !== 'gecti' && !(uzak !== null && uzak < 0)) o.araclar.push({ plaka: id, varis: simdi + s * 1000, durak: uzak });
-	}
-	o.araclar.sort((x, y) => x.varis - y.varis);
-	return o;
-}
-export const durakAdi = (metin: string): string | null => { const t = tablo(metin); return t ? baslik(alan(t[0], 'ad')) : null; };
-export const hatlar = (metin: string): { kod: string; ad: string }[] | null => tablo(metin)?.filter((r) => yaz(alan(r, 'kod')) && !/METRO|ANKARAY|BANL/.test(yaz(alan(r, 'tur')))).map((r) => ({ kod: yaz(alan(r, 'kod')), ad: baslik(alan(r, 'ad')) })) ?? null;
-/** Sorma aralığı (ms): araç yakınken sık, hata olunca giderek seyrek. */
-export function aralik(varis: number, simdi: number, hata: number): number {
-	if (hata) return Math.min(300, 20 * 2 ** (Math.min(hata, 5) - 1)) * 1000;
-	const dk = varis ? (varis - simdi) / 60000 : 99;
-	return (varis ? (dk < 6 ? 20 : dk < 16 ? 30 : 60) : 90) * 1000;
-}
+/* ---- Otobüs: Ankara, İzmir, İstanbul ---- */
+export * from './otobus.ts';
 
 /* ---- Döviz: TCMB ---- */
 export interface Kur { tarih: string; tl: Record<string, number> }

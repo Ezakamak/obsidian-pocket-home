@@ -73,14 +73,32 @@ export class Hizmet {
 	yeniden(on: string, en = 5000): void { for (const [k, g] of this.k) if (k.startsWith(on) && !g.is && Date.now() - g.son >= en) { g.son = 0; } this.degisti(); }
 	unut(on: string): void { for (const k of [...this.k.keys()]) if (k.startsWith(on)) this.k.delete(k); for (const k of [...this.s.keys()]) if (k.startsWith(on)) this.s.delete(k); this.depo?.sil(on); }
 	hava(): Sonuc<ag.Hava> | null { const y = this.ayar().konum; return y && this.oku(`hava/${y.en}/${y.boy}`, 30 * DK, 180 * DK, async () => ag.havaOku(await this.al(ag.havaUrl(y.en, y.boy)))); }
+	/** Ankara'da her hat için, İzmir ve İstanbul'da durak için bir istek: orada bütün hatlar aynı yanıttan okunur. */
 	hat(hat: string): Sonuc<ag.Pano> | null {
-		const d = this.ayar().otobus.durak;
+		const { sehir, durak: d, hatlar } = this.ayar().otobus, h = ag.KAYNAK[sehir].hepsi, n = Date.now();
 		if (!d) return null;
-		const ad = `ego/${d}/${hat}`, v = (this.k.get(ad)?.deger as ag.Pano | undefined)?.araclar[0]?.varis ?? 0;
-		return this.oku(ad, ag.aralik(v, Date.now(), 0), 3 * DK, async () => ag.panoOku(await this.al(ag.hatUrl(hat, d)), Date.now()));
+		if (!h) {
+			const ad = `otobus/${sehir}/${d}/${hat}`, v = (this.k.get(ad)?.deger as ag.Pano | undefined)?.araclar[0]?.varis ?? 0;
+			return this.oku(ad, ag.aralik(v, n, 0), 3 * DK, async () => ag.panoOku(await this.al(ag.hatUrl(hat, d)), Date.now()));
+		}
+		const ad = `otobus/${sehir}/${d}`, e = this.k.get(ad)?.deger as ag.Panolar | undefined, v = hatlar.map((x) => e?.get(x)?.araclar[0]?.varis ?? Infinity).reduce((a, b) => Math.min(a, b), Infinity);
+		const r = this.oku(ad, ag.aralik(v < Infinity ? v : 0, n, 0), 3 * DK, async () => h.oku(await this.al(h.url(d)), Date.now()));
+		return { ...r, deger: r.deger && (r.deger.get(hat) ?? { ad: '', araclar: [], tarife: '' }) };
 	}
-	durakBilgi(kod: string): Promise<{ ad: string; hatlar: { kod: string; ad: string }[] } | null> {
-		return Promise.all([this.al(ag.durakUrl(kod)), this.al(ag.hatlarUrl(kod))]).then(([a, b]) => { const ad = ag.durakAdi(a); return ad ? { ad, hatlar: ag.hatlar(b) ?? [] } : null; }).catch(() => null);
+	/** Durağın adı ve hatları seyrek değişir: ayar değişip önbellek boşalınca yeniden sorulmaz. */
+	private duraklar = new Map<string, { zaman: number; d: ag.Durak }>();
+	/** null: bu numarada durak yok. 'hata': servise ulaşılamadı ya da yanıtı okunamadı. */
+	async durakBilgi(sehir: ag.Sehir, kod: string): Promise<ag.Durak | null | 'hata'> {
+		const k = ag.KAYNAK[sehir], ad = `${sehir}/${kod}`, e = this.duraklar.get(ad);
+		if (e && Date.now() - e.zaman < 6 * 60 * DK) return e.d;
+		try {
+			const [a, b] = await Promise.all([this.al(k.durak(kod)), this.al(k.hatlar(kod))]), y = k.durakOku(a, kod), hatlar = y && y !== 'hata' ? k.hatlarOku(b) : [];
+			if (!y || y === 'hata') return y;
+			if (!hatlar) return 'hata';
+			const d = { ...y, hatlar };
+			this.duraklar.set(ad, { zaman: Date.now(), d });
+			return d;
+		} catch { return 'hata'; }
 	}
 	kur(): Sonuc<ag.Kur & { altin: number | null }> {
 		return this.oku('kur', 60 * DK, 96 * 60 * DK, async () => { const k = ag.kurOku(await this.al(ag.KUR_URL)); if (!k) return null; const [a, tl] = await Promise.all([this.al(ag.ONS_URL).then((m) => ag.gramAltin(m, k.tl.USD!)).catch(() => null), this.al(ag.DUNYA_KUR_URL).then((m) => ag.dunyaKur(m, k.tl)).catch(() => k.tl)]); return { ...k, tl, altin: a }; });
