@@ -8,6 +8,7 @@ Projeye yeni başlayan (insan ya da yapay zekâ) için kısa harita. Kullanıcı
 | `src/main.ts` | Eklenti, görünüm, ayar sekmesi, telefonda tam ekran ve yatay yerleşim |
 | `src/kopru.ts` | Arayüz ile Obsidian arasındaki tek kapı: okuma, yazma, ayar |
 | `src/kasa.ts`, `src/veri/*.ts` | Günlük not okuma/yazma ve ağ okuyucuları. Obsidian'a bağlı değildir, `npm test` bunları sınar |
+| `src/dizin.ts`, `src/veri/gorev.ts`, `src/veri/gorev_not.ts` | Kasadaki tarihli görevlerin dizini; satır çözücü; TaskNotes ve Full Calendar notları. Öbür eklentilerin ayarına yalnız `dizin.ts` bakar |
 | `src/hizmet.ts` | İstekler: önbellek, sıra, bir kez hemen yeniden deneme, hata olunca seyrekleşme |
 | `src/ekran.js`, `src/stil.css` | Arayüzün kendisi |
 | `src/araclar.js` | Araç kataloğu ve bağlantılar: her araç `T` kaydı + `V` görünüm + `A` eylem |
@@ -35,6 +36,8 @@ node test/tarayici/akort.cjs    # akort cihazı, sahte mikrofonla
 node test/tarayici/namaz.cjs    # kartlar: namaz, eczane, yakit, f1, sinema, epic
 node test/tarayici/sozluk.cjs   # araç ekranları: sozluk, kart, ritim, hesap, gunluk, liste; arka plan: gok; ses: ses
 node test/tarayici/otobus.cjs   # otobüs: üç şehirde durak, hat, canlı liste, kart, kopuk bağlantı
+node test/tarayici/gorev.cjs    # kasadaki görevler: plan, ay, geciken, işaretleme, öbür eklentilerin taklitleri
+node test/tarayici/gorev_hiz.cjs # 5000 not, 20.000 görev: açılış, dizin, en uzun iş
 node test/tarayici/kartlar.cjs  # altı kartın ana ekrandaki yazıları beş genişlikte: üst üste binme, taşma, kırpılma. Kart biçimi değişince koşulur
 node test/tarayici/goz.cjs 21 0 ana arac:analiz yatay:arac:skor   # gözle bakmak için resim çizer: test/cikti/g0.png…
 ```
@@ -89,6 +92,20 @@ Kodda ses üretilmez (osilatör, gürültü yok): sentez ses kullanıcıya çıt
 ## Ayrı pencere ve ayar sekmesi
 - Eklenti masaüstünde ayrı pencerede açılabilir: `.js` dosyalarında `document` yazılmaz, `c.ownerDocument` kullanılır (`activeDocument` o an başka pencere olabilir). Görünüm pencere değiştirince `yerles()` ekranı baştan kurar.
 - Ayar satırları `AyarSekmesi.satirlar()` içinde bir kez yazılır: Obsidian 1.13 ve sonrası `getSettingDefinitions()` ile kendisi çizer ve aramada gösterir, eskisinde `display()` çizer. Yenilemek için `tazele()` çağrılır. 1.13 çizimi gerçek uygulamada görülmedi, yalnız taklitte denendi.
+
+## Kasadaki görevler
+Plan, ay noktaları ve ana kart tek listeyi kullanır: `Kopru.islerKur()`. Liste okunan günlük notlardan (`Gun.kutular`) ve `Dizin`den gelir; okunan günlük notun satırları dizinden ayrıca alınmaz. Yalnız ekranda görünebilecek günler (bu hafta, açık ay) ve gecikenler çıkarılır.
+- Dizin Tasks eklentisinin yolunu izler: `metadataCache` onay kutusu var demedikçe not okunmaz, satırın yeri de oradan alınır (kod bloğu orada yoktur). Tarama ilk çizimden sonra, onar onar. `changed` olayı metni de verir, okuma gerekmez. Yazdıktan sonra önbellek eskidir: o not yazılan metinden çözülür.
+- Gün: planlanan, son gün ve hatırlatma ayrı ayrı; başlangıç yalnız tek başınaysa. Günlük nottaki satırın kendi tarihi varsa notun gününde değil o gündedir. Kanban'ın tarihi son gün sayılır. Geciken, son güne (yoksa planlanan güne) bakar; yalnız hatırlatması geçen görev geciken değildir.
+- Tarih metin olarak taşınır, `Date`'e çevrilip geri yazılmaz: saat dilimiyle kayar. Olmayan gün (31 Şubat) tarih sayılmaz, işareti metinde kalır.
+- "3.50 TL" saat değildir: noktalı saat yalnız aralıkta (9.30-10.15) sayılır.
+- İşaretleme: Tasks açıksa `apiV1.executeToggleTaskDoneCommand`. Dönen metin iki satır ya da boş olabilir. Ara durumu olan düzende istenen hâle gelene kadar yeniden çağrılır. Yineleme varsa ve dönen metinde ikinci satır yoksa yazılmaz, not açılır: sonraki tarih kaybolur. Aynı nedenle Reminder'ın ayraç içindeki 🔁 işareti, TaskNotes'un yinelenen notu ve genel süzgece uymayan yinelenen satır da yalnız açılır.
+- Tasks ayarını dışarı vermez; `loadData()` ile kendi dosyasından okunur, en çok on saniyede bir ve her işaretlemeden önce. Ayar okunamazsa son bilinen kalır. Genel süzgeç günlük notlarda aranmaz.
+- Full Calendar yalnız kendi klasörlerindeki notları gösterir, biz de öyle (`calendarSources`, türü `local`): yoksa `date` alanı olan her not etkinlik sanılır. Tam günlük etkinlikte `endDate`, yinelenende `endRecur` bitişten sonraki gündür. RRULE'un sık kullanılan bölümü çözülür, ötekilerde yalnız başlangıç günü gösterilir.
+- Notun kendisi o gün listedeyse (TaskNotes) içindeki aynı günlü satır ve ona giden `[[bağlantı]]` satırı ikinci kez yazılmaz.
+- Düğmenin numarası (`data-done`) işin kendisine bağlıdır, sırasına değil: liste arkada yenilenince ekrandaki düğme başka işi işaretlemez.
+- Eklentilerin biçimi kaynak kodlarından okundu (Tasks 8.8, TaskNotes 5.3, Kanban 2.0, Reminder 1.11, Full Calendar), gerçek eklentilerle birlikte denenmedi.
+- Ölçüm (`gorev_hiz.cjs`, işlemci 4 kat yavaş): 5000 not ve 20.000 görevde açılış değişmedi, dizin 5 saniyede kuruldu, ekranı en çok 0,1 saniye bekletti.
 
 ## Otobüs
 Ayrıştırma `src/veri/otobus.ts`; şehre göre adresler ve okuyucular `KAYNAK` tablosunda, yeni şehir oraya eklenir. Ayar `otobus.sehir` (`ankara`, `izmir`, `istanbul`); alan yoksa Ankara'dır. Durak ekranındaki şehir düğmesi yalnız numaranın nerede aranacağını seçer, kayıtlı şehir, durak ve hatlar durak bulununca birlikte değişir. Yazılan numara şehriyle birlikte yalnız oturumda durur, `data.json`'a girmez. Gönderilen aramayı "Bitti" durdurmaz, şehir değiştirmek durdurur; ekranda ve ayarlarda yalnız son arama geçerlidir (`hizmet.durakAra`). Yanıt gelirken kutuya yazılıyorsa yalnız altındaki bölüm yenilenir (`durakCiz`).

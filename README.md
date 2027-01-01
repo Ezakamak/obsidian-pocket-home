@@ -41,9 +41,31 @@ Everything goes into plain Markdown, in the daily note that Obsidian's own *Dail
 
 In Turkish the headings are *Harcama* and *Alışkanlık*; whichever heading a note already has is kept. Each list is a note of its own in the `Lists` folder, with one `- [ ]` line per item. Amounts at the end of a line, such as `85 TL`, `$3.50` or `12 EUR`, are lined up on the right and added up, each currency separately.
 
-Mood is stored as `mood` in the note's properties. Only the line you act on is changed. Tasks are read from anywhere in the note. Lines such as `question :: answer` become flashcards.
+Mood is stored as `mood` in the note's properties. Only the line you act on is changed. Tasks are read from anywhere in the note. Tasks from other notes are ticked in their own note; see below. Lines such as `question :: answer` become flashcards.
 
 Layout, chosen tools and small tool data (score board and its history, recent timers and calculations, how often list items were added, chess position and so on) are kept in the plugin's `data.json`.
+
+## Tasks from your whole vault
+
+A task with a date appears on that day in the plan, the month view and the home screen card, whichever note it is in. Tap the circle to tick it, tap the text to open its note at that line. Unfinished tasks whose day has passed are gathered under today as *Overdue*. A task without a date stays in the daily note it was written in.
+
+Only notes that have checkboxes are read, after the screen is drawn and a few at a time; a note is read again only when it changes. Code blocks, Excalidraw drawings, archived Kanban cards and template folders are skipped. Under *Settings → Pocket Home → Calendar and tasks* you can skip more folders, hide overdue tasks, or turn all of this off.
+
+### Works with
+
+None of these plugins is needed. When one is installed, its settings are followed.
+
+| Plugin | What Pocket Home reads | What it writes |
+| --- | --- | --- |
+| Tasks | `📅` due, `⏳` scheduled, `🛫` start, `🔁`, priorities; the global filter and your own statuses | Ticks through the Tasks plugin itself, so done dates and the next date of a repeating task are right |
+| Dataview | `[due:: 2027-02-03]`, `[scheduled:: …]` and the other task fields | The checkbox |
+| Kanban | `@{2027-02-03}`, `@[[2027-02-03]]`, `@@{14:00}`, and a board's own triggers and date format | The checkbox |
+| Reminder | `(@2027-02-03 14:00)`, `⏰ 2027-02-03 14:00` | The checkbox |
+| Day Planner | `10:00 - 11:30` at the start of a task | The checkbox |
+| TaskNotes | Task notes, from their properties | The status and the completion date |
+| Full Calendar | Event notes in its calendar folders, single or repeating | Nothing; a tap opens the note |
+
+A repeating task is never ticked here if its next date would be lost: its note opens instead, for example when the Tasks plugin is off, and always for repeating Reminder and TaskNotes tasks.
 
 ## Tools
 

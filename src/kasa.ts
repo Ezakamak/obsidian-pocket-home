@@ -1,8 +1,8 @@
 import { type App, TFile, TFolder, moment as m_, normalizePath } from 'obsidian';
 import { type Basliklar, type Gun, ekle, isaretle, kartlar, listeOku, oku, sil, uygun } from './veri/gunluk.ts';
 
-const moment = m_ as unknown as (d?: Date) => { format(f: string): string };
-const BOS: Gun = { gorevler: [], harcamalar: [], aliskanliklar: [] };
+const moment = m_ as unknown as (d?: Date | string, f?: string, kesin?: boolean) => { format(f: string): string; isValid(): boolean; toDate(): Date };
+const BOS: Gun = { kutular: [], harcamalar: [], aliskanliklar: [] };
 interface GunlukAyar { folder?: string; format?: string; template?: string }
 /** Kasaya dokunan tek yer. Günlük notun yeri, Obsidian'ın kendi "Günlük notlar" ayarından alınır. */
 export class Kasa {
@@ -19,6 +19,15 @@ export class Kasa {
 		const a = this.ayar(), ad = moment(gun).format(a.format?.trim() || 'YYYY-MM-DD');
 		return normalizePath(`${a.folder?.trim() ? a.folder.trim() + '/' : ''}${ad}.md`);
 	}
+	/** Günlük notların tarih biçimi. */
+	bicim(): string { return this.ayar().format?.trim() || 'YYYY-MM-DD'; }
+	/** Yol bir günlük notunsa günü (YYYY-MM-DD), değilse ''. */
+	gunu(yol: string): string {
+		const k = normalizePath(`${this.ayar().folder?.trim() || ''}/x`).slice(0, -1), m = yol.startsWith(k) && yol.endsWith('.md') ? moment(yol.slice(k.length, -3), this.bicim(), true) : null;
+		return m?.isValid() && this.yol(m.toDate()) === yol ? m.format('YYYY-MM-DD') : '';
+	}
+	/** Günlük not şablonunun yolu, yoksa ''. */
+	sablon(): string { const s = this.ayar().template?.trim(); return s ? normalizePath(s.endsWith('.md') ? s : s + '.md') : ''; }
 	/** Metni değişmeyen not yeniden çözülmez, aynı nesne döner. eski: geçmiş günler için; tarihi değişmeyen dosya hiç açılmaz. */
 	async gun(gun: Date, eski = false): Promise<Gun> {
 		const f = this.app.vault.getFileByPath(this.yol(gun));
@@ -81,6 +90,8 @@ export class Kasa {
 		this.aliSira = p.catch(() => {});
 		return p;
 	}
+	/** Notun özelliklerini değiştirir; yalnız is'in dokunduğu alanlar yazılır. */
+	async ozellik(yol: string, is: (f: Record<string, unknown>) => void): Promise<void> { const f = this.app.vault.getFileByPath(yol); if (f) await this.app.fileManager.processFrontMatter(f, is); }
 	async ruhHali(gun: Date, n: number): Promise<void> {
 		await this.app.fileManager.processFrontMatter(await this.dosya(gun), (f: Record<string, unknown>) => { f.mood = n; });
 	}

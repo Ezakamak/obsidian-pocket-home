@@ -1,0 +1,9 @@
+/* plandaki iş satırları (arac/gorev.js): derlemede .pocket-home.ph-ekran{…} içine girer */
+/* başka nottan gelen iş: yuvarlak ve yazı ayrı düğmelerdir */
+.isn{gap:0;padding:0}.isn-o{display:grid;place-items:center start;width:40px;min-height:54px;flex:none}.isn-m{display:flex;align-items:center;gap:12px;flex:1;min-width:0;min-height:54px;padding:7px 0}.isn-o[aria-pressed=true] i{background:#fff;border-color:#fff;color:#28304a}.isn-o[aria-pressed=true] i .i{opacity:1}.isn.ok span{opacity:.65;text-decoration:line-through}.isn.ok small{display:block;text-decoration:none}
+.rw i.isn-e{width:40px;border:0;border-radius:0;place-items:center start}.rw i.isn-e .i{width:24px;height:24px;margin-left:2px;stroke-width:1.700;opacity:.8}.isl i.isn-e{border:0;border-radius:0;display:grid;place-items:center}.isl i.isn-e .i{width:20px;height:20px;opacity:.85}
+.rw b small{font-weight:550;text-align:right}
+.isn-p{font-style:normal;font-weight:750;opacity:.72;margin-right:6px}
+/* gecikenler */
+.isn-b{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin-top:16px}.isn-b b{font-size:18px;font-weight:650;letter-spacing:-.02em}.isn-b span{font-weight:600;opacity:.75;font-variant-numeric:tabular-nums}.isn-b .i{width:20px;height:20px;margin-left:auto;transition:rotate .2s}.isn-b[aria-expanded=false] .i{rotate:-90deg}
+.isn-h{display:block;min-height:44px;margin:6px 0 0;padding:0 16px;border-radius:22px;background:#ffffff26;font-size:15px;font-weight:600}
