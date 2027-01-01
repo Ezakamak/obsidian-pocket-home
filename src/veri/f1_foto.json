@@ -1,9 +1,24 @@
 {
 	"antonelli": {"k": "ANT", "a": "Antonelli", "y": "Yu Chu Chin", "l": "CC BY-SA 4.0", "u": "https://creativecommons.org/licenses/by-sa/4.0/", "d": "Kimi Antonelli at the Melbourne Walk during the 2026 Australian Grand Prix (028A7923) cropped.jpg"},
+	"max_verstappen": {"k": "VER", "a": "Verstappen", "y": "Yu Chu Chin", "l": "CC BY-SA 4.0", "u": "https://creativecommons.org/licenses/by-sa/4.0/", "d": "Max Verstappen at the Red Bull Fan Zone – Crown Riverwalk, Melbourne (028A7664) (WDCcrop).jpg"},
 	"russell": {"k": "RUS", "a": "Russell", "y": "Doris J", "l": "CC BY-SA 4.0", "u": "https://creativecommons.org/licenses/by-sa/4.0/", "d": "George Russell at the 2026 Mexico City Grand Prix - 2.jpg"},
 	"norris": {"k": "NOR", "a": "Norris", "y": "Asalover2004", "l": "CC BY-SA 4.0", "u": "https://creativecommons.org/licenses/by-sa/4.0/", "d": "Token2049 LandoNorris 07102026.jpg"},
-	"leclerc": {"k": "LEC", "a": "Leclerc", "y": "Gabriel Hutchinson (attribution line: Gabriel Hutchinson / WikiPortraits)", "l": "CC BY-SA 4.0", "u": "https://creativecommons.org/licenses/by-sa/4.0/", "d": "Charles Leclerc at the 2026 Cannes Film Festival (cropped).jpg"},
+	"hamilton": {"k": "HAM", "a": "Hamilton", "y": "Morio", "l": "CC BY-SA 4.0", "u": "https://creativecommons.org/licenses/by-sa/4.0/", "d": "Lewis Hamilton 2017 Malaysia.jpg"},
+	"leclerc": {"k": "LEC", "a": "Leclerc", "y": "Yu Chu Chin", "l": "CC BY-SA 4.0", "u": "https://creativecommons.org/licenses/by-sa/4.0/", "d": "Charles Leclerc at the Melbourne Walk during the 2026 Australian Grand Prix (028A8638) (cropped).jpg"},
+	"piastri": {"k": "PIA", "a": "Piastri", "y": "Liauzh", "l": "CC BY 4.0", "u": "https://creativecommons.org/licenses/by/4.0/", "d": "2026 Chinese GP - Oscar Piastri (cropped).jpg"},
 	"hadjar": {"k": "HAD", "a": "Hadjar", "y": "Yu Chu Chin", "l": "CC BY-SA 4.0", "u": "https://creativecommons.org/licenses/by-sa/4.0/", "d": "Isack Hadjar at the Melbourne Walk during the 2026 Australian Grand Prix (028A8753) cropped.jpg"},
+	"lawson": {"k": "LAW", "a": "Lawson", "y": "Yu Chu Chin", "l": "CC BY-SA 4.0", "u": "https://creativecommons.org/licenses/by-sa/4.0/", "d": "Liam Lawson at the Red Bull Fan Zone – Crown Riverwalk, Melbourne (028A7792) (cropped).jpg"},
+	"gasly": {"k": "GAS", "a": "Gasly", "y": "Morio", "l": "CC BY-SA 4.0", "u": "https://creativecommons.org/licenses/by-sa/4.0/", "d": "Pierre Gasly 2017 Malaysia.jpg"},
 	"arvid_lindblad": {"k": "LIN", "a": "Lindblad", "y": "Yu Chu Chin", "l": "CC BY-SA 4.0", "u": "https://creativecommons.org/licenses/by-sa/4.0/", "d": "Arvid Lindblad at the Red Bull Fan Zone – Crown Riverwalk, Melbourne (028A7869) (cropped).jpg"},
-	"colapinto": {"k": "COL", "a": "Colapinto", "y": "Yu Chu Chin", "l": "CC BY-SA 4.0", "u": "https://creativecommons.org/licenses/by-sa/4.0/", "d": "Franco Colapinto at the Melbourne Walk during the 2026 Australian Grand Prix (028A8698) cropped.jpg"}
+	"colapinto": {"k": "COL", "a": "Colapinto", "y": "Yu Chu Chin", "l": "CC BY-SA 4.0", "u": "https://creativecommons.org/licenses/by-sa/4.0/", "d": "Franco Colapinto at the Melbourne Walk during the 2026 Australian Grand Prix (028A8698) cropped.jpg"},
+	"bearman": {"k": "BEA", "a": "Bearman", "y": "Liauzh", "l": "CC BY-SA 4.0", "u": "https://creativecommons.org/licenses/by-sa/4.0/", "d": "2025 Japan GP - Haas - Oliver Bearman - Thursday (cropped).jpg"},
+	"bortoleto": {"k": "BOR", "a": "Bortoleto", "y": "Yu Chu Chin", "l": "CC BY-SA 4.0", "u": "https://creativecommons.org/licenses/by-sa/4.0/", "d": "Gabriel Bortoleto at the Melbourne Walk during the 2026 Australian Grand Prix (028A8581) cropped.jpg"},
+	"ocon": {"k": "OCO", "a": "Ocon", "y": "Rrtb505050", "l": "CC0", "u": "https://creativecommons.org/publicdomain/zero/1.0/", "d": "Esteban Ocon 2024 Suzuka (cropped).jpg"},
+	"albon": {"k": "ALB", "a": "Albon", "y": "Yu Chu Chin", "l": "CC BY-SA 4.0", "u": "https://creativecommons.org/licenses/by-sa/4.0/", "d": "Alex Albon at the Melbourne Walk during the 2026 Australian Grand Prix (028A8626) (cropped).jpg"},
+	"tsunoda": {"k": "TSU", "a": "Tsunoda", "y": "Yu Chu Chin", "l": "CC BY-SA 4.0", "u": "https://creativecommons.org/licenses/by-sa/4.0/", "d": "Yuki Tsunoda at the Melbourne Walk during the 2026 Australian Grand Prix (028A8096).jpg"},
+	"ryo_hirakawa": {"k": "HIR", "a": "Hirakawa", "y": "Morio", "l": "CC BY-SA 4.0", "u": "https://creativecommons.org/licenses/by-sa/4.0/", "d": "Ryo Hirakawa 2024 WEC Fuji 3.jpg"},
+	"stroll": {"k": "STR", "a": "Stroll", "y": "Lukas Raich", "l": "CC BY-SA 4.0", "u": "https://creativecommons.org/licenses/by-sa/4.0/", "d": "FIA F1 Austria 2022 Lance Stroll (cropped 2).jpg"},
+	"bottas": {"k": "BOT", "a": "Bottas", "y": "Yu Chu Chin", "l": "CC BY-SA 4.0", "u": "https://creativecommons.org/licenses/by-sa/4.0/", "d": "Valtteri Bottas at the 2026 Adelaide Motorsport Festival (028A7556).jpg"},
+	"perez": {"k": "PER", "a": "Pérez", "y": "Morio", "l": "CC BY-SA 4.0", "u": "https://creativecommons.org/licenses/by-sa/4.0/", "d": "Sergio Perez 2016 Malaysia.jpg"},
+	"rafael_camara": {"k": "CAM", "a": "Câmara", "y": "KVYTICAL", "l": "CC BY-SA 4.0", "u": "https://creativecommons.org/licenses/by-sa/4.0/", "d": "Rafael Câmara in 2022.jpg"}
 }
