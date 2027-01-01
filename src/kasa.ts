@@ -1,23 +1,31 @@
 import { type App, TFile, TFolder, moment as m_, normalizePath } from 'obsidian';
-import { type Basliklar, type Gun, ekle, isaretle, kartlar, listeOku, oku, sil, uygun } from './veri/gunluk.ts';
+import { Templater } from './templater.ts';
+import { type Tur, gorunur, turu } from './veri/dosya.ts';
+import { type Basliklar, type Gun, ekle, isaretle, listeOku, oku, sil, uygun } from './veri/gunluk.ts';
+import { type GunlukAyar, gunlukAyar } from './veri/gunluk_ayar.ts';
+import { AYRAC, type Ayrac, type SoruCevap, ayracOku, kartlar } from './veri/kartoku.ts';
 
-const moment = m_ as unknown as (d?: Date) => { format(f: string): string };
+interface An { format(f: string): string; add(n: number, b: string): An }
+const moment = m_ as unknown as (d?: Date) => An;
 const BOS: Gun = { gorevler: [], harcamalar: [], aliskanliklar: [] };
-interface GunlukAyar { folder?: string; format?: string; template?: string }
-/** Kasaya dokunan tek yer. Günlük notun yeri, Obsidian'ın kendi "Günlük notlar" ayarından alınır. */
+const nefes = (): Promise<void> => new Promise((ok) => { window.setTimeout(ok, 0); });
+/** Kasaya dokunan tek yer. Günlük notun yeri Periodic Notes'un, o yoksa Obsidian'ın kendi "Günlük notlar" ayarından alınır (veri/gunluk_ayar.ts). */
 export class Kasa {
 	private acilan = new Map<string, Promise<TFile>>();
 	private cozulen = new WeakMap<TFile, { m: string; t: number; dil: string; g: Gun }>();
 	private aliSira: Promise<unknown> = Promise.resolve();
-	constructor(private app: App, private baslik: () => Basliklar) {}
+	private templater: Templater;
+	constructor(private app: App, private baslik: () => Basliklar) { this.templater = new Templater(app); }
 
+	/** Çalışan bir topluluk eklentisinin nesnesi; kapalıysa ya da yoksa null. Alanları belgelenmemiştir, denetlenerek okunur. */
+	private eklenti(id: string): unknown { return (this.app as unknown as { plugins?: { plugins?: Record<string, unknown> } }).plugins?.plugins?.[id] ?? null; }
 	private ayar(): GunlukAyar {
-		const e = (this.app as unknown as { internalPlugins?: { getPluginById?(id: string): { instance?: { options?: GunlukAyar } } | null } }).internalPlugins;
-		return e?.getPluginById?.('daily-notes')?.instance?.options ?? {};
+		const e = (this.app as unknown as { internalPlugins?: { getPluginById?(id: string): { instance?: { options?: unknown } } | null } }).internalPlugins;
+		return gunlukAyar(this.eklenti('periodic-notes'), e?.getPluginById?.('daily-notes')?.instance?.options);
 	}
 	yol(gun: Date): string {
-		const a = this.ayar(), ad = moment(gun).format(a.format?.trim() || 'YYYY-MM-DD');
-		return normalizePath(`${a.folder?.trim() ? a.folder.trim() + '/' : ''}${ad}.md`);
+		const a = this.ayar(), ad = moment(gun).format(a.bicim);
+		return normalizePath(`${a.klasor ? a.klasor + '/' : ''}${/\.md$/i.test(ad) ? ad : ad + '.md'}`);
 	}
 	/** Metni değişmeyen not yeniden çözülmez, aynı nesne döner. eski: geçmiş günler için; tarihi değişmeyen dosya hiç açılmaz. */
 	async gun(gun: Date, eski = false): Promise<Gun> {
@@ -38,30 +46,42 @@ export class Kasa {
 		let y = '';
 		for (const p of yol.split('/').slice(0, -1)) { y = y ? `${y}/${p}` : p; if (!this.app.vault.getAbstractFileByPath(y)) await this.app.vault.createFolder(y); }
 	}
-	/** Aynı anda iki yazma gelirse not iki kez açılmaya çalışılmaz. */
-	private dosya(gun: Date): Promise<TFile> {
+	/** Aynı anda iki yazma gelirse not iki kez açılmaya çalışılmaz. Notu Templater işliyorsa bitmesi beklenir. */
+	private async dosya(gun: Date): Promise<TFile> {
 		const yol = this.yol(gun), var_ = this.app.vault.getFileByPath(yol);
-		if (var_) return Promise.resolve(var_);
+		if (var_ && !this.acilan.has(yol)) { await this.templater.bekle(var_); return var_; }
 		let p = this.acilan.get(yol);
 		if (!p) { p = this.olustur(gun, yol).finally(() => this.acilan.delete(yol)); this.acilan.set(yol, p); }
 		return p;
 	}
 	private async olustur(gun: Date, yol: string): Promise<TFile> {
 		await this.klasor(yol);
-		const s = this.ayar().template?.trim(), t = s ? this.app.vault.getFileByPath(normalizePath(s.endsWith('.md') ? s : s + '.md')) : null, m = moment(gun);
-		const metin = t ? (await this.app.vault.cachedRead(t)).replace(/{{\s*(date|time|title)\s*(?::([^}]+))?}}/gi, (_, k: string, f?: string) => (k.toLowerCase() === 'title' ? yol.split('/').pop()!.slice(0, -3) : (k.toLowerCase() === 'time' ? moment() : m).format(f?.trim() || (k.toLowerCase() === 'time' ? 'HH:mm' : 'YYYY-MM-DD')))) : '';
-		return this.app.vault.create(yol, metin);
+		const a = this.ayar(), s = a.sablon, t = s ? (this.app.vault.getFileByPath(normalizePath(s.endsWith('.md') ? s : s + '.md')) ?? this.app.metadataCache.getFirstLinkpathDest(s, '')) : null;
+		const metin = t ? this.sablon(await this.app.vault.cachedRead(t), gun, yol, a) : '', f = await this.app.vault.create(yol, metin);
+		await this.templater.yeni(f, metin, !!t);
+		return f;
+	}
+	/** Çekirdek şablon değişkenleri: date, time, title; Periodic Notes'un ekledikleri: yesterday, tomorrow ve {{date+1d:YYYY}} gibi kaydırma. */
+	private sablon(m: string, gun: Date, yol: string, a: GunlukAyar): string {
+		const n = new Date(), an = new Date(gun.getFullYear(), gun.getMonth(), gun.getDate(), n.getHours(), n.getMinutes(), n.getSeconds());
+		return m.replace(/{{\s*(date|time|title|yesterday|tomorrow)\s*(?:([+-]\d+)([yqmwdhs]))?\s*(?::([^}]+))?}}/gi, (_, k: string, s?: string, b?: string, f?: string) => {
+			k = k.toLowerCase();
+			if (k === 'title') return yol.split('/').pop()!.slice(0, -3);
+			if (k === 'yesterday' || k === 'tomorrow') return moment(an).add(k === 'tomorrow' ? 1 : -1, 'd').format(a.bicim);
+			return (s ? moment(an).add(Number(s), b!) : moment(an)).format(f?.trim() || (k === 'time' ? 'HH:mm' : a.pn ? a.bicim : 'YYYY-MM-DD'));
+		});
 	}
 	async satirEkle(gun: Date, baslik: keyof Basliklar, satir: string): Promise<void> {
-		const f = await this.dosya(gun);
-		await this.app.vault.process(f, (m) => ekle(m, uygun(m, this.baslik())[baslik], satir));
-		this.cozulen.delete(f);
+		const f = await this.dosya(gun), yaz = async (): Promise<void> => { await this.app.vault.process(f, (m) => ekle(m, uygun(m, this.baslik())[baslik], satir)); this.cozulen.delete(f); };
+		await yaz();
+		this.templater.sonra(f, async () => { if (!(await this.app.vault.cachedRead(f)).includes(satir)) await yaz(); });
 	}
 	/** false: satır bulunamadı, not değişmedi. */
 	private async duzenle(gun: Date, is: (m: string) => string | null): Promise<boolean> {
 		const f = this.app.vault.getFileByPath(this.yol(gun));
 		if (!f) return false;
 		let oldu = false;
+		await this.templater.bekle(f);
 		await this.app.vault.process(f, (m) => { const y = is(m); oldu = y !== null; return y ?? m; });
 		this.cozulen.delete(f);
 		return oldu;
@@ -89,17 +109,20 @@ export class Kasa {
 		await this.klasor(kok + 'x');
 		let y = `${kok}${t}.md`;
 		for (let i = 2; this.app.vault.getAbstractFileByPath(y); i++) y = `${kok}${t} ${i}.md`;
-		return this.app.vault.create(y, govde);
+		const f = await this.app.vault.create(y, govde);
+		void this.templater.yeni(f, govde, false);
+		return f;
 	}
 	/** Listeler: her liste ayrı bir not, her madde bir yapılacak satırı. */
 	async listeler(klasor: string): Promise<{ ad: string; yol: string; m: ReturnType<typeof listeOku> }[]> {
-		const k = this.app.vault.getFolderByPath(normalizePath(klasor)), f = (k?.children ?? []).filter((c): c is TFile => c instanceof TFile && c.extension === 'md').sort((a, b) => a.basename.localeCompare(b.basename, 'tr'));
+		const k = this.app.vault.getFolderByPath(normalizePath(klasor)), f = (k?.children ?? []).filter((c): c is TFile => c instanceof TFile && c.extension === 'md' && this.tur(c) !== 'cizim').sort((a, b) => a.basename.localeCompare(b.basename, 'tr'));
 		return Promise.all(f.map(async (x) => ({ ad: x.basename, yol: x.path, m: listeOku(await this.app.vault.cachedRead(x)) })));
 	}
 	async listeYaz(yol: string, is: (m: string) => string | null): Promise<boolean> {
 		const f = this.app.vault.getFileByPath(yol);
 		if (!f) return false;
 		let oldu = false;
+		await this.templater.bekle(f);
 		await this.app.vault.process(f, (m) => { const y = is(m); oldu = y !== null; return y ?? m; });
 		return oldu;
 	}
@@ -107,10 +130,41 @@ export class Kasa {
 		const k = yol === '/' ? this.app.vault.getRoot() : this.app.vault.getFolderByPath(yol);
 		return (k?.children ?? []).filter((c): c is TFolder => c instanceof TFolder).map((c) => ({ ad: c.name, yol: c.path, sayi: c.children.length })).sort((a, b) => a.ad.localeCompare(b.ad));
 	}
-	sonNotlar(n = 6): TFile[] { return this.app.vault.getMarkdownFiles().filter((f) => f.name !== 'album.md').sort((a, b) => b.stat.mtime - a.stat.mtime).slice(0, n); }
+	/** Dosyanın türü Obsidian'ın önbelleğinden anlaşılır, dosya açılmaz. */
+	tur(f: TFile): Tur { return turu(f.extension, f.basename, f.extension === 'md' ? this.app.metadataCache.getFileCache(f)?.frontmatter : null); }
+	/** Notlar, çizimler, tuvaller, tablolar; en son değişen önce. Her çizimde çağrılır: sıralamak yerine bir kez gezilir. */
+	sonNotlar(n = 6): TFile[] {
+		const o: TFile[] = [];
+		for (const f of this.app.vault.getFiles()) {
+			if (!gorunur(f.extension) || f.name === 'album.md') continue;
+			const t = f.stat.mtime;
+			if (o.length === n && o[n - 1]!.stat.mtime >= t) continue;
+			let i = o.length; while (i && o[i - 1]!.stat.mtime < t) i--;
+			o.splice(i, 0, f); if (o.length > n) o.pop();
+		}
+		return o;
+	}
+	notlar(yol: string): TFile[] { return (this.app.vault.getFolderByPath(yol)?.children ?? []).filter((c): c is TFile => c instanceof TFile && gorunur(c.extension)).sort((a, b) => b.stat.mtime - a.stat.mtime).slice(0, 100); }
+	/** Spaced Repetition açıksa onun ayraçları. */
+	private ayrac(): Ayrac { try { const e = this.eklenti('obsidian-spaced-repetition') as { data?: { settings?: unknown }; settings?: unknown } | null; return e ? ayracOku(e.data?.settings ?? e.settings) : AYRAC; } catch { return AYRAC; } }
+	private kartBellek = new WeakMap<TFile, { t: number; a: string; l: SoruCevap[] }>();
+	/** Kendi yazdığımız not aynı anda yeniden okunabilsin. */
+	kartUnut(f: TFile): void { this.kartBellek.delete(f); }
+	/** Değişmeyen not ikinci kez okunmaz; büyük kasada okuma parça parça yapılır, ekran donmaz. */
 	async kartlar(klasor: string): Promise<{ soru: string; cevap: string; not: string }[]> {
-		const k = klasor.trim() ? normalizePath(klasor.trim()) + '/' : '', o: { soru: string; cevap: string; not: string }[] = [];
-		for (const f of this.app.vault.getMarkdownFiles()) if (f.path.startsWith(k)) for (const c of kartlar(await this.app.vault.cachedRead(f))) o.push({ ...c, not: f.path });
+		const k = klasor.trim() ? normalizePath(klasor.trim()) + '/' : '', o: { soru: string; cevap: string; not: string }[] = [], y = this.ayrac(), a = JSON.stringify(y);
+		let n = 0;
+		for (const f of this.app.vault.getMarkdownFiles()) {
+			if (!f.path.startsWith(k) || this.tur(f) === 'cizim') continue;
+			const t = f.stat.mtime;
+			let b = this.kartBellek.get(f);
+			if (b?.t !== t || b.a !== a) {
+				if (++n % 50 === 0) await nefes();
+				b = { t, a, l: kartlar(await this.app.vault.cachedRead(f), y) };
+				this.kartBellek.set(f, b);
+			}
+			for (const c of b.l) o.push({ ...c, not: f.path });
+		}
 		return o;
 	}
 }

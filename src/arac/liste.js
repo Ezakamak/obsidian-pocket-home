@@ -50,6 +50,14 @@ export const pomoGun = (h, t = Date.now()) => {
 	return `<div class="liste-bas"><h3>${_t('Bugün')}</h3><span>${_t('{0} tur|odak', l.length)}, ${top < 60 ? _t('{0} dk', top) : _t('{0} sa {1} dk', Math.floor(top / 60), top % 60)}</span></div><div class="liste-gn" aria-hidden="true">${l.map(([b, d]) => `<i style="left:${((sa(b - d * 6e4) - a) / n * 100).toFixed(2)}%;width:${(d / 60 / n * 100).toFixed(2)}%"></i>`).join('')}${[...Array(n + 1)].map((_, i) => (i % ad ? '' : `<small style="left:${(i / n * 100).toFixed(2)}%">${String((a + i) % 24).padStart(2, '0')}</small>`)).join('')}</div>${l.slice(-4).reverse().map(([b, d]) => `<div class="rw"><span>${yz(b - d * 6e4)} – ${yz(b)}</span><b>${_t('{0} dk', d)}</b></div>`).join('')}`;
 };
 
+/* silme ve sıfırlama hemen olur; geri alma 5 sn elde durur */
+export const bildirKur = ({ c, $, esc, N }, D) => (yazi, geri) => {
+	$('.ts', c)?.remove();
+	const e = c.ownerDocument.createElement('div'); e.className = 'ts liste-bil'; e.setAttribute('role', 'status'); htmlYaz(e, `<span>${esc(yazi)}</span><button>${_t('Geri al')}</button>`);
+	e.lastChild.addEventListener('click', (o) => { o.stopPropagation(); e.remove(); geri(); N.aracVeri(D); });
+	c.append(e); window.setTimeout(() => e.remove(), 5000);
+};
+
 /* ---- araçlar: listeler ve skor ---- */
 export function liste({ x, D, V, A, F, Q, val, after, inp, go2, form }) {
 	const { c, $, $$, esc, I, paint, toast, calm } = x, ci = $('.ci', c), doc = c.ownerDocument, bol = bolum(esc);
@@ -57,13 +65,7 @@ export function liste({ x, D, V, A, F, Q, val, after, inp, go2, form }) {
 	/* yazarken kutu yerinde kalsın: yalnız değişen bölüm yenilenir */
 	const taz = (l) => { for (const [id, k, h] of l) { const e = parcaEl(id); if (e && e.dataset.sabit !== id + k) { htmlYaz(e, h); e.dataset.sabit = id + k; } } };
 	const yaziyor = () => ci.contains(doc.activeElement) && doc.activeElement.tagName === 'INPUT';
-	/* silme ve sıfırlama hemen olur; geri alma 5 sn elde durur */
-	const bildir = (yazi, geri) => {
-		$('.ts', c)?.remove();
-		const e = doc.createElement('div'); e.className = 'ts liste-bil'; e.setAttribute('role', 'status'); htmlYaz(e, `<span>${esc(yazi)}</span><button>${_t('Geri al')}</button>`);
-		e.lastChild.addEventListener('click', (o) => { o.stopPropagation(); e.remove(); geri(); x.N.aracVeri(D); });
-		c.append(e); window.setTimeout(() => e.remove(), 5000);
-	};
+	const bildir = bildirKur(x, D);
 
 	/* -------- listeler: her liste kasada bir not -------- */
 	if (!D.lsy || typeof D.lsy !== 'object' || Array.isArray(D.lsy)) D.lsy = {};

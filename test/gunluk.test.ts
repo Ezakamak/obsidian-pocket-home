@@ -1,6 +1,7 @@
 import test from 'node:test';
 import eq from 'node:assert/strict';
-import { TR, ekle, gorevSatiri, harcamaSatiri, isaretle, kartlar, notOzeti, oku, sayi, sil } from '../src/veri/gunluk.ts';
+import { TR, ekle, gorevSatiri, harcamaSatiri, isaretle, notOzeti, oku, sayi, sil } from '../src/veri/gunluk.ts';
+import { kartlar } from '../src/veri/kartoku.ts';
 
 const NOT = `---\nmood: 4\n# yorum: başlık değil\n---\n# Bugün\n\nSerbest yazı.\n\n## Plan\n- [ ] 9:05 Ekmek al\n- [x] Fizik testi\n- [-] iptal\n\n### Alt\n- [ ] alt iş\n\n## Harcama\n- Market: 1.250,50 TL\n- Not: yarın öde\n\n\`\`\`\n- [ ] kod\n## Plan\n\`\`\`\n`;
 test('günü okur', () => {

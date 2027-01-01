@@ -2,6 +2,7 @@
  * Günlük not okuma ve yazma. Obsidian'a bağlı değildir: metin alır, metin döndürür.
  * Kural: yalnız ilgili satıra dokunulur, kullanıcının yazdığı başka hiçbir şey değişmez.
  */
+import { kuyruk, panoMu } from './kuyruk.ts';
 export interface Basliklar { plan: string; harcama: string; aliskanlik: string }
 export const TR: Basliklar = { plan: 'Plan', harcama: 'Harcama', aliskanlik: 'Alışkanlık' };
 export const EN: Basliklar = { plan: 'Plan', harcama: 'Spending', aliskanlik: 'Habits' };
@@ -34,15 +35,16 @@ export function sayi(s: string): number {
 	return /^-?\d+(\.\d+)?$/.test(d) ? Number(d) : NaN;
 }
 
-/** Satırları, kod bloğu ve frontmatter dışında kalanların başlığıyla birlikte gezer. */
-function* gez(metin: string): Generator<{ i: number; s: string; baslik: string; duzey: number }> {
+/** Satırları, kod bloğu ve frontmatter dışında kalanların başlığıyla birlikte gezer. Başka eklentinin notun sonundaki verisine girmez. */
+export function* gez(metin: string): Generator<{ i: number; s: string; baslik: string; duzey: number }> {
 	const l = metin.split('\n');
+	const n = kuyruk(l);
 	let baslik = '', duzey = 0, cit = '', i = 0;
 	if (l[0]?.trimEnd() === '---') {
 		const son = l.findIndex((s, k) => k > 0 && s.trimEnd() === '---');
 		if (son > 0) i = son + 1;
 	}
-	for (; i < l.length; i++) {
+	for (; i < n; i++) {
 		const s = (l[i] ?? '').replace(/\r$/, '');
 		const f = /^\s{0,3}(`{3,}|~{3,})/.exec(s)?.[1];
 		if (cit) { if (f && f[0] === cit[0] && f.length >= cit.length) cit = ''; continue; }
@@ -75,7 +77,9 @@ export function oku(metin: string, b: Basliklar): Gun {
 /** Satırı başlığın sonuna ekler; başlık yoksa notun sonunda açar. */
 export function ekle(metin: string, baslik: string, satir: string): string {
 	const eol = metin.includes('\r\n') ? '\r\n' : '\n';
-	const l = metin.split(/\r?\n/);
+	const l = metin.split(/\r?\n/), t = kuyruk(l);
+	/* çizimin ya da pano ayarının önüne yazılır, sonrası olduğu gibi kalır */
+	if (t < l.length) { const b = ekle(l.slice(0, t).join(eol) + eol, baslik, satir); return b + (b.endsWith(eol + eol) ? '' : eol) + l.slice(t).join(eol); }
 	let bas = -1, duzey = 0, son = l.length;
 	for (const g of gez(metin)) {
 		if (g.duzey >= 0) continue;
@@ -104,7 +108,15 @@ function bul(l: string[], satir: number, ham: string): number {
 }
 /** Bir notun yapılacak satırları; başlık ve düz yazı atlanır. */
 export function listeOku(metin: string): { t: string; ok: boolean; satir: number; ham: string }[] {
-	return metin.split(/\r?\n/).flatMap((ham, satir) => { const m = /^\s*[-*+] \[(.)\]\s+(\S.*)$/.exec(ham); return m ? [{ t: m[2]!.trim(), ok: m[1] !== ' ', satir, ham }] : []; });
+	const l = metin.split(/\r?\n/);
+	return l.slice(0, kuyruk(l)).flatMap((ham, satir) => { const m = /^\s*[-*+] \[(.)\]\s+(\S.*)$/.exec(ham); return m ? [{ t: m[2]!.trim(), ok: m[1] !== ' ', satir, ham }] : []; });
+}
+/** Listenin sonuna bir satır. Kanban panosunda ilk sütunun sonuna: pano, ayarından sonraki satırı okumaz. */
+export function listeyeEkle(metin: string, satir: string): string {
+	const eol = metin.includes('\r\n') ? '\r\n' : '\n', l = metin.split(/\r?\n/), t = kuyruk(l);
+	if (panoMu(l)) for (const g of gez(metin)) if (g.duzey < 0) return ekle(metin, g.baslik, satir);
+	if (t < l.length) return [l.slice(0, t).join(eol).trimEnd(), satir, '', ...l.slice(t)].join(eol);
+	return (metin && !metin.endsWith('\n') ? metin + '\n' : metin) + satir + '\n';
 }
 export function isaretle(metin: string, g: { satir: number; ham: string }, bitti: boolean): string | null {
 	const l = metin.split('\n'), i = bul(l, g.satir, g.ham);
@@ -124,21 +136,13 @@ export const gorevSatiri = (metin: string, saat = ''): string => `- [ ] ${saat ?
 export const harcamaSatiri = (ad: string, tutar: number, birim = 'TL'): string =>
 	`- ${tek(ad.replace(/:/g, ' '))}: ${tutar.toFixed(2).replace(/\.00$/, '').replace('.', ',')} ${birim}`;
 
-/** "soru :: cevap" satırları; kod blokları sayılmaz. */
-export function kartlar(metin: string): { soru: string; cevap: string }[] {
-	const o: { soru: string; cevap: string }[] = [];
-	for (const { s, duzey } of gez(metin)) {
-		const m = duzey < 0 ? null : /^\s*(?:[-*+] )?(.+?)\s+::\s+(.+?)\s*$/.exec(s);
-		if (m) o.push({ soru: m[1]!, cevap: m[2]! });
-	}
-	return o;
-}
-
 /** Kartta gösterilecek ilk satırlar: özellikler, kod, işaretleme ve boş satırlar atılır. */
 export function notOzeti(metin: string): string {
 	const o: string[] = [];
 	for (const { s, duzey } of gez(metin)) {
 		if (duzey < 0) { const b = s.replace(/^#+\s+/, '').trim(); if (o.length) o.push(b); continue; }
+		/* Excalidraw'ın çizimin başına yazdığı uyarı */
+		if (s.startsWith('==⚠')) continue;
 		const t = s.replace(/%%.*?%%|!\[\[[^\]]*\]\]|!\[[^\]]*\]\([^)]*\)|<[^>]+>/g, '').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/^\s*(?:[-*+]|\d+\.)\s+(?:\[.\]\s*)?|^\s*>\s?/, '').replace(/(^|\s)([*_~`=])(?=\s|$)|[*_~`=]+/g, '$1$2').trim();
 		if (t && !/^[-|: ]+$/.test(t)) o.push(t);
 		if (o.length >= 5) break;

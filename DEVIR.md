@@ -7,7 +7,8 @@ Projeye yeni başlayan (insan ya da yapay zekâ) için kısa harita. Kullanıcı
 | --- | --- |
 | `src/main.ts` | Eklenti, görünüm, ayar sekmesi, telefonda tam ekran ve yatay yerleşim |
 | `src/kopru.ts` | Arayüz ile Obsidian arasındaki tek kapı: okuma, yazma, ayar |
-| `src/kasa.ts`, `src/veri/*.ts` | Günlük not okuma/yazma ve ağ okuyucuları. Obsidian'a bağlı değildir, `npm test` bunları sınar |
+| `src/kasa.ts`, `src/veri/*.ts` | Günlük not okuma/yazma ve ağ okuyucuları. `veri/` Obsidian'a bağlı değildir, `npm test` bunları sınar |
+| `src/komut.ts`, `src/templater.ts`, `src/veri/`: `gunluk_ayar`, `kartoku`, `dosya`, `kuyruk`, `komut` | Öbür eklentilerle uyum: kısayollar, şablon sırası, günlük not ayarı, tekrar kartları, dosya türü ve özeti (aşağıda "Öbür eklentiler") |
 | `src/hizmet.ts` | İstekler: önbellek, sıra, bir kez hemen yeniden deneme, hata olunca seyrekleşme |
 | `src/ekran.js`, `src/stil.css` | Arayüzün kendisi |
 | `src/araclar.js` | Araç kataloğu ve bağlantılar: her araç `T` kaydı + `V` görünüm + `A` eylem |
@@ -16,7 +17,7 @@ Projeye yeni başlayan (insan ya da yapay zekâ) için kısa harita. Kullanıcı
 | `src/zar3.js` | Ekrana düşen zarlar |
 | `src/akort.js`, `src/veri/akortlar.ts`, `src/veri/pitch.ts` | Akort cihazı: ekran ve mikrofon, düzenler ve nota hesabı, ses çözücü (başkasının MIT kodu, değiştirilmez) |
 | `src/canli/` | Canlı bilgi kartları: namaz, eczane, akaryakıt, Formula 1, sinema, ücretsiz oyunlar. Sözleşme `index.js` başında, kaynak notları `OKU.md`'de, ayrıştırma `src/veri/<ad>.ts`'de |
-| `src/arac/` | Araç ekranları: `sozluk`, `kart` (tekrar ve QR), `ritim` (metronom), `hesap` (hesap makinesi ve çevirici), `gunluk` (alışkanlık ve harcama), `liste` (liste ve skor), `gok` (hareketli arka plan). Her biri `<ad>.js`, `.css`, `.en.ts`; hesabı `src/veri/` altında ve Obsidian'a bağlı değil. `araclar.js` onları tek satırla bağlar |
+| `src/arac/` | Araç ekranları: `sozluk`, `kart` (tekrar ve QR), `ritim` (metronom), `hesap` (hesap makinesi ve çevirici), `gunluk` (alışkanlık ve harcama), `liste` (liste ve skor), `komut` (kısayollar), `gok` (hareketli arka plan). Her biri `<ad>.js`, `.css`, `.en.ts`; hesabı `src/veri/` altında ve Obsidian'a bağlı değil. `araclar.js` onları tek satırla bağlar |
 | `src/veri/ingilizce.txt`, `ingilizce.ts` | Sözlüğün çevrimdışı İngilizce-Türkçe listesi ve onu okuyan kod; aynı dosya FreeDictionaryAPI.com yanıtını da ayrıştırır |
 | `src/depo.ts` | Canlı kartların cihazda duran son yanıtları. Kasaya ve `data.json`'a girmez, kart kaldırılınca silinir |
 | `src/ayrikla.ts` | Hızlı ekle: gün, saat, tutar ayıklama (Türkçe ve İngilizce) |
@@ -35,6 +36,8 @@ node test/tarayici/akort.cjs    # akort cihazı, sahte mikrofonla
 node test/tarayici/namaz.cjs    # kartlar: namaz, eczane, yakit, f1, sinema, epic
 node test/tarayici/sozluk.cjs   # araç ekranları: sozluk, kart, ritim, hesap, gunluk, liste; arka plan: gok; ses: ses
 node test/tarayici/otobus.cjs   # otobüs: üç şehirde durak, hat, canlı liste, kart, kopuk bağlantı
+node test/tarayici/komut.cjs    # kısayollar: seçme, çalıştırma, sıralama, geri alma, kapalı eklenti
+node test/tarayici/uyum_not.cjs # Periodic Notes, Templater yazma sırası, Spaced Repetition, son notlarda çizim/pano/tuval/tablo
 node test/tarayici/kartlar.cjs  # altı kartın ana ekrandaki yazıları beş genişlikte: üst üste binme, taşma, kırpılma. Kart biçimi değişince koşulur
 node test/tarayici/goz.cjs 21 0 ana arac:analiz yatay:arac:skor   # gözle bakmak için resim çizer: test/cikti/g0.png…
 ```
@@ -86,6 +89,17 @@ Kodda ses üretilmez (osilatör, gürültü yok): sentez ses kullanıcıya çıt
 - Listede silinen satır `kopru.listeGeri` ile eski sırasına döner.
 - iPhone'da `navigator.vibrate` yoktur, `titre()` anahtar biçimli kutuyu kullanır.
 
+## Öbür eklentiler
+Hiçbiri gerekli değildir. Nesneleri `app.plugins.plugins[id]` ile alınır (`enabledPlugins`'e bakılmaz: gecikmeli açılan eklenti orada olmayabilir), alanları `alan()` ile ya da `try` içinde okunur. Periodic Notes'un okuduğumuz ayarları kaynağından doğrulandı; Templater'ın ve Spaced Repetition'ın iç adları (`trigger_on_file_creation`, `overwrite_file_commands`, `files_with_pending_templates`, `singleLineCardSeparator`…) ve Periodic Notes 1.0 denemesinin biçimi belgelerde yazmaz, bilgiden yazıldı: bulunmazsa o uyum sessizce kapanır.
+- Günlük notun yeri yalnız `Kasa.ayar()` ile öğrenilir (`veri/gunluk_ayar.ts`): Periodic Notes'un günlük notu açıksa o, değilse çekirdek ayar.
+- Templater notu okur, hazırlar, sonra bütün metni geri yazar; arada yazılan satır silinir. Bu yüzden günlük nota yazan her iş önce `templater.bekle()` der. Kendi tetiği açıksa (dosyadan 300 ms sonra) karışılmaz, kapalıysa `overwrite_file_commands` bir kez çağrılır. Tetik açık ve klasör şablonu varken boş nota hemen yazılırsa şablon hiç konmaz, o da beklenir. 90 saniyeden uzun süren iş (açık kalan soru penceresi) beklenmez; bitince satır yerinde mi diye bakılır, yoksa yeniden konur. Yeni bir yazma yolu eklenirse `dosya()` ya da `bekle()` üzerinden geçmelidir.
+- Excalidraw ve Kanban notun sonunu kendileri yazar: `kuyruk()` o bölümün başladığı satırdır. `gez()` ona girmez, `ekle()` ve `listeyeEkle()` önüne yazar. Panoda yeni madde ilk sütuna girer, arşiv liste sayılmaz ("Temizle" arşivi silmesin).
+- Kartlarda " :: " satırının sorusu harfi harfine eski hâliyle kalır, ilerlemenin anahtarıdır. Boşluksuz `a::b`, Dataview alanıyla karışır: `KESIN` ve `ALAN` listeleri ve yanındaki satırlar ayırır. Yanlış ayrılan sözcük görülürse listeye ve `test/kartoku.test.ts`'e eklenir.
+- Kartların ilk okuması bütün kasayı gezebilir: ekran çizildikten sonra yapılır (`kartHazir`), değişmeyen not yeniden açılmaz.
+- Çizimin resmi: önce `.dark`, sonra düz, sonra `.light`. Düz ve açık resmin zemini saydam olabilir, bu yüzden beyaz kâğıda konur (`.ckz`).
+- Panonun sütunları listede Obsidian'ın önbelleğinden gelir, dosya açılmaz; yalnız en son notun özeti için bir dosya okunur.
+- Kısayollar (`ayar.komutlar`, `{id, ad}`): `app.commands` belgelenmemiştir. Yalnız açık yazıda çalışanlar (`editorCallback`) listelenmez; `checkCallback(true)` şu an "hayır" diyen komut listede "Ana ekrandayken çalışmaz" notuyla durur. Komut çalışmadan önce bizim sayfamız kapanır ki açılan pencere ya da not öne gelsin. Simgenin svg'si metin olarak alınır ve temizleyiciden geçer. Komut hiçbir zaman dokunulmadan çalışmaz.
+
 ## Ayrı pencere ve ayar sekmesi
 - Eklenti masaüstünde ayrı pencerede açılabilir: `.js` dosyalarında `document` yazılmaz, `c.ownerDocument` kullanılır (`activeDocument` o an başka pencere olabilir). Görünüm pencere değiştirince `yerles()` ekranı baştan kurar.
 - Ayar satırları `AyarSekmesi.satirlar()` içinde bir kez yazılır: Obsidian 1.13 ve sonrası `getSettingDefinitions()` ile kendisi çizer ve aramada gösterir, eskisinde `display()` çizer. Yenilemek için `tazele()` çağrılır. 1.13 çizimi gerçek uygulamada görülmedi, yalnız taklitte denendi.
@@ -117,6 +131,7 @@ Kaynak metin Türkçedir ve anahtarın kendisidir: `_t('{0} kart var', n)`. İng
 - Son yayın 0.8.1. Topluluk dizininde yayında: community.obsidian.md/plugins/pocket-home. BRAT artık gerekmez.
 - iPhone'da doğrulanan: akort cihazı (keman), satranç botu, maçların gelmesi. Doğrulanacak: yeni sesler (kayıtlar kulakla dinlenmedi, ölçümle seçildi), haber görselleri, takım logoları, yüz renkleri, dosya listesi kısayolu, uyumlu tema, Album Gallery vitrinindeki düğmenin mağaza sayfasını açması.
 - Telefonda doğrulanacak: İzmir ve İstanbul otobüsü (canlı yanıtlar bilgisayardan doğrulandı), İngilizce listenin ilk aramada açılma süresi, hareketli arka planın akıcılığı ve ısınma, kaydırarak silme, skorda yukarı aşağı kaydırma, tekrar kartında yana kaydırma, QR paylaşma, eğride parmakla gezinme, işaretlemede titreşim, sözlükte serif yazı.
+- Gerçek eklentilerle denenmedi, yalnız taklitleriyle: Templater yazma sırası, Periodic Notes 1.0 denemesi, Spaced Repetition ayraçları, Excalidraw'ın ve Kanban'ın son sürümlerinin dosya biçimi, kısayoldan açılan pencerelerin telefonda öne gelmesi.
 - `main.js` yaklaşık 14,8 MB (resim, model, motor, kelime listesi). Açılış yavaşsa önce resimler küçültülür.
 
 ## Canlı bilgi kartları

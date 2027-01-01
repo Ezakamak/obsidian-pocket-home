@@ -1,4 +1,4 @@
-/* Tekrar kartları ve QR kod. Hesap: kart.veri.ts. Kartlar notlardaki "soru :: cevap" satırlarıdır, ilerleme D.kd içinde soruyla saklanır. */
+/* Tekrar kartları ve QR kod. Hesap: kart.veri.ts. Kartlar notlardan okunur (../veri/kartoku.ts), ilerleme D.kd içinde soruyla saklanır. */
 import { _t, yer } from '../dil.ts';
 import { KUTU, matris, ozet, png, sade, sira, sonrakiKutu, turu, wifi, yanitla, yol } from './kart.veri.ts';
 import { htmlYaz } from '../cizim.js';
@@ -21,7 +21,7 @@ export function kart({ x, D, V, A, F, Q, val, after, inp, form }) {
 	const say = () => (D.kg?.g === key(0) ? D.kg.n : [0, 0, 0]);
 	const sayac = (g, n) => { D.kg = { g: key(0), n: say().map((q, i) => (i === g ? Math.max(0, q + n) : q)) }; };
 
-	const boy = (t) => (t.length > 220 ? 'kart-b3' : t.length > 90 ? 'kart-b2' : t.length > 40 ? 'kart-b1' : '');
+	const boy = (t) => { const n = t.length + 26 * (t.split('\n').length - 1); return n > 220 ? 'kart-b3' : n > 90 ? 'kart-b2' : n > 40 ? 'kart-b1' : ''; };
 	const imza = (l) => [l[0].k, D.kd[l[0].k]?.s ?? 0, D.kq ? 1 : 0, Math.min(3, l.length), l[0].a, l[1]?.k, _t('Cevap')].join('\n');
 	const deste = (l) => { const q = l[0]; return `<div class="kart-deste" data-sabit="${esc(imza(l))}">${l.length > 2 ? '<i class="kart-alt kart-a2"></i>' : ''}${l.length > 1 ? `<i class="kart-alt kart-a1" aria-hidden="true"><b class="${boy(l[1].q)}">${esc(l[1].q)}</b></i>` : ''}<button class="kart-ust ${D.kq ? 'on' : ''}" data-t2="kc" data-ignore-swipe="true"><span class="kart-yuz" aria-hidden="${!!D.kq}"><small>${esc(notAd(q.n))}</small><b class="${boy(q.q)}">${esc(q.q)}</b></span><span class="kart-yuz kart-arka" aria-hidden="${!D.kq}"><small>${esc(q.q)}</small><b class="${boy(q.a)}">${esc(q.a)}</b><em class="kart-bil">${_t('Biliyorum')}</em><em class="kart-unut">${_t('Unuttum')}</em></span></button></div>`; };
 	const dugme = (q) => {
@@ -49,6 +49,7 @@ export function kart({ x, D, V, A, F, Q, val, after, inp, form }) {
 		/* yeni açılış: yarım kalan onay ve form kapanır */
 		if (!c.classList.contains('s') || !$('.kart-kok', ci)) Object.assign(T, { yeni: false, sil: false, geri: null });
 		const tum = hepsi();
+		if (!x.v().kartHazir) return `<div class="kart-kok kart-ilk"><p class="sub" role="status">${_t('Yükleniyor')}</p></div>`;
 		if (!tum.length) { const k = x.N.dersKlasoru(); return `<div class="kart-kok kart-ilk"><p>${k ? _t('{0} klasöründeki bir nota', esc(k)) : _t('Notuna')} <b>${_t('soru :: cevap')}</b> ${_t('yaz, kart olsun.')}</p>${ekleme(0)}</div>`; }
 		const l = secili(), s = siradaki(), o = ozet(l, D.kd, key), t = o.biten + o.kalan;
 		return `<div class="kart-kok"><div class="kart-bas">${suzgec(tum)}<div class="kart-gun"><span>${_t('Bugün')}</span>${T.geri ? `<button class="ib" data-t2="kgr" aria-label="${_t('Son yanıtı geri al')}">${I('geral')}</button>` : ''}<b>${o.biten}<small> / ${t}</small></b></div><div class="kart-cz"><i style="transform:scaleX(${t ? o.biten / t : 1})"></i></div></div><div class="kart-sol"><div class="kart-alan">${s.length ? deste(s) : son(o)}</div>${s.length ? `<div class="tb kart-dg">${dugme(s[0])}</div>` : ''}</div>
@@ -135,7 +136,7 @@ export function kart({ x, D, V, A, F, Q, val, after, inp, form }) {
 	/* ana ekran kartı: sıradaki soru, arkasında bekleyenler */
 	V.kart.ev = (z) => {
 		const l = hepsi(), s = sira(l, D.kd, key(0)), o = ozet(l, D.kd, key), n = s.length, kagit = `<span class="kart-evd" aria-hidden="true">${n > 2 ? '<i class="kart-e2"></i>' : ''}${n > 1 ? '<i class="kart-e1"></i>' : ''}<span><b>${esc(s[0]?.q ?? '')}</b></span></span>`;
-		const ust = n ? `<strong>${n}</strong><span>${_t('kart bugün')}</span>` : `<strong class="m">${l.length ? _t('Bugünlük bitti') : _t('Tekrar kartları')}</strong><span>${o.ilk ? _t('Sıradaki {0}', gunAd(o.ilk.gun)) : l.length ? '' : _t('soru :: cevap')}</span>`;
+		const ust = n ? `<strong>${n}</strong><span>${_t('kart bugün')}</span>` : `<strong class="m">${l.length ? _t('Bugünlük bitti') : _t('Tekrar kartları')}</strong><span>${o.ilk ? _t('Sıradaki {0}', gunAd(o.ilk.gun)) : l.length || !x.v().kartHazir ? '' : _t('soru :: cevap')}</span>`;
 		return `<span class="kart-ev ${z === 'tek' ? 'kart-yan' : ''} ${n ? 'kart-var' : ''}"><span class="kart-evu">${ust}</span>${kagit}</span>`;
 	};
 
