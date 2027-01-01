@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { inflateSync, crc32 } from 'node:zlib';
 import { KUTU, type Defter, matris, ozet, png, sade, sira, turu, wifi, yanitla, yol, type Matris } from '../src/arac/kart.veri.ts';
-import { kartlar } from '../src/veri/gunluk.ts';
+import { kartlar } from '../src/veri/kartoku.ts';
 
 const gun = (n: number): string => new Date(Date.UTC(2027, 0, 1 + n)).toISOString().slice(0, 10), K = (...l: string[]) => l.map((k) => ({ k, q: k, a: k + '?', n: 'x.md' }));
 

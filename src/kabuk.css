@@ -6,3 +6,5 @@
 .ph-tam { overflow: visible !important; contain: none !important; clip-path: none !important; }
 .ph-gorunum .pocket-home.ph-ekran.ph-tam { overflow: visible !important; }
 body.ph-cubuksuz .mobile-navbar { display: none !important; }
+/* Kısayol seçerken komutun altındaki not (Obsidian'ın arama penceresi) */
+.ph-komut-yok { display: block; color: var(--text-muted); font-size: var(--font-ui-smaller); }

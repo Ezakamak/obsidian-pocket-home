@@ -105,6 +105,8 @@ export default class PocketHomePlugin extends Plugin {
 			this.registerEvent(this.app.vault.on('modify', topla));
 			for (const o of ['create', 'delete', 'rename'] as const) this.registerEvent(this.app.vault.on(o as 'create', hepsi));
 			this.registerEvent(this.app.metadataCache.on('changed', topla));
+			/* kısayoldan açılan not öne gelince gizlediğimiz çubuk ve kaplar hemen eski hâline döner */
+			this.registerEvent(this.app.workspace.on('layout-change', () => this.her((v) => v.yerles())));
 			if (this.ayar.acilista) void this.ac();
 		});
 		const uyan = (): void => { this.hizmet.uyan(); this.her((v) => v.uyan()); };
@@ -245,7 +247,7 @@ class AyarSekmesi extends PluginSettingTab {
 			] },
 
 			{ type: 'group', heading: _t('Ders ve albüm'), items: [
-				metin(_t('Ders notları klasörü'), _t('Tekrar kartları bu klasördeki "soru :: cevap" satırlarından çıkar. Boşsa bütün kasa taranır.'), () => a.dersNotlari, (v) => { a.dersNotlari = v; }, _t('Dersler')),
+				metin(_t('Ders notları klasörü'), _t('Tekrar kartları bu klasördeki "soru :: cevap" satırlarından ve Spaced Repetition kartlarından çıkar. Boşsa bütün kasa taranır.'), () => a.dersNotlari, (v) => { a.dersNotlari = v; }, _t('Dersler')),
 				metin(_t('Listeler klasörü'), _t('Her liste bu klasörde bir nottur.'), () => a.listeKlasoru, (v) => { a.listeKlasoru = v || _t('Listeler'); }, _t('Listeler')),
 				metin(_t('Album Gallery kök klasörü'), _t('Albüm klasörlerinin bulunduğu yer.'), () => a.albumKoku, (v) => { a.albumKoku = v; }, _t('Albümler')),
 			] },
