@@ -25,6 +25,8 @@ export function sozlukOku(metin: string): Madde[] | null {
 		anlamlar: dizi(alan(m, 'anlamlarListe')).map(anlam).filter((a) => a.a), birlesik: yaz(alan(m, 'birlesikler')).split(',').map((q) => q.trim()).filter(Boolean), deyim: dizi(alan(m, 'atasozu')).map((q) => yaz(alan(q, 'madde'))).filter(Boolean),
 	})).filter((m) => m.m && m.anlamlar.length);
 }
+/** Cihazda saklanan kayıt bugünkü biçimde mi. Değilse kullanılmaz, yeniden sorulur. */
+export const sozlukMu = (v: unknown): v is Madde[] => Array.isArray(v) && v.length > 0 && v.every((m) => typeof alan(m, 'm') === 'string' && Array.isArray(alan(m, 'birlesik')) && Array.isArray(alan(m, 'deyim')) && dizi(alan(m, 'anlamlar')).length > 0 && dizi(alan(m, 'anlamlar')).every((a) => typeof alan(a, 'a') === 'string' && Array.isArray(alan(a, 'bak')) && Array.isArray(alan(a, 'etiket'))));
 /** Günün içeriği. Kaynak her istekte başka örnek verir; günde bir kez sorulur, o gün aynı kalır. */
 export function sozlukGunOku(metin: string): SozlukGun | null {
 	const d = js(metin), y = alan(d, 'yabanci'), t = (v: unknown): string => duz(yaz(v).replace(/<i>[^<]*<\/i>/gi, ' ')).replace(/\s+/g, ' ');

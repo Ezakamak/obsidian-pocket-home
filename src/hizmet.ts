@@ -94,13 +94,13 @@ export class Hizmet {
 	maclar(lig: string, canli: boolean): Sonuc<ag.Mac[]> { return this.oku(`mac/${lig}/${new Date().toDateString()}`, canli ? 30000 : 15 * DK, 24 * 60 * DK, () => ag.ligMaclari((u) => this.al(u), lig)); }
 	dunyaMaclari(): Sonuc<ag.Mac[]> { return this.oku(`mac/all/${new Date().toDateString()}`, 60000, 60 * DK, () => ag.dunyaMaclari((u) => this.al(u))); }
 	/* sözlük: bakılan son maddeler cihazda durur (sozluk/son Türkçe, sozluk/en İngilizce); geri dönünce ve bağlantı yokken yeniden sorulmaz */
-	private szSon<T>(ad: string): [ad: string, d: T, zaman: number][] {
+	private szSon<T>(ad: 'sozluk/son' | 'sozluk/en'): [ad: string, d: T, zaman: number][] {
 		let e = this.k.get(ad);
-		if (!e) { const d = this.depo?.oku<unknown>(ad, 1)?.deger; e = { zaman: 0, deger: Array.isArray(d) ? d.filter((q) => Array.isArray(q) && typeof q[0] === 'string' && typeof q[1] === 'object' && q[1]) : [], hata: 0, is: null, son: 0, neden: '' }; this.k.set(ad, e); }
+		if (!e) { const d = this.depo?.oku<unknown>(ad, 1)?.deger, mi = ad === 'sozluk/en' ? ing.ingilizceMi : ag.sozlukMu; e = { zaman: 0, deger: Array.isArray(d) ? d.filter((q) => Array.isArray(q) && typeof q[0] === 'string' && mi(q[1])) : [], hata: 0, is: null, son: 0, neden: '' }; this.k.set(ad, e); }
 		return e.deger as [string, T, number][];
 	}
 	/** Saklananı verir, yoksa ya da bir aydan eskiyse sorar. sor: undefined → ulaşılamadı, null → sözlükte yok. */
-	private async szSor<T>(ad: string, a: string, sor: () => Promise<T | null | undefined>): Promise<T | null | 'hata'> {
+	private async szSor<T>(ad: 'sozluk/son' | 'sozluk/en', a: string, sor: () => Promise<T | null | undefined>): Promise<T | null | 'hata'> {
 		const l = this.szSon<T>(ad), v = l.find((q) => q[0] === a);
 		if (v && Date.now() - v[2] < 30 * 24 * 60 * DK) return v[1];
 		const r = await sor().catch(() => undefined); /* bağlantı yok: eldeki gösterilir */
@@ -128,9 +128,13 @@ export class Hizmet {
 			return this.kel;
 		})());
 	}
-	ingilizceVar(k: string): ing.Ingilizce | null { const a = ing.ingAnahtar(k); return this.szSon<ing.Ingilizce>('sozluk/en').find((q) => q[0] === a)?.[1] ?? null; }
-	/** İngilizce tanımlar. k listedeki yazılışıyla verilir: kaynak büyük harfi ayırır (Turkish). null: sözlükte yok. */
-	ingilizce(k: string): Promise<ing.Ingilizce | null | 'hata'> { return this.szSor('sozluk/en', ing.ingAnahtar(k), async () => { const r = ing.ingilizceOku(await this.al(ing.ingilizceUrl(k))); return r ? (r.bolum.length || r.kok.length || r.yazim.length ? r : null) : undefined; }); }
+	ingilizceVar(k: string): ing.Ingilizce | null { const a = ing.ingYazim(k); return this.szSon<ing.Ingilizce>('sozluk/en').find((q) => q[0] === a)?.[1] ?? null; }
+	/** İngilizce tanımlar. Kaynak büyük harfi ayırır (Turkey, turkey): önce verildiği gibi sorulur, yoksa küçük harflisi. null: sözlükte yok. */
+	async ingilizce(k: string): Promise<ing.Ingilizce | null | 'hata'> {
+		const sor = (a: string): Promise<ing.Ingilizce | null | 'hata'> => this.szSor('sozluk/en', a, async () => { const r = ing.ingilizceOku(await this.al(ing.ingilizceUrl(a))); return r ? (r.bolum.length || r.kok.length || r.yazim.length ? r : null) : undefined; });
+		const a = ing.ingYazim(k), b = ing.ingKucuk(k), r = await sor(a);
+		return a !== b && (r === null || (r === 'hata' && this.ingilizceVar(b))) ? sor(b) : r;
+	}
 	/** Bulunamayan yazılışa yakın biçimlerden sözlükte gerçekten olanlar. En çok 5 istek; yalnız kullanıcının araması boş dönünce. */
 	async sozlukYakin(k: string): Promise<ag.Madde[]> { return (await Promise.all(ag.sozlukAdaylari(k).map((q) => this.al(ag.sozlukUrl(q)).then((m) => ag.sozlukOku(m)?.[0]).catch(() => undefined)))).filter((m) => m !== undefined).slice(0, 3); }
 	/** TDK'nin günlük köşesi, günde bir istek. iste: false → yalnız eldeki (ana ekran kartı istek göndermez). */

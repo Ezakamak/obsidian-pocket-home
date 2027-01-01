@@ -53,7 +53,7 @@ Tools are off until you add them under *Tools*: lists, converter (about 150 curr
 - **Lists** show progress and the remaining total, suggest what you add often, and let you swipe left to delete, with undo. The **score board** keeps the course of the game as a curve, with undo and an optional target.
 - **Dictionary**, Turkish and English. Your last lookups stay on the device.
   - Turkish (TDK): part of speech, numbered meanings, example sentences with their authors, origin, compounds and idioms you can tap, and the English equivalents.
-  - English: Turkish equivalents by part of speech, American and British pronunciation in IPA, irregular forms, definitions with examples, and synonyms. About 34,000 English and 39,000 Turkish headwords with their equivalents are inside the plugin, so this part also works without a connection, suggests close spellings and understands a Turkish word typed in the English box. The English definitions need a connection.
+  - English: Turkish equivalents by part of speech, American and British pronunciation in IPA, irregular forms, definitions with examples, and synonyms. About 33,000 English and 38,000 Turkish headwords with their equivalents are inside the plugin, so this part also works without a connection, suggests close spellings and understands a Turkish word typed in the English box. The English definitions need a connection.
 - **Flashcards** are a deck: flip, then swipe right if you knew it or left if you forgot. **QR code** makes codes for links, text and Wi-Fi; Wi-Fi names and passwords are never saved to the plugin's settings.
 - **Calculator** with a live result and recent calculations. **Converter** with a 30 or 90-day exchange rate curve.
 - **Metronome:** a pendulum in time with the sound, 2/4, 3/4, 4/4 or 6/8, and beats you can accent.
@@ -96,7 +96,7 @@ Pocket Home needs the network only to show live information: weather, news, matc
 | Currency, gold | tcmb.gov.tr, api.gold-api.com, cdn.jsdelivr.net | A plain request |
 | Currency: rate curve in the converter | api.frankfurter.dev | The two currency codes and a start date, at most once a day per pair. The amount you type is never sent |
 | Dictionary: Turkish | sozluk.gov.tr | The word you look up. If it is not found, up to five close forms of it (for example its base form). Opening the Turkish side also loads TDK's daily examples, at most once a day |
-| Dictionary: English definitions | freedictionaryapi.com | The word you look up on the English side. Turkish words the plugin recognises there are not sent; equivalents and spelling suggestions come from the list inside the plugin |
+| Dictionary: English definitions | freedictionaryapi.com | The word you look up on the English side; if the source does not know it with a capital letter, it is asked again in lower case. Words it recognises only as Turkish are not sent. Equivalents and spelling suggestions come from the list inside the plugin |
 | Prayer times | namazvakitleri.diyanet.gov.tr | The number of the district you picked, and the country or province number if the place list has to come from there |
 | Prayer times: place list, search and first fallback | ezanvakti.imsakiyem.com | The country and province numbers you open, the text you search for, and the district number and dates if Diyanet is slow or cannot be reached |
 | Prayer times: second fallback | ezanvakti.emushaf.net | The district number, only if both services above fail |

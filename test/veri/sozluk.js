@@ -37,6 +37,12 @@
 		Turkish: [gr('name', [], [], [tn('The language of Turkey.')])],
 		colour: [gr('noun', [], [], [tn('Commonwealth spelling of color.')])],
 		selfie: [gr('noun', ses(['/ˈsɛlfi/']), [], [tn('<b>A photo</b> of oneself & friends.', { o: ['<script>alert(1)</script> a "selfie"'] })])],
+		Turkey: [gr('name', [], [], [tn('A country between Europe and Asia.')])],
+		turkey: [gr('noun', [], [], [tn('A large farm bird.')])],
+		run: [gr('verb', ses(['/ɹʌn/']), bic(['ran', 'past']), [tn('To move fast on foot.'), tn('past participle of rin', { t: ['form of', 'participle', 'past'] })])],
+		"don't": [gr('contraction', ses(['/dəʊnt/']), [], [tn('Short for do not.')]), gr('symbol', ses(['/dəʊnt/']), [], [tn('A made-up sign.')])],
+		Zzqville: [gr('name', [], [], [tn('A made-up town.')])],
+		zzqville: [gr('noun', [], [], [tn('A made-up cloth.')])],
 		flumadiddle: [gr('noun', [], [], [tn('Something worthless.')])],
 	};
 	globalThis.CANLI_CEVAP.push((url) => {

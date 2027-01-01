@@ -1,4 +1,5 @@
 import { _t, ingilizce } from '../dil.ts';
+import { ingKucuk, ingYazim } from '../veri/ingilizce.ts';
 import { sozlukAdaylari } from '../veri/sozluk.ts';
 /* Sözlük: basılı sözlük maddesi gibi. Sayfalar yığındır: maddeden maddeye, Türkçeden İngilizceye gidilir, üstteki ok bir önceki sözcüğe döner.
  * Türkçe madde TDK'den gelir. İngilizcenin Türkçe karşılıkları eklentinin içindeki listedendir ve hemen çıkar (N.kelimeler), tanımı FreeDictionaryAPI.com'dandır.
@@ -19,7 +20,7 @@ export function sozluk({ x, D, V, A, F, val, after, addCard }) {
 	const son = () => yigin.at(-1), eklenen = new Set(), yonu = (q) => (q[2] === 'en' ? 'en' : 'tr');
 	const dil = () => son()?.d ?? (D.szd === 'en' || D.szd === 'tr' ? D.szd : gecmis().length ? yonu(gecmis()[0]) : ingilizce() ? 'en' : 'tr');
 	/* İngilizcenin edatı addan önce gelir: preposition, postposition değil */
-	const SINIF = (s, d) => ({ isim: _t('isim'), sıfat: _t('sıfat'), zarf: _t('zarf'), fiil: _t('fiil'), zamir: _t('zamir'), edat: d === 'en' ? _t('edat|İngilizce') : _t('edat'), bağlaç: _t('bağlaç'), ünlem: _t('ünlem'), sayı: _t('sayı'), 'özel ad': _t('özel ad'), 'kalıp söz': _t('kalıp söz') })[s] ?? esc(s);
+	const SINIF = (s, d) => ({ isim: _t('isim'), sıfat: _t('sıfat'), zarf: _t('zarf'), fiil: _t('fiil'), zamir: _t('zamir'), edat: d === 'en' ? _t('edat|İngilizce') : _t('edat'), bağlaç: _t('bağlaç'), ünlem: _t('ünlem'), sayı: _t('sayı'), 'özel ad': _t('özel ad'), 'kalıp söz': _t('kalıp söz'), kısaltma: _t('kısaltma') })[s] ?? esc(s);
 	const kisa = (m) => { const t = m.anlamlar[0]?.a ?? ''; return t.length > 110 ? t.slice(0, 108).replace(/\s+\S*$/, '') + '…' : t; };
 	const yaz = () => N.aracVeri(D);
 	const ani = (e) => { const g = [e, ...gecmis().filter((q) => q[0] !== e[0] || yonu(q) !== yonu(e))], n = { tr: 0, en: 0 }; D.szs = g.filter((q) => ++n[yonu(q)] <= 12); yaz(); };
@@ -53,8 +54,11 @@ export function sozluk({ x, D, V, A, F, val, after, addCard }) {
 	const kaynakAni = ({ r }) => { if (typeof r === 'object') { const b = r.bolum[0]; ani([r.m, b?.anlamlar[0].a ?? [...r.kok, ...r.yazim][0], 'en', b?.tur ?? '']); } };
 	/** Listeden hemen çıkanlar. */
 	const esle = (s, L) => {
-		s.b = L?.ingilizce(s.k) ?? []; s.t = L?.turkce(s.k) ?? []; s.kok = L?.kok(s.k) ?? [];
-		s.ad = (s.b[0] ?? s.t[0])?.k ?? s.k.toLowerCase();
+		const k = ingKucuk(s.k);
+		/* iki dilde aynı olan (blog) ikinci kez yazılmaz */
+		s.b = L?.ingilizce(s.k) ?? []; s.t = (L?.turkce(s.k) ?? []).filter((b) => !s.b.length || b.kume.some((q) => q.l.some((w) => ingKucuk(w) !== k))); s.kok = L?.kok(s.k) ?? [];
+		s.ad = (s.b[0] ?? s.t[0])?.k ?? (s.kok.length ? k : s.k);
+		if (s.r === 'bekle' || s.ad !== s.k) s.r = N.ingilizceVar(s.ad) ?? 'bekle';
 		const b = s.b.length ? s.b : s.t;
 		if (b.length) ani([s.ad, ilkler(b, 3), 'en', b[0].kume[0]?.tur ?? '']); else if (s.kok.length) ani([s.ad, s.kok.join(', '), 'en']); else kaynakAni(s);
 		if (s.t.length && !s.b.length && !s.kok.length && s.r === 'bekle') s.r = 'tr';
@@ -68,7 +72,7 @@ export function sozluk({ x, D, V, A, F, val, after, addCard }) {
 	};
 	const ingAc = async (s) => {
 		const L = N.kelimelerVar();
-		s.r = N.ingilizceVar(s.k) ?? 'bekle'; s.yk = null; s.ad = s.k.toLowerCase(); s.b = []; s.t = []; s.kok = [];
+		s.r = N.ingilizceVar(s.k) ?? 'bekle'; s.yk = null; s.ad = s.k; s.b = []; s.t = []; s.kok = [];
 		if (L) esle(s, L); else { esle(s, await N.kelimeler()); ciz(s, SAG); }
 		if (s.r === 'bekle') void ingSor(s);
 	};
@@ -80,7 +84,7 @@ export function sozluk({ x, D, V, A, F, val, after, addCard }) {
 	};
 
 	const git = (k, d = dil()) => {
-		k = k.replace(/\s+/g, ' ').trim().slice(0, 80);
+		k = (d === 'en' ? ingYazim(k) : k.replace(/\s+/g, ' ').trim()).slice(0, 80);
 		if (!k) return bas();
 		const e = son(), s = e?.k === k && e.d === d ? e : sayfa(k, d);
 		if (e && e !== s) e.y = ci()?.scrollTop ?? 0;
@@ -141,16 +145,16 @@ export function sozluk({ x, D, V, A, F, val, after, addCard }) {
 	/* Türkçe sözcüğün İngilizceleri: her birinin altında hangi anlamda olduğunu gösteren Türkçeleri */
 	const turkcesi = (s) => {
 		const L = N.kelimelerVar(), alt = (w, tur) => { const q = (L?.ingilizce(w) ?? []).flatMap((b) => b.kume); return (q.find((k) => k.tur === tur) ?? q[0])?.l.slice(0, 4).join(', ') ?? ''; };
-		return s.t.flatMap((b) => b.kume).map((q) => `${q.tur ? `<h4 class="sozluk-t">${SINIF(q.tur, 'en')}</h4>` : ''}${q.l.map((w) => satir(w, alt(w, q.tur), 'en', 'tr')).join('')}`).join('');
+		return s.t[0].kume.map((q) => `${q.tur ? `<h4 class="sozluk-t">${SINIF(q.tur, 'en')}</h4>` : ''}${q.l.map((w) => satir(w, alt(w, q.tur), 'en', 'tr')).join('')}`).join('');
 	};
 	/* kok: sözcük bir çekimdir (went); o zaman yalnız eskimiş anlamları kalmışsa düğmenin ardında durur */
 	const tanimlar = (s, kok) => {
 		const r = s.r, l = r.bolum, yeni = l.filter((b) => !b.anlamlar[0].son), g = (yeni.length ? yeni : l).slice(0, 4), n = g.length > 2 ? 2 : g.length > 1 ? 3 : 5, hep = l.reduce((t, b) => t + b.anlamlar.length, 0);
 		const gor = g.map((b) => b.anlamlar.filter((a, i) => i < n && (!a.son || (!yeni.length && !kok))).length), az = gor.reduce((a, b) => a + b, 0), ac = s.ac.tanim || (az && hep - az < 3);
 		const ayni = JSON.stringify(l[0]?.ses);
-		return `<section class="sozluk-l" lang="en">${(ac ? l : az ? g : []).map((b, i) => `<h4 class="sozluk-t"><span lang="${ingilizce() ? 'en' : 'tr'}">${SINIF(b.tur, 'en')}</span>${b.cekim.length ? `<small>${b.cekim.map(esc).join(', ')}</small>` : ''}${JSON.stringify(b.ses) === ayni ? '' : `<small>${b.ses.map((q) => `<bdi>${esc(q.t)}</bdi>`).join(' ')}</small>`}</h4><ol>${(ac ? b.anlamlar : b.anlamlar.slice(0, gor[i])).map((a, k) => `<li${ac && (i >= g.length || k >= gor[i]) ? ' data-yn' : ''}>${b.anlamlar.length < 2 ? '' : `<i>${k + 1}</i>`}<div>${a.etiket ? `<em>${esc(a.etiket)}</em> ` : ''}${esc(a.a)}${a.ornek ? `<blockquote>${ornekEn(a.ornek, [r.m, ...b.cekim])}</blockquote>` : ''}</div></li>`).join('')}</ol>`).join('')}${ac ? '' : daha('tanim', hep - az)}</section>`;
+		return `<section class="sozluk-l" lang="en">${(ac ? l : az ? g : []).map((b, i) => `${b.tur || b.cekim.length || i ? `<h4 class="sozluk-t">${b.tur ? `<span lang="${ingilizce() ? 'en' : 'tr'}">${SINIF(b.tur, 'en')}</span>` : ''}${b.cekim.length ? `<small>${b.cekim.map(esc).join(', ')}</small>` : ''}${JSON.stringify(b.ses) === ayni ? '' : `<small>${b.ses.map((q) => `<bdi>${esc(q.t)}</bdi>`).join(' ')}</small>`}</h4>` : ''}<ol>${(ac ? b.anlamlar : b.anlamlar.slice(0, gor[i])).map((a, k) => `<li${ac && (i >= g.length || k >= gor[i]) ? ' data-yn' : ''}>${b.anlamlar.length < 2 ? '' : `<i>${k + 1}</i>`}<div>${a.etiket ? `<em>${esc(a.etiket)}</em> ` : ''}${esc(a.a)}${a.ornek ? `<blockquote>${ornekEn(a.ornek, [r.m, ...b.cekim])}</blockquote>` : ''}</div></li>`).join('')}</ol>`).join('')}${ac ? '' : daha('tanim', hep - az)}</section>`;
 	};
-	const ornekEn = (t, l) => t.split(/([A-Za-z’'-]+)/).map((q, i) => (i % 2 && l.some((w) => { const a = q.toLowerCase(), b = w.toLowerCase(); return a === b || (b.length > 2 && a.length - b.length < 5 && (a.startsWith(b) || (/[ey]$/.test(b) && /^(?:ed|ing|ies|ied|ier|iest)$/.test(a.slice(b.length - 1)) && a.startsWith(b.slice(0, -1))))); }) ? `<b>${esc(q)}</b>` : esc(q))).join('');
+	const ornekEn = (t, l) => t.split(/([A-Za-z’'-]+)/).map((q, i) => (i % 2 && l.some((w) => { const a = ingKucuk(q), b = ingKucuk(w); return a === b || (b.length > 2 && a.length - b.length < 5 && (a.startsWith(b) || (/[ey]$/.test(b) && /^(?:ed|ing|ies|ied|ier|iest)$/.test(a.slice(b.length - 1)) && a.startsWith(b.slice(0, -1))))); }) ? `<b>${esc(q)}</b>` : esc(q))).join('');
 	const ingMadde = (s) => {
 		const r = typeof s.r === 'object' ? s.r : null, L = N.kelimelerVar(), ad = s.b.length || s.t.length ? s.ad : r?.m ?? s.ad;
 		if (!s.b.length && !s.t.length && !s.kok.length && !r) {
@@ -159,11 +163,11 @@ export function sozluk({ x, D, V, A, F, val, after, addCard }) {
 			return s.r === 'hata' ? [aranan(s, 'en'), ulasilamadi(_t('Sözlüğe ulaşılamadı.')) + l] : [`${aranan(s, 'en')}<p class="sozluk-bi"><span>${_t('Bu kelime sözlükte yok.')}</span></p>`, l || '<section></section>'];
 		}
 		const es = r ? [...r.es.filter((q) => L?.ingilizce(q).some((b) => b.yaygin)), ...r.es.filter((q) => !L?.ingilizce(q).length)].slice(0, 24) : [], [el, ek] = bol(s, 'es', es);
-		/* temel hâl: kaynağın söylediği, yoksa listeden çıkan; listede olan varsa olmayan (childer) yazılmaz */
-		const kk = r?.kok.length ? r.kok : s.kok, kv = kk.filter((q) => L?.ingilizce(q).length), kokler = (kv.length ? kv : kk).slice(0, 3); /* colour → color: tanımı öbür yazılışındadır */ const yazim = r && !r.bolum.length && !r.kok.length ? r.yazim : [];
+		/* temel hâl: kaynağın söylediği, yoksa listeden çıkan; sözcük ya da bir temel hâli listedeyse listede olmayan (childer; run için rin) yazılmaz */
+		const var_ = (l) => l.filter((q) => L?.ingilizce(q).length), kv = [var_(r?.kok ?? []), s.kok].find((l) => l.length) ?? [], kokler = (kv.length || s.b.length ? kv : r?.kok ?? []).slice(0, 3); /* colour → color: tanımı öbür yazılışındadır */ const yazim = r && !r.bolum.length && !r.kok.length ? r.yazim : [];
 		const tek = s.r === 'tr';
 		return [`<div class="sozluk-ad"><h3 class="sozluk-m" data-boy="${boy(ad)}" lang="${tek ? 'tr' : 'en'}">${esc(ad)}</h3>${karti(ad, _t('Tekrar kartı yap'))}</div>${tek ? '' : s.r === 'bekle' ? '<p class="sozluk-bi sozluk-se"><i></i></p>' : r?.bolum[0]?.ses.length ? `<p class="sozluk-bi sozluk-se">${sesler(r.bolum[0].ses)}</p>` : ''}`,
-			`${s.b.length ? karsilik(s.b) : ''}${[[_t('Temel hâli'), kokler], [_t('Öbür yazılışı'), yazim]].map(([ad, l]) => (l.length ? `<section><h3>${ad}</h3>${l.map((q) => satir(q, ilkler(L?.ingilizce(q) ?? [], 4), 'en', 'tr')).join('')}</section>` : '')).join('')}${s.t.length ? `<section>${tek ? '' : `<h3>${_t('Türkçe “{0}”', esc(s.t[0].k))}</h3>`}${turkcesi(s)}</section>` : ''}${tek ? '' : `<div class="sozluk-tn">${s.r === 'bekle' ? bekleme() : s.r === 'hata' ? ulasilamadi(_t('İngilizce tanımlar için bağlantı gerekiyor.')) : s.r === 'yok' ? `<p class="sub">${_t('Bu kelimenin İngilizce tanımı kaynakta yok.')}</p>` : r.bolum.length ? tanimlar(s, kokler.length) : ''}${el.length ? `<section><h3>${_t('Eş anlamlılar')}</h3><div class="ch" lang="en">${el.map((q) => `<button data-t2="sza" data-a2="${esc(q)}">${esc(q)}</button>`).join('')}</div>${ek ? daha('es', ek) : ''}</section>` : ''}</div>`}`];
+			`${s.b.length ? karsilik(s.b.slice(0, 1)) : ''}${[[_t('Temel hâli'), kokler], [_t('Öbür yazılışı'), [...yazim, ...s.b.slice(1).map((b) => b.k)]]].map(([ad, l]) => (l.length ? `<section><h3>${ad}</h3>${l.map((q) => satir(q, ilkler(L?.ingilizce(q) ?? [], 4), 'en', 'tr')).join('')}</section>` : '')).join('')}${s.t.length ? `<section>${tek ? '' : `<h3>${_t('Türkçe “{0}”', esc(s.t[0].k))}</h3>`}${turkcesi(s)}</section>${s.t.length > 1 ? `<section><h3>${_t('Öbür yazılışı')}</h3>${s.t.slice(1).map((b) => satir(b.k, ilkler([b], 4), 'tr', 'en')).join('')}</section>` : ''}` : ''}${tek ? '' : `<div class="sozluk-tn">${s.r === 'bekle' ? bekleme() : s.r === 'hata' ? ulasilamadi(_t('İngilizce tanımlar için bağlantı gerekiyor.')) : s.r === 'yok' ? `<p class="sub">${_t('Bu kelimenin İngilizce tanımı kaynakta yok.')}</p>` : r.bolum.length ? tanimlar(s, kokler.length) : ''}${el.length ? `<section><h3>${_t('Eş anlamlılar')}</h3><div class="ch" lang="en">${el.map((q) => `<button data-t2="sza" data-a2="${esc(q)}">${esc(q)}</button>`).join('')}</div>${ek ? daha('es', ek) : ''}</section>` : ''}</div>`}`];
 	};
 	/** Listedeki bir sözcük, Türkçe karşılıklarıyla. Kaynak istemez. */
 	const gunKelime = () => { const n = new Date(), g = N.kelimelerVar()?.gunun(Math.floor(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / 864e5)), q = g?.kume[0]; return q ? `<section class="sozluk-gn"><h3>${_t('Günün kelimesi')}</h3><h4 class="sozluk-t">${SINIF(q.tur, 'en')}</h4><button class="sozluk-kr" data-t2="sza" data-a2="${esc(g.k)}"><b lang="en">${esc(g.k)}</b><span lang="tr">${q.l.map(esc).join(', ')}</span></button></section>` : ''; };
@@ -212,7 +216,7 @@ export function sozluk({ x, D, V, A, F, val, after, addCard }) {
 	/* kartın arkası: Türkçe karşılıkları, yoksa ilk tanımı */
 	const kartYazi = (s) => {
 		if (s.d !== 'en') { const m = Array.isArray(s.r) && (s.r[s.no] ?? s.r[0]); return m && [m.m, m.anlamlar[0].a]; }
-		const L = N.kelimelerVar(), b = s.b.length ? s.b : s.t.length ? s.t : s.kok.flatMap((q) => L?.ingilizce(q) ?? []), r = typeof s.r === 'object' ? s.r : null;
+		const L = N.kelimelerVar(), b = s.b.length || s.t.length ? [s.b[0] ?? s.t[0]] : s.kok.flatMap((q) => L?.ingilizce(q).slice(0, 1) ?? []), r = typeof s.r === 'object' ? s.r : null;
 		const t = b.length ? b.flatMap((q) => q.kume).slice(0, 2).map((q) => q.l.slice(0, 3).join(', ')).join('; ') : r?.bolum[0]?.anlamlar[0]?.a ?? [...(r?.kok ?? []), ...(r?.yazim ?? [])][0];
 		return t && [s.b.length || s.t.length ? s.ad : r?.m ?? s.ad, t];
 	};

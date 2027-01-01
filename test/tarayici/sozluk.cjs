@@ -96,7 +96,7 @@ require('./ortak.cjs')(async ({ ac, iyi }) => {
 	iyi('İngilizce başlangıç: günün kelimesi, istek yok', [(await p.yazi('.sozluk-gn')).startsWith('Günün kelimesi'), await p.var_('.sozluk-gn .sozluk-kr'), (await p.istekler()).length], [true, 1, gunIstek]); iyi('İngilizce başlangıç düzgün', await p.duzgun(), []);
 	await ara(p, ' Book '); await hazir(p); y = await p.yazi();
 	iyi('İngilizce madde başı', [await baslik(p), await p.yazi('.sozluk-se'), ingl(await p.istekler())], ['book', '/bʊk/', ['book']]);
-	iyi('karşılıklar türüyle', (await p.yazi('.sozluk-kk')).startsWith('isim kitap, betik, albüm, cilt fiil yer ayırma'));
+	iyi('karşılıklar türüyle', (await p.yazi('.sozluk-kk')).startsWith('isim kitap, betik, cilt, albüm fiil yer ayırma'));
 	iyi('tanımlar: tür, etiket, örnek; eskimiş sona', [await p.evaluate(() => [...document.querySelectorAll('.sozluk-l .sozluk-t')].map((e) => e.innerText.trim())), await p.evaluate(() => [...document.querySelectorAll('.sozluk-l li')].map((e) => e.querySelector('div').firstChild.textContent)).then((l) => l.slice(0, 3))], [['isim', 'fiil'], ['Printed pages fixed together along one side.', 'gambling', 'A main part of a long text.']]);
 	iyi('örnekte çekimli sözcük öne çıkar', (await p.evaluate(() => [...document.querySelectorAll('.sozluk-l blockquote b')].map((e) => e.textContent))), ['book', 'book', 'booked']);
 	iyi('kısa başlar', [await p.var_('.sozluk-l li'), await p.yazi('[data-a2=tanim]')], [5, '3 anlam daha']);
@@ -115,32 +115,44 @@ require('./ortak.cjs')(async ({ ac, iyi }) => {
 	await ara(p, 'record'); iyi('fiili başka okunuyor', await p.evaluate(() => [...document.querySelectorAll('.sozluk-l .sozluk-t')].map((e) => e.innerText.replace(/\s+/g, ' ').trim())), ['isim', 'fiil /ɹɪˈkɔɹd/ /ɹɪˈkɔːd/']);
 	await ara(p, 'turkish'); iyi('büyük harfli başlık kaynağın yazdığı gibi sorulur', [await baslik(p), ingl(await p.istekler()).at(-1), (await p.yazi('.sozluk-l')).includes('The language of Turkey.')], ['Turkish', 'Turkish', true]);
 	await ara(p, 'colour'); iyi('başka yazılışından aslına', [(await p.yazi('.sozluk-kk')).includes('renk'), (await p.yazi('.sozluk-sag')).includes('Öbür yazılışı color')], [true, true]);
+	/* büyük harf ayrı maddedir; öbür yazılışına geçilir */
+	await ara(p, 'Turkey'); iyi('Turkey: kendi maddesi', [await baslik(p), (await p.yazi('.sozluk-kk')), ingl(await p.istekler()).at(-1), (await p.yazi('.sozluk-l')).includes('A country'), (await p.yazi('.sozluk-sag')).includes('Öbür yazılışı turkey hindi')], ['Turkey', 'özel ad Türkiye', 'Turkey', true, true]); iyi('Turkey düzgün', await p.duzgun(), []);
+	await p.bas(sza('turkey')); iyi('turkey: öbür maddesi, kayıtları karışmaz', [await baslik(p), (await p.yazi('.sozluk-kk')).startsWith('isim hindi'), ingl(await p.istekler()).at(-1), (await p.yazi('.sozluk-l')).includes('farm bird')], ['turkey', true, 'turkey', true]);
+	iyi('geçmişte ikisi ayrı', (await p.ayar()).veri.szs.slice(0, 2).map((q) => q.slice(0, 2)), [['turkey', 'hindi, hindi eti'], ['Turkey', 'Türkiye']]);
+	/* listede olmayan: yazıldığı gibi sorulur, yoksa küçük harfle; iPhone'un kıvrık kesme işareti düzelir */
+	let n0 = ingl(await p.istekler()).length; await ara(p, 'Zzqville'); iyi('yazıldığı gibi sorulur', [await baslik(p), ingl(await p.istekler()).slice(n0), (await p.yazi('.sozluk-l')).includes('town')], ['Zzqville', ['Zzqville'], true]);
+	n0 = ingl(await p.istekler()).length; await ara(p, 'FLUMADIDDLE'); iyi('yoksa küçük harfle', [await baslik(p), ingl(await p.istekler()).slice(n0), (await p.yazi('.sozluk-l')).includes('Something worthless.')], ['flumadiddle', ['FLUMADIDDLE', 'flumadiddle'], true]);
+	await ara(p, 'don’t'); iyi('kıvrık kesme işareti; tanınmayan tür yazılmaz', [await baslik(p), ingl(await p.istekler()).at(-1), await p.evaluate(() => [...document.querySelectorAll('.sozluk-l .sozluk-t')].map((e) => e.innerText.trim()))], ["don't", "don't", ['kısaltma', '']]);
+	await ara(p, 'run'); iyi('listede olan sözcükte listede olmayan temel hâl yazılmaz', [(await p.yazi('.sozluk-kk')).startsWith('fiil koşmak'), (await p.yazi('.sozluk-sag')).includes('rin '), (await p.yazi('.sozluk-sag')).includes('Temel hâli')], [true, false, false]);
+	await ara(p, 'work'); iyi('work: fiil ve isim', /^fiil çalışmak.* isim iş/.test(await p.yazi('.sozluk-kk')));
 	/* listede olmayan ama kaynakta olan; HTML metin olarak basılır */
 	await ara(p, 'flumadiddle'); iyi('yalnız kaynakta olan', [await p.var_('.sozluk-kk'), (await p.yazi('.sozluk-l')).includes('Something worthless.')], [0, true]);
 	await ara(p, 'selfie'); iyi('kaynaktaki HTML yazı olur', [await p.var_('.sozluk-l script,.sozluk-l li b b'), (await p.yazi('.sozluk-l')).includes('<b>A photo</b> of oneself & friends. <script>alert(1)</script> a "selfie"')], [0, true]);
 	/* İngilizce kutusuna Türkçe sözcük */
-	const n2 = (await p.istekler()).length; await ara(p, 'KİTAP'); iyi('Türkçe sözcük: İngilizcesi, istek yok', [await baslik(p), (await p.yazi('.sozluk-sag')).startsWith('isim book kitap, betik, albüm, cilt'), (await p.istekler()).length], ['kitap', true, n2]); iyi('Türkçe sözcük düzgün', await p.duzgun(), []);
+	const n2 = (await p.istekler()).length; await ara(p, 'KİTAP'); iyi('Türkçe sözcük: İngilizcesi, istek yok', [await baslik(p), (await p.yazi('.sozluk-sag')).startsWith('isim book kitap, betik, cilt, albüm'), (await p.istekler()).length], ['kitap', true, n2]); iyi('Türkçe sözcük düzgün', await p.duzgun(), []);
 	await p.bas(sza('book')); iyi('İngilizcesine dokunulur', await baslik(p), 'book'); await p.bas('[data-tb]');
 	await ara(p, 'son'); iyi('iki dilde de olan sözcük', [(await p.yazi('.sozluk-kk')).startsWith('isim oğul'), (await p.yazi('.sozluk-sag')).includes('Türkçe “son” isim end')], [true, true]);
+	n0 = (await p.istekler()).length; for (const [k, v, m] of [['asker', 'asker', 'isim soldier'], ['biber', 'biber', 'isim pepper'], ['dükkan', 'dükkân', 'isim shop'], ['hala', 'hala', 'isim aunt']]) { await ara(p, k); iyi('Türkçe sözcük İngilizce çekim sayılmaz: ' + k, [await baslik(p), (await p.yazi('.sozluk-sag')).startsWith(m), (await p.istekler()).length], [v, true, n0]); }
+	iyi('şapkalı eşi gösterilir', (await p.yazi('.sozluk-sag')).includes('Öbür yazılışı hâlâ still')); iyi('iki yazılış düzgün', await p.duzgun(), []);
 	/* bulunamadı */
 	await ara(p, 'recieve'); iyi('yakın yazılış listeden', [(await p.yazi('.sozluk-sol')).endsWith('Bu kelime sözlükte yok.'), (await p.yazi('.sozluk-yk')).startsWith('Yakın yazılışlar receive almak'), await p.var_('.sozluk-yk .sozluk-r')], [true, true, 5]); iyi('yok düzgün', await p.duzgun(), []);
 	await ara(p, 'guzel'); iyi('Türkçe harfsiz Türkçe sözcük', (await p.yazi('.sozluk-yk')).startsWith('Yakın yazılışlar güzel beautiful')); await p.bas(sza('güzel')); iyi('o da açılır', await baslik(p), 'güzel');
 	await ara(p, 'zzzxqvkk'); iyi('yakını da yok', [await p.var_('.sozluk-yk'), await p.duzgun()], [0, []]);
 	/* dil düğmesi sonuçta */
 	await ara(p, 'environment'); await p.bas('[data-t2=szl][data-a2=tr]'); iyi('İngilizceden Türkçeye: karşılığı aranır', [await p.yazi('.sozluk-dl [aria-selected=true]'), tdk(await p.istekler()).at(-1) === 'çevre' || tdk(await p.istekler()).includes('çevre')], ['Türkçe', true]);
-	const n3 = tdk(await p.istekler()).length; await ara(p, 'book'); iyi('Türkçede olmayan İngilizce sözcük önerilir', [(await p.yazi('.sozluk-yk')).startsWith('İngilizce book kitap, betik, albüm'), tdk(await p.istekler()).length - n3], [true, 1]); await p.bas('[data-t2=szi]'); iyi('öneri açılır', [await baslik(p), await p.yazi('.sozluk-dl [aria-selected=true]')], ['book', 'İngilizce']);
+	const n3 = tdk(await p.istekler()).length; await ara(p, 'book'); iyi('Türkçede olmayan İngilizce sözcük önerilir', [(await p.yazi('.sozluk-yk')).startsWith('İngilizce book kitap, betik, cilt'), tdk(await p.istekler()).length - n3], [true, 1]); await p.bas('[data-t2=szi]'); iyi('öneri açılır', [await baslik(p), await p.yazi('.sozluk-dl [aria-selected=true]')], ['book', 'İngilizce']);
 	/* tekrar kartı, geçmiş */
-	await p.bas('[data-t2=szc]'); await p.ilerlet(400); iyi('İngilizce tekrar kartı', [await p.evaluate(() => [...O.app.vault.d.values()].some((s) => s.includes('book :: kitap, betik, albüm; yer ayırma'))), await p.evaluate(() => document.querySelector('[data-t2=szc]').ariaPressed)], [true, 'true']);
+	await p.bas('[data-t2=szc]'); await p.ilerlet(400); iyi('İngilizce tekrar kartı', [await p.evaluate(() => [...O.app.vault.d.values()].some((s) => s.includes('book :: kitap, betik, cilt; yer ayırma'))), await p.evaluate(() => document.querySelector('[data-t2=szc]').ariaPressed)], [true, 'true']);
 	await ara(p, 'flumadiddle'); await p.bas('[data-t2=szc]'); await p.ilerlet(400); iyi('karşılığı yoksa tanımı', await p.evaluate(() => [...O.app.vault.d.values()].some((s) => s.includes('flumadiddle :: Something worthless.'))));
-	await p.bas('[data-t2=szt]'); const gecm = (await p.ayar()).veri; iyi('geçmiş dili hatırlar', [gecm.szs.find((q) => q[0] === 'book'), gecm.szs.find((q) => q[0] === 'kitap' && !q[2]).length, gecm.szs.some((q) => q[0] === 'recieve'), gecm.szs.filter((q) => q[2] === 'en').length <= 12], [['book', 'kitap, betik, albüm', 'en', 'isim'], 2, false, true]);
+	await p.bas('[data-t2=szt]'); const gecm = (await p.ayar()).veri; iyi('geçmiş dili hatırlar', [gecm.szs.find((q) => q[0] === 'book'), gecm.szs.find((q) => q[0] === 'kitap' && !q[2]).length, gecm.szs.some((q) => q[0] === 'recieve'), gecm.szs.filter((q) => q[2] === 'en').length <= 12], [['book', 'kitap, betik, cilt', 'en', 'isim'], 2, false, true]);
 	iyi('başlangıçta yalnız açık dilin geçmişi', [(await p.yazi('.sozluk-gc')).includes('flumadiddle'), (await p.yazi('.sozluk-gc')).includes('Okumak için')], [true, false]);
 	await p.bas('[data-t2=szr]'); iyi('temizle öbür dile dokunmaz', [...new Set((await p.ayar()).veri.szs.map((q) => q[2] ?? 'tr'))], ['tr']);
 	const depo2 = await p.depo(); await p.close();
 
 	/* ana ekran kartı ve bağlantısız İngilizce: saklanan madde bütün, yenisi karşılığıyla */
 	const KAPALI2 = '(u) => /freedictionaryapi|sozluk.gov/.test(u) ? { __durum: 503, metin: "" } : undefined';
-	for (const [z, b] of [['w', 'book isim /bʊk/ kitap, betik, albüm She left the book on the train.'], ['s', 'book isim kitap, betik, albüm']]) {
-		p = await ac({ araclar: ['sozluk', 'zar'], yerlesim: [['sozluk', z], ['zar', 's']], veri: { szs: [['book', 'kitap, betik, albüm', 'en', 'isim'], ['pusula', 'Yön bulmaya yarayan araç']] }, depo: depo2, cevap: KAPALI2 });
+	for (const [z, b] of [['w', 'book isim /bʊk/ kitap, betik, cilt She left the book on the train.'], ['s', 'book isim kitap, betik, cilt']]) {
+		p = await ac({ araclar: ['sozluk', 'zar'], yerlesim: [['sozluk', z], ['zar', 's']], veri: { szs: [['book', 'kitap, betik, cilt', 'en', 'isim'], ['pusula', 'Yön bulmaya yarayan araç']] }, depo: depo2, cevap: KAPALI2 });
 		iyi('İngilizce kart ' + z, await p.yazi('.wd[data-k=sozluk]'), b); iyi('karttaki liste açılmaz', await p.evaluate(() => E.hizmet.kelimelerVar()), null);
 		await p.bas('.wd[data-k=sozluk] .go'); await hazir(p); iyi('karttan İngilizce maddeye', [await baslik(p), await p.yazi('.sozluk-dl [aria-selected=true]'), (await p.yazi('.sozluk-l')).includes('Printed pages'), ingl(await p.istekler())], ['book', 'İngilizce', true, []]);
 		if (z === 'w') {
@@ -157,6 +169,10 @@ require('./ortak.cjs')(async ({ ac, iyi }) => {
 	p = await ac({ araclar: ['sozluk'], veri: { szd: 7, szs: [['x', null, 'en', 5], ['y', {}, 'de'], ['<i>z</i>', 'a', 'en', '<b>']] }, depo: { 'pocket-home:sozluk/en': '{"b":1,"z":1,"d":[null,3,["book"]]}' }, cevap: '(u) => u.includes("freedictionaryapi") ? "<html>Error</html>" : undefined' });
 	iyi('bozuk kayıtla İngilizce kart', await p.yazi('.wd[data-k=sozluk]'), 'x'); await p.git('arac:sozluk'); await hazir(p); iyi('bozuk kayıtla İngilizce başlangıç', [await p.yazi('.sozluk-gc'), await p.var_('.sozluk-gc i')], ['Son aradıkların Temizle x <i>z</i> a', 0]);
 	await ara(p, 'book'); await p.ilerlet(3000); iyi('hata sayfası: karşılık durur', [(await p.yazi('.sozluk-kk')).startsWith('isim kitap'), (await p.yazi('.sozluk-tn')).startsWith('İngilizce tanımlar için')], [true, true]); await p.close();
+	for (const [ad, k, dil, d] of [['İngilizce', 'set', 'en', '[["set",{},1],["run",{"m":"run","bolum":[{}]},1]]'], ['Türkçe', 'kitap', undefined, '[["kitap",[{}],1],["su",[{"m":"su","anlamlar":5}],1]]']]) {
+		p = await ac({ araclar: ['sozluk'], veri: { szs: [dil ? [k, 'küme', dil, 'isim'] : [k, 'Okumak için']] }, depo: { ['pocket-home:sozluk/' + (dil ?? 'son')]: `{"b":1,"z":1,"d":${d}}` } });
+		iyi('yarım kalmış ' + ad + ' kayıt ana ekranı düşürmez', (await p.yazi('.wd[data-k=sozluk]')).startsWith(k)); await p.bas('.wd[data-k=sozluk] .go'); await hazir(p); iyi('yeniden sorulur: ' + ad, [await baslik(p) !== '', (await p.istekler()).some((u) => u.includes(k))], [true, true]); await p.close();
+	}
 	/* arayüz İngilizceyse ilk dil İngilizce; Türkçe geçmişi olan kullanıcı Türkçede kalır */
 	p = await ac({ araclar: ['sozluk'], dil: 'en' }); await p.git('arac:sozluk'); await hazir(p); iyi('İngilizce arayüz İngilizce başlar, TDK’ye gitmez', [await p.yazi('.sozluk-dl [aria-selected=true]'), await p.istekler()], ['English', []]);
 	await ara(p, 'record'); iyi('İngilizce arayüzde söyleyiş', [await p.yazi('.sozluk-se'), (await p.yazi('.sozluk-kk')).startsWith('noun kayıt')], ['US /ˈɹɛk.ɚd/ UK /ˈɹɛk.ɔːd/', true]); await p.close();

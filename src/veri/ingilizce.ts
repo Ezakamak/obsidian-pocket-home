@@ -1,8 +1,13 @@
 import { alan, dizi, jsonOku } from './json.ts';
 /* İngilizce sözlük. Türkçe karşılıklar pakettedir (ingilizce.txt, betik/ingilizce.py üretir), İngilizce tanımlar FreeDictionaryAPI.com'dan gelir (Wiktionary, CC BY-SA 4.0). */
 const yaz = (v: unknown): string => (typeof v === 'string' || typeof v === 'number' ? String(v).replace(/\s+/g, ' ').trim() : '');
-export const ingAnahtar = (k: string): string => k.replace(/\s+/g, ' ').replace(/’/g, "'").trim().toLowerCase();
-const trAnahtar = (k: string): string => k.replace(/\s+/g, ' ').replace(/’/g, "'").trim().toLocaleLowerCase('tr');
+/** Aranan yazının düzgünü. iPhone kesme işaretini kıvrık yazar (don’t), liste de kaynak da düzünü ister. Büyük harf korunur: Turkey ile turkey ayrı maddedir. */
+export const ingYazim = (k: string): string => k.replace(/\s+/g, ' ').replace(/[’‘ʼ]/g, "'").trim();
+/** Küçük harflisi; İZMİR "i̇zmi̇r" olmaz. */
+export const ingKucuk = (k: string): string => ingYazim(k).replace(/İ/g, 'I').toLowerCase();
+/* rüzgar ile rüzgâr aynı anahtardır: şapka çoğu zaman yazılmaz */
+const SAPKA: Record<string, string> = { â: 'a', î: 'i', û: 'u' };
+const trAnahtar = (k: string): string => ingYazim(k).toLocaleLowerCase('tr').replace(/[âîû]/g, (c) => SAPKA[c]!);
 
 /* ---- paketteki liste ---- */
 /** tur: isim, fiil…; kaynakta yoksa boş. l: en iyi karşılık önce. */
@@ -14,8 +19,8 @@ const DUZENSIZ = 'be am is are was were been|have has had|do does did done|go we
 const KOK = new Map<string, string[]>();
 for (const q of DUZENSIZ.split('|')) { const [k, ...l] = q.split(' '); for (const c of l) KOK.set(c, [...(KOK.get(c) ?? []), k!]); }
 /* Türkçe harfsiz yazılış da bulunsun: guzel → güzel */
-const HARF: Record<string, string> = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' };
-const harfsiz = (s: string): string => s.replace(/[çğıöşüâîû]/g, (c) => HARF[c]!);
+const HARF: Record<string, string> = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u' };
+const harfsiz = (s: string): string => trAnahtar(s).replace(/[çğıöşü]/g, (c) => HARF[c]!);
 /** Yer değiştirmeli düzenleme uzaklığı; en çoğu aşınca en + 1 döner. */
 function uzaklik(a: string, b: string, en: number): number {
 	if (Math.abs(a.length - b.length) > en) return en + 1;
@@ -50,14 +55,16 @@ export class Kelimeler {
 		while (a < l.length && ad(a) === k) o.push(l[a++]!);
 		return o;
 	}
-	/** İngilizce sözcüğün Türkçesi. Küçük harfli başlık önce gelir. */
-	ingilizce(k: string): Baslik[] { return k.trim() ? this.ara(this.en, ingAnahtar(k), (s) => s.toLowerCase()).map((q) => this.coz(q, 1)).sort((a, b) => +(a.k !== a.k.toLowerCase()) - +(b.k !== b.k.toLowerCase())) : []; }
+	/* aynı anahtarlı başlıklar: önce yazıldığı gibi olan (Turkey, hâlâ), sonra küçük harfli olan */
+	private sirala(l: Baslik[], k: string): Baslik[] { const y = ingYazim(k), s = (b: Baslik): number => (b.k === y ? 0 : b.k[0] === b.k[0]!.toLowerCase() ? 1 : 2); return l.sort((a, b) => s(a) - s(b)); }
+	/** İngilizce sözcüğün Türkçesi. */
+	ingilizce(k: string): Baslik[] { return k.trim() ? this.sirala(this.ara(this.en, ingKucuk(k), (s) => s.toLowerCase()).map((q) => this.coz(q, 1)), k) : []; }
 	/** Türkçe sözcüğün İngilizcesi. */
-	turkce(k: string): Baslik[] { return k.trim() ? this.ara(this.tr, trAnahtar(k), (s) => s.toLocaleLowerCase('tr')).map((q) => this.coz(q, 0)).sort((a, b) => +(a.k !== a.k.toLocaleLowerCase('tr')) - +(b.k !== b.k.toLocaleLowerCase('tr'))) : []; }
-	/** Listedeki temel hâller: went → go, cities → city, stopped → stop. Düzenli ekler yalnız sözcüğün kendisi listede yoksa denenir. */
+	turkce(k: string): Baslik[] { return k.trim() ? this.sirala(this.ara(this.tr, trAnahtar(k), trAnahtar).map((q) => this.coz(q, 0)), k) : []; }
+	/** Listedeki temel hâller: went → go, cities → city, stopped → stop. Düzenli ekler yalnız sözcüğün kendisi iki listede de yoksa denenir (asker, ask değildir). */
 	kok(k: string): string[] {
-		const s = ingAnahtar(k), var_ = (q: string): boolean => q.length > 1 && this.ingilizce(q).some((b) => b.k === q), d = (KOK.get(s) ?? []).filter(var_);
-		if (d.length || s.length < 4 || this.ingilizce(s).length) return d;
+		const s = ingKucuk(k), var_ = (q: string): boolean => q.length > 1 && this.ingilizce(q).some((b) => b.k === q), d = (KOK.get(s) ?? []).filter(var_);
+		if (d.length || s.length < 4 || this.ingilizce(s).length || this.turkce(k).length) return d;
 		const o: string[] = [], cift = (q: string): string[] => (/([b-df-hj-np-tv-z])\1$/.test(q) ? [q.slice(0, -1), q] : /^[^aeiou]*[aeiou][^aeiouwxy]$/.test(q) ? [q + 'e', q] : [q, q + 'e']); /* hoped → hope, hopped → hop */
 		if (/ies$|ied$|ier$|iest$/.test(s)) o.push(s.replace(/i(?:es|ed|er|est)$/, 'y'));
 		if (/ves$/.test(s)) o.push(s.slice(0, -3) + 'f', s.slice(0, -3) + 'fe');
@@ -70,7 +77,7 @@ export class Kelimeler {
 	}
 	/** Yanlış yazılmış İngilizce sözcüğe en yakın başlıklar. */
 	yakin(k: string, kac = 5): Baslik[] {
-		const s = ingAnahtar(k), en = s.length < 3 ? 0 : s.length < 5 ? 1 : 2;
+		const s = ingKucuk(k), en = s.length < 3 ? 0 : s.length < 5 ? 1 : 2;
 		if (!en || s.length > 30) return [];
 		this.anahtar ??= this.en.map((q) => q.slice(0, q.indexOf('\t')).toLowerCase());
 		const o: [number, number][] = [];
@@ -80,10 +87,10 @@ export class Kelimeler {
 			if (n && n <= en) o.push([n * 10 - (b[0] === s[0] ? 4 : 0) - (b.length === s.length && [...b].sort().join('') === [...s].sort().join('') ? 5 : 0) - +this.en[i]!.split('\t')[1]!, i]);
 		}
 		const gor = new Set<string>();
-		return o.sort((a, b) => a[0] - b[0]).map(([, i]) => this.coz(this.en[i]!, 1)).filter((b) => b.yaygin && !gor.has(ingAnahtar(b.k)) && gor.add(ingAnahtar(b.k))).slice(0, kac);
+		return o.sort((a, b) => a[0] - b[0]).map(([, i]) => this.coz(this.en[i]!, 1)).filter((b) => b.yaygin && !gor.has(ingKucuk(b.k)) && gor.add(ingKucuk(b.k))).slice(0, kac);
 	}
 	/** Türkçe harfsiz yazılmış Türkçe sözcük: guzel → güzel. */
-	turkceYakin(k: string): Baslik[] { const s = harfsiz(trAnahtar(k)); return s.length < 3 ? [] : this.tr.filter((q) => harfsiz(q.slice(0, q.indexOf('\t')).toLocaleLowerCase('tr')) === s).slice(0, 2).map((q) => this.coz(q, 0)); }
+	turkceYakin(k: string): Baslik[] { const s = harfsiz(k); return s.length < 3 ? [] : this.tr.filter((q) => harfsiz(q.slice(0, q.indexOf('\t'))) === s).slice(0, 2).map((q) => this.coz(q, 0)); }
 	/** Günün kelimesi: gün boyunca aynı kalır. Ne çok bilinen ne seyrek; yalnız ters yönde de başta gelen karşılıkları gösterilir, en az ikisi olmalıdır. */
 	private gun: [number, Baslik | null] | null = null;
 	gunun(gun: number): Baslik | null { if (this.gun?.[0] !== gun) this.gun = [gun, this.sec(gun)]; return this.gun[1]; }
@@ -105,8 +112,12 @@ export interface IngAnlam { a: string; etiket: string; ornek: string; /** eskimi
 export interface IngBolum { tur: string; ses: Ses[]; /** kural dışı çekimler: went, gone */ cekim: string[]; anlamlar: IngAnlam[] }
 /** kok: çekim ise temel hâli (went → go). yazim: başka yazılış ise aslı (colour → color). */
 export interface Ingilizce { m: string; bolum: IngBolum[]; es: string[]; kok: string[]; yazim: string[]; url: string }
-export const ingilizceUrl = (k: string): string => `https://freedictionaryapi.com/api/v1/entries/en/${encodeURIComponent(k.replace(/\s+/g, ' ').trim())}`;
-const ATUR: Record<string, string> = { noun: 'isim', verb: 'fiil', adjective: 'sıfat', adverb: 'zarf', pronoun: 'zamir', preposition: 'edat', postposition: 'edat', conjunction: 'bağlaç', interjection: 'ünlem', name: 'özel ad', 'proper noun': 'özel ad', number: 'sayı', numeral: 'sayı', determiner: 'sıfat', article: 'sıfat', phrase: 'kalıp söz', 'prepositional phrase': 'kalıp söz', proverb: 'kalıp söz', particle: 'zarf' };
+const yazilar = (v: unknown): boolean => Array.isArray(v) && v.every((q) => typeof q === 'string');
+/** Cihazda saklanan kayıt bugünkü biçimde mi. Değilse kullanılmaz, yeniden sorulur. */
+export const ingilizceMi = (v: unknown): v is Ingilizce => typeof alan(v, 'm') === 'string' && typeof alan(v, 'url') === 'string' && ['es', 'kok', 'yazim'].every((k) => yazilar(alan(v, k))) && Array.isArray(alan(v, 'bolum')) && dizi(alan(v, 'bolum')).every((b) =>
+	typeof alan(b, 'tur') === 'string' && yazilar(alan(b, 'cekim')) && Array.isArray(alan(b, 'ses')) && dizi(alan(b, 'ses')).every((q) => typeof alan(q, 't') === 'string') && dizi(alan(b, 'anlamlar')).length > 0 && dizi(alan(b, 'anlamlar')).every((a) => typeof alan(a, 'a') === 'string' && typeof alan(a, 'ornek') === 'string'));
+export const ingilizceUrl = (k: string): string => `https://freedictionaryapi.com/api/v1/entries/en/${encodeURIComponent(ingYazim(k))}`;
+const ATUR: Record<string, string> = { noun: 'isim', verb: 'fiil', adjective: 'sıfat', adverb: 'zarf', pronoun: 'zamir', preposition: 'edat', postposition: 'edat', conjunction: 'bağlaç', interjection: 'ünlem', name: 'özel ad', 'proper noun': 'özel ad', number: 'sayı', numeral: 'sayı', determiner: 'sıfat', article: 'sıfat', phrase: 'kalıp söz', 'prepositional phrase': 'kalıp söz', proverb: 'kalıp söz', particle: 'zarf', contraction: 'kısaltma', abbreviation: 'kısaltma', initialism: 'kısaltma', acronym: 'kısaltma' };
 const SON = new Set(['obsolete', 'archaic', 'rare', 'dated', 'historical', 'nonstandard', 'dialectal', 'offensive', 'slur', 'derogatory', 'vulgar', 'pronunciation-spelling', 'misspelling']);
 /* tanımın başındaki "(transitive, informal)": dil bilgisi olanlar atılır, kullanım yeri kalır */
 const BILGI = /^(?:in)?transitive$|^ambitransitive$|^ditransitive$|^(?:un)?countable$|^(?:not |usually |chiefly |often )?(?:un)?(?:count|compar)able$|^uncountable|^attributive$|^copulative$|^reflexive$|^stative$|^ergative$|^auxiliary/;
@@ -160,7 +171,7 @@ export function ingilizceOku(metin: string): Ingilizce | null {
 		for (const s of dizi(alan(g, 'senses'))) ekle(s, '', false);
 		if (a.some((q) => !q.son)) es.push(...etiketler(alan(g, 'synonyms')));
 		if (!a.length) continue;
-		const tur = ATUR[ham] ?? ham, ad = JSON.stringify([tur, ses, cekim]), v = bol.get(ad) ?? { b: { tur, ses, cekim, anlamlar: [] }, kok: [] };
+		/* tanınmayan tür (symbol, suffix…) İngilizce basılmaz, boş kalır */ const tur = ATUR[ham] ?? '', ad = JSON.stringify([tur, ses, cekim]), v = bol.get(ad) ?? { b: { tur, ses, cekim, anlamlar: [] }, kok: [] };
 		v.kok.push(a); bol.set(ad, v);
 	}
 	/* Kökü ayrı eş yazımlılar (bank: kurum, kıyı) birer anlamla öne gelir; yalnız bir alana özgü olanın (golf, curling) sırası değişmez, sona kalır */
