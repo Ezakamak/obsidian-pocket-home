@@ -208,14 +208,19 @@ export class Kopru {
 	kaynak(ad: string, url: string, ac: boolean): void { const a = this.s.ayar; a.haber = [...a.haber.filter((h) => h.url !== url), ...(ac ? [{ ad, url }] : [])]; this.s.ayarDegisti(); }
 	/** Aranıp bulunan durak; hatları seçmek için durur. */
 	durakHat: (Durak & { sehir: Sehir; kod: string }) | null = null;
-	private arama = 0;
-	/** Süren aramanın sonucu artık istenmiyor: şehir değişti ya da yeni arama başladı. */
-	durakBirak(): void { this.arama++; }
-	/** Kayıtlı durak, hatlar ve şehir yalnız durak bulununca değişir. null: arama yarıda bırakıldı. */
-	async durakAra(kod: string, sehir: Sehir): Promise<'var' | 'yok' | 'hata' | null> {
-		const n = ++this.arama, b = await this.s.hizmet.durakBilgi(sehir, kod);
-		if (n !== this.arama) return null;
+	/** Kayıtlı durağın hatlarını listelemek için okur, ayarı değiştirmez. null: bu arada durak değişti. */
+	async durakYukle(): Promise<'var' | 'yok' | 'hata' | null> {
+		const { durak: kod, sehir } = this.s.ayar.otobus, b = await this.s.hizmet.durakBilgi(sehir, kod), o = this.s.ayar.otobus;
+		if (o.durak !== kod || o.sehir !== sehir) return null;
 		if (!b || b === 'hata') return b ?? 'yok';
+		this.durakHat = { sehir, kod, ...b };
+		return 'var';
+	}
+	durakBirak(): void { this.s.hizmet.durakBirak(); }
+	/** Kullanıcının araması. Kayıtlı durak, hatlar ve şehir yalnız durak bulununca değişir. null: arama yarıda bırakıldı. */
+	async durakAra(kod: string, sehir: Sehir): Promise<'var' | 'yok' | 'hata' | null> {
+		const b = await this.s.hizmet.durakAra(sehir, kod);
+		if (!b || b === 'yok' || b === 'hata') return b;
 		this.durakHat = { sehir, kod, ...b };
 		const o = this.s.ayar.otobus;
 		if (o.durak !== kod || o.sehir !== sehir) { Object.assign(o, { sehir, durak: kod, hatlar: b.hatlar.slice(0, 3).map((h) => h.kod) }); this.s.ayarDegisti(); }

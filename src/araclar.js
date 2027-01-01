@@ -51,14 +51,22 @@ const mtr=metronom({x,D,V,A,after,val,bar,sesCal,sesHazir});
 /* ---------------------------------------------------------------- bağlantı */
 const gnl=gunluk(x);Object.assign(V,gnl.gorunum);Object.assign(A,gnl.eylem);Object.assign(F,gnl.form);A.ared=()=>{S.ared=S.ared?0:1;paint()};
 A.hky=()=>{S.hky=S.hky?0:1;paint()};A.hks=q=>{const [ad,url]=q.split('\n');S.hky=1;x.N.kaynak(ad,url,!x.N.kaynaklar().some(k=>k.url===url));paint()};F.rss=()=>{let u;try{u=new URL((D.fm.rs||'').trim())}catch{u=null}if(!u||u.protocol!=='https:')return toast(_t('https ile başlayan bir adres yaz'));D.fm.rs='';x.N.kaynak(u.hostname.replace(/^www\./,''),u.href,true);S.hky=1;paint()};
-/* otobüs durağı. S.bsh: numaranın aranacağı şehir, boşsa kayıtlı olan; S.dar: aramanın hâli (ara, yok, hata). Kayıtlı durak ancak yenisi bulununca değişir */
-const durakAra=(n,s)=>{S.dar='ara';x.N.durakAra(n,s).then(o=>{if(!o)return;S.dar=o==='var'?'':o;if(o==='var'){delete D.fm.du;S.bsh='';S.bhs=null}paint()})},durakHat=()=>{const v=x.v(),h=x.N.durakHat;S.dar='';if(v.durak&&!(h?.kod===v.durak&&h.sehir===v.sehir))durakAra(v.durak,v.sehir)};
-A.bde=()=>{S.bde=S.bde?0:1;S.bsh='';S.bhs=null;x.N.durakBirak();if(S.bde)durakHat();paint()};A.bsh=s=>{S.bsh=s;S.dar='';x.N.durakBirak();if(s===x.v().sehir)durakHat();paint()};F.durak=()=>{const n=(D.fm.du||'').trim();if(!/^\d{3,7}$/.test(n))return toast(_t('Durak numarasını yaz'));S.bde=1;S.bsh=S.bsh||x.N.otobusSehri();durakAra(n,S.bsh);paint()};A.hat=k=>{x.N.hat(k);paint()};
+/* otobüs durağı. S.bsh: numaranın aranacağı şehir, boşsa kayıtlı olan; S.bdu: kutuya yazılan numara, şehri gibi yalnız bu oturumda durur; S.dar: '' | ara: kullanıcının araması sürüyor | yuk: kayıtlı durağın hatları geliyor | yok | hata. Kayıtlı durak ancak yenisi bulununca değişir.
+   dis: son işin sırası, daha eskisinin yanıtı atılır */
+let dis=0;const durakSifir=()=>{dis++;S.bsh=S.dar='';S.bhs=null;delete S.bdu},
+/* ekran açılınca kendiliğinden: yazılan numaraya dokunmaz */
+durakYukle=()=>{const v=x.v(),h=x.N.durakHat,n=++dis;S.dar='';if(!v.durak||h?.kod===v.durak&&h.sehir===v.sehir)return;S.dar='yuk';x.N.durakYukle().then(o=>{if(n!==dis)return;S.dar=o==='var'||!o?'':o;x.durakCiz()})},
+/* "Bitti"ye basmak ya da ekrandan çıkmak gönderilmiş aramayı durdurmaz; sonucu o ekranda görülmeyecekse bildirim söyler */
+durakAra=(no,s)=>{const n=++dis;S.dar='ara';x.N.durakAra(no,s).then(o=>{if(n!==dis)return;S.dar=o==='var'||!o?'':o;if(o==='var'){S.bsh='';S.bhs=null;if(S.bdu?.trim()===no)delete S.bdu}else if(o&&(!S.bde||x.bolum()!=='bus'))toast(o==='yok'?_t('Durak bulunamadı'):_t('Servise ulaşılamadı'));if(!S.bde)durakSifir();x.durakCiz()})};
+A.bde=()=>{S.bde=S.bde?0:1;if(S.dar==='ara')S.bhs=null;else{durakSifir();if(S.bde)durakYukle()}paint()};
+/* şehir değişince süren arama bırakılır, yazılan numara kalır */
+A.bsh=s=>{if(s===(S.bsh||x.N.otobusSehri()))return;if(S.dar==='ara')x.N.durakBirak();S.bsh=s;if(s===x.v().sehir)durakYukle();else{dis++;S.dar=''}paint()};
+F.durak=()=>{const v=x.v(),s=S.bsh||x.N.otobusSehri(),n=(S.bdu??(s===v.sehir?v.durak:'')).trim();if(!/^\d{3,7}$/.test(n))return toast(_t('Durak numarasını yaz'));S.bde=1;S.bsh=s;S.bdu=n;durakAra(n,s);paint()};A.hat=k=>{x.N.hat(k);paint()};
 A.sac=()=>{S.sac=S.sac?0:1;paint()};F.sehir=()=>{const q=(D.fm.sh||'').trim();if(q)x.N.yerAra(q).then(n=>{paint();if(n<1)toast(n<0?_t('Servise ulaşılamadı'):_t('Şehir bulunamadı'))})};A.ysec=i=>{D.fm.sh='';S.sac=0;x.N.yerSec(+i);paint()};
 const sat=satranc({x,D,V,A,val,after,inp,go2,bar}),akr=akort({x,D,V,A,val,after});
-return {view:V,val,after,sozluk:szl,liste:lst.LS,tick(){mtr.tik();sat.tick()},sat,kapat(){mtr.dur();sat.kapat();akr.kapat();szl.kapat()},
+return {view:V,val,after,sozluk:szl,liste:lst.LS,tick(){mtr.tik();sat.tick()},sat,kapat(){dis++;mtr.dur();sat.kapat();akr.kapat();szl.kapat()},
  act(t,a){A[t]?.(a);x.N.aracVeri(D)},
  submit(id){F[id]?.();x.N.aracVeri(D)},
- input(e){if('cv' in e.dataset){D.cv.s[D.cv.t][+e.dataset.cv]=e.value;x.N.aracVeri(D);paint();return true}if(sat.input(e)){x.N.aracVeri(D);return true}const k=e.dataset.fm;if(k){if(k[0]!=='@')D.fm[k]=e.value;else{const n=k.slice(1);if(n==='sz')D.sz=e.value;else if(n==='cv')D.cv.n=e.value;else if(n==='qr')D.qr=e.value;else if(n.startsWith('sk'))D.sk[+n.slice(2)][0]=e.value;Q[n]?.()}}else if('bpmr' in e.dataset)mtr.hiz(e.value);else return false;x.N.aracVeri(D);return true},
+ input(e){if('cv' in e.dataset){D.cv.s[D.cv.t][+e.dataset.cv]=e.value;x.N.aracVeri(D);paint();return true}if(sat.input(e)){x.N.aracVeri(D);return true}const k=e.dataset.fm;if(k==='@du'){S.bdu=e.value;return true}if(k){if(k[0]!=='@')D.fm[k]=e.value;else{const n=k.slice(1);if(n==='sz')D.sz=e.value;else if(n==='cv')D.cv.n=e.value;else if(n==='qr')D.qr=e.value;else if(n.startsWith('sk'))D.sk[+n.slice(2)][0]=e.value;Q[n]?.()}}else if('bpmr' in e.dataset)mtr.hiz(e.value);else return false;x.N.aracVeri(D);return true},
  leave(){lst.ayril();sat.leave();akr.leave();szl.leave();D.kq=0;delete D.fm.ly;mtr.dur()}};
 }};

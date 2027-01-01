@@ -48,9 +48,9 @@ input:not([type=range]):focus-visible,textarea:focus-visible{outline:2px solid #
 .wd.w{grid-column:1/-1}.wd.w[data-k=bus]{height:196px}.wd.w[data-k=mac]{height:136px}.wd.w[data-k=ali],.wd.w[data-k=ruh],.wd.w[data-k=kls]{height:116px}
 .wd>button.go{position:absolute;inset:0;border-radius:inherit;overflow:hidden;padding:15px 16px;display:flex;flex-direction:column}.wd:active{scale:.975}
 .wd strong{font-size:38px;line-height:1;letter-spacing:-.045em;font-weight:600;margin-bottom:3px;white-space:nowrap}.wd strong.m{font-size:25px;line-height:1.08;letter-spacing:-.03em;white-space:normal}.wd em{font-style:normal;font-weight:650;position:relative;z-index:1}.wd span{position:relative;z-index:1}
-/* otobüs kartında hattın adı: geniş kartta tek satır, küçükte en çok iki; çizimin üstüne taşmaz */
-.wd .oto-h{max-width:100%;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.wd.w .oto-h{-webkit-line-clamp:1}
-.wd .o{position:absolute;filter:drop-shadow(0 10px 10px #1a143a59)}
+/* otobüs kartında hattın adı geniş kartta tek satır, küçükte en çok iki. Yatay ekranda kart genişler, resim aynı boyda kalır: üstündeki yazıya değmez */
+.wd .oto-h{max-width:100%;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.wd.w .oto-h{-webkit-line-clamp:1}.wd .oto-c{margin-top:8px;max-width:max(29% - 4px,100% - 262px);text-wrap:balance}
+.wd .o{position:absolute;filter:drop-shadow(0 10px 10px #1a143a59)}.wd .oto-r{right:-4px;bottom:4px;width:min(71%,264px)}.wd .oto-r.ks{right:-24px;bottom:2px;width:min(104%,182px)}.wd .oto-r.uz{right:-18px;bottom:2px;width:min(80%,140px)}
 .wd .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.wd .cap{position:relative;z-index:1;margin-top:auto;font-weight:650;text-shadow:0 1px 8px #000a}.wd .cap b{display:block;font-size:20px;letter-spacing:-.02em}
 .wd .act{position:absolute;z-index:2;right:14px;bottom:14px;min-height:44px;padding:0 17px;border-radius:22px;background:#fff;color:#28304a;font-weight:650}
 .cap-s{position:absolute;left:0;right:0;top:-5px;height:17px;width:100%;fill:#fff;opacity:0;transform:scaleY(0);transform-origin:50% 90%;transition:transform 2.500s .6s ease-out,opacity .6s;pointer-events:none;z-index:3;filter:drop-shadow(0 2px 2px #20305038)}.c[data-w=kar] .cap-s{opacity:.96;transform:none}

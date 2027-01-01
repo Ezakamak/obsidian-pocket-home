@@ -124,7 +124,7 @@ export const istanbulHatlar = (metin: string): Hat[] | null => { const h = alan(
 /* ---- Şehre göre ---- */
 /** tam: kaynak yalnız tam dakika verir. hepsi: durağın bütün hatlarını veren tek istek; yoksa hat başına sorulur. */
 export const KAYNAK: Record<Sehir, { durak(d: string): string; hatlar(d: string): string; durakOku(m: string, d: string): DurakYeri; hatlarOku(m: string): Hat[] | null; tam: boolean; hepsi: { url(d: string): string; oku(m: string, simdi: number): Panolar | null } | null }> = {
-	ankara: { durak: durakUrl, hatlar: hatlarUrl, durakOku: egoDurak, hatlarOku: (m) => hatlar(m) ?? [], tam: false, hepsi: null },
+	ankara: { durak: durakUrl, hatlar: hatlarUrl, durakOku: egoDurak, hatlarOku: hatlar, tam: false, hepsi: null },
 	izmir: { durak: izmirDurakUrl, hatlar: izmirHatlarUrl, durakOku: izmirDurak, hatlarOku: izmirHatlar, tam: false, hepsi: { url: izmirUrl, oku: izmirOku } },
 	istanbul: { durak: istanbulDurakUrl, hatlar: istanbulHatlarUrl, durakOku: istanbulDurak, hatlarOku: istanbulHatlar, tam: true, hepsi: { url: istanbulUrl, oku: istanbulOku } },
 };

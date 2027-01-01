@@ -85,19 +85,28 @@ export class Hizmet {
 		const r = this.oku(ad, ag.aralik(v < Infinity ? v : 0, n, 0), 3 * DK, async () => h.oku(await this.al(h.url(d)), Date.now()));
 		return { ...r, deger: r.deger && (r.deger.get(hat) ?? { ad: '', araclar: [], tarife: '' }) };
 	}
-	/** Durağın adı ve hatları seyrek değişir: ayar değişip önbellek boşalınca yeniden sorulmaz. */
-	private duraklar = new Map<string, { zaman: number; d: ag.Durak }>();
+	/** Durağın adı ve hatları seyrek değişir: ayar değişip önbellek boşalınca yeniden sorulmaz. Hattı olmayan yanıt yalnız bir dakika, hata ve bulunamayan numara hiç tutulmaz; süren istek ikinci kez gönderilmez. */
+	private duraklar = new Map<string, { son: number; is: Promise<ag.Durak | null | 'hata'> }>();
 	/** null: bu numarada durak yok. 'hata': servise ulaşılamadı ya da yanıtı okunamadı. */
-	async durakBilgi(sehir: ag.Sehir, kod: string): Promise<ag.Durak | null | 'hata'> {
-		const k = ag.KAYNAK[sehir], ad = `${sehir}/${kod}`, e = this.duraklar.get(ad);
-		if (e && Date.now() - e.zaman < 6 * 60 * DK) return e.d;
+	durakBilgi(sehir: ag.Sehir, kod: string): Promise<ag.Durak | null | 'hata'> {
+		const ad = `${sehir}/${kod}`, e = this.duraklar.get(ad);
+		if (e && Date.now() < e.son) return e.is;
+		const y = { son: Infinity, is: this.durakSor(sehir, kod) };
+		this.duraklar.set(ad, y);
+		return y.is.then((d) => { y.son = d && d !== 'hata' ? Date.now() + (d.hatlar.length ? 6 * 60 : 1) * DK : 0; return d; });
+	}
+	private arama = 0;
+	/** Süren durak aramasının sonucu artık istenmiyor. */
+	durakBirak(): void { this.arama++; }
+	/** Kullanıcının başlattığı arama: durak ekranında ya da ayarlarda, yalnız sonuncusu geçerlidir. null: yerine yenisi başladı ya da bırakıldı. */
+	async durakAra(sehir: ag.Sehir, kod: string): Promise<ag.Durak | 'yok' | 'hata' | null> { const n = ++this.arama, d = await this.durakBilgi(sehir, kod); return n === this.arama ? d ?? 'yok' : null; }
+	private async durakSor(sehir: ag.Sehir, kod: string): Promise<ag.Durak | null | 'hata'> {
+		const k = ag.KAYNAK[sehir];
 		try {
 			const [a, b] = await Promise.all([this.al(k.durak(kod)), this.al(k.hatlar(kod))]), y = k.durakOku(a, kod), hatlar = y && y !== 'hata' ? k.hatlarOku(b) : [];
 			if (!y || y === 'hata') return y;
 			if (!hatlar) return 'hata';
-			const d = { ...y, hatlar };
-			this.duraklar.set(ad, { zaman: Date.now(), d });
-			return d;
+			return { ...y, hatlar };
 		} catch { return 'hata'; }
 	}
 	kur(): Sonuc<ag.Kur & { altin: number | null }> {

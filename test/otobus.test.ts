@@ -25,7 +25,8 @@ test('üç şehirde durak bulunur, olmayan numara ile okunamayan yanıt ayrılı
 	eq.equal(a.KAYNAK.ankara.durakOku('{"table":[],"status":"FALSE"}', '1'), 'hata'); eq.equal(a.KAYNAK.izmir.durakOku('{"Kod":1,"Mesaj":"Hata","Data":[]}', '1'), 'hata');
 	eq.deepEqual(hat('izmir', '10108')?.map((h) => h.kod), ['23', '80', '671', '680']);
 	eq.deepEqual(hat('istanbul', '220602'), [{ kod: '14M', ad: 'Yeni İskele - Çınaraltı' }, { kod: '15KÇ', ad: 'Üçevler Camii Önü / Bağ - İncirli İlkokulu' }, { kod: '34AS', ad: 'Söğütlü - Avcı' }, { kod: '121A', ad: 'Beykent - Ortaköy' }]);
-	for (const b of BOZUK) { eq.equal(a.istanbulHatlar(b), null, b); eq.equal(a.izmirHatlar(b), null, b); }
+	for (const b of BOZUK) for (const s of a.SEHIRLER) eq.equal(a.KAYNAK[s].hatlarOku(b), null, s + b);
+	eq.equal(a.KAYNAK.ankara.hatlarOku('{"table":[],"status":"FALSE"}'), null); eq.deepEqual(a.KAYNAK.ankara.hatlarOku('{"table":[],"message":"","status":"TRUE"}'), []);
 });
 test('İstanbul: aramada numarası tutmayan ve eksik sonuç', () => {
 	const ara = (l: unknown[], d = '11'): a.DurakYeri => a.istanbulDurak(JSON.stringify({ list: l }), d);

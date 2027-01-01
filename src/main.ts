@@ -251,17 +251,21 @@ class AyarSekmesi extends PluginSettingTab {
 			] },
 
 			{ type: 'group', heading: _t('Otobüs'), items: [
-				{ name: _t('Durağın şehri'), render: (s) => { s.addDropdown((d) => { for (const k of SEHIRLER) d.addOption(k, { ankara: 'Ankara', izmir: _t('İzmir'), istanbul: _t('İstanbul') }[k]); d.setValue(sehir).onChange((k) => { sehir = k as Sehir; }); }); } },
+				{ name: _t('Durağın şehri'), render: (s) => { s.addDropdown((d) => { for (const k of SEHIRLER) d.addOption(k, { ankara: 'Ankara', izmir: _t('İzmir'), istanbul: _t('İstanbul') }[k]); d.setValue(sehir).onChange((k) => { sehir = k as Sehir; p.hizmet.durakBirak(); }); }); } },
 				{ name: _t('Durak numarası'), desc: _t('Durağın tabelasında yazan numara. Yalnız durak ve hat numarası, seçtiğin şehrin otobüs servisine gider.'), render: (s) => {
 					const alt = altYer(s), yazi = (text: string): HTMLElement => { const e = alt.yeni(); e.createEl('p', { text }); return e; };
 					let kod = a.otobus.durak;
 					s.addText((t) => t.setPlaceholder('10001').setValue(kod).onChange((v) => { kod = v.trim(); }));
 					s.addButton((b) => b.setButtonText(_t('Bul')).onClick(async () => {
-						alt.sil();
-						if (!/^\d{3,7}$/.test(kod)) { if (!kod) { a.otobus.durak = ''; a.otobus.hatlar = []; p.ayarDegisti(); } else yazi(_t('Durak numarası yalnız rakamdan oluşur.')); return; }
-						const y = sehir, d = await p.hizmet.durakBilgi(y, kod);
-						if (!d || d === 'hata') { yazi(d ? _t('Servise ulaşılamadı') : _t('Durak bulunamadı')); return; }
-						if (a.otobus.durak !== kod || a.otobus.sehir !== y) { Object.assign(a.otobus, { sehir: y, durak: kod, hatlar: [] }); p.ayarDegisti(); }
+						/* yanıt gelene kadar kutu ve şehir değişebilir: aranan numara neyse o kaydedilir, eski aramanın sonucu geçersizdir */
+						const no = kod, y = sehir;
+						p.hizmet.durakBirak(); alt.sil();
+						if (!/^\d{3,7}$/.test(no)) { if (!no) { a.otobus.durak = ''; a.otobus.hatlar = []; p.ayarDegisti(); } else yazi(_t('Durak numarası yalnız rakamdan oluşur.')); return; }
+						const bekle = yazi(_t('Aranıyor')), d = await p.hizmet.durakAra(y, no);
+						bekle.remove();
+						if (!d) return;
+						if (d === 'hata' || d === 'yok') { yazi(d === 'hata' ? _t('Servise ulaşılamadı') : _t('Durak bulunamadı')); return; }
+						if (a.otobus.durak !== no || a.otobus.sehir !== y) { Object.assign(a.otobus, { sehir: y, durak: no, hatlar: [] }); p.ayarDegisti(); }
 						const hat = yazi(_t('{0} durağı. Takip etmek istediğin hatları aç.', d.ad));
 						for (const h of d.hatlar) new Setting(hat).setName(h.kod).setDesc(h.ad).addToggle((t) => t.setValue(a.otobus.hatlar.includes(h.kod)).onChange((v) => { a.otobus.hatlar = v ? [...a.otobus.hatlar, h.kod] : a.otobus.hatlar.filter((x) => x !== h.kod); if (v && !a.araclar.includes('bus')) a.araclar.push('bus'); bitti(); }));
 					}));
