@@ -177,4 +177,4 @@ export async function dunyaMaclari(al: Al, simdi = new Date()): Promise<Mac[] | 
 }
 
 /* ---- Sözlük: TDK ---- */
-export { sozlukUrl, sozlukOku, sozlukGunOku, sozlukAdaylari, sozlukAnahtar, SOZLUK_GUN_URL, type Madde, type SozlukGun } from './sozluk.ts';
+export { sozlukUrl, sozlukOku, sozlukMu, sozlukGunOku, sozlukAdaylari, sozlukAnahtar, SOZLUK_GUN_URL, type Madde, type SozlukGun } from './sozluk.ts';

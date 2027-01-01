@@ -17,10 +17,11 @@ Projeye yeni başlayan (insan ya da yapay zekâ) için kısa harita. Kullanıcı
 | `src/akort.js`, `src/veri/akortlar.ts`, `src/veri/pitch.ts` | Akort cihazı: ekran ve mikrofon, düzenler ve nota hesabı, ses çözücü (başkasının MIT kodu, değiştirilmez) |
 | `src/canli/` | Canlı bilgi kartları: namaz, eczane, akaryakıt, Formula 1, sinema, ücretsiz oyunlar. Sözleşme `index.js` başında, kaynak notları `OKU.md`'de, ayrıştırma `src/veri/<ad>.ts`'de |
 | `src/arac/` | Araç ekranları: `sozluk`, `kart` (tekrar ve QR), `ritim` (metronom), `hesap` (hesap makinesi ve çevirici), `gunluk` (alışkanlık ve harcama), `liste` (liste ve skor), `gok` (hareketli arka plan). Her biri `<ad>.js`, `.css`, `.en.ts`; hesabı `src/veri/` altında ve Obsidian'a bağlı değil. `araclar.js` onları tek satırla bağlar |
+| `src/veri/ingilizce.txt`, `ingilizce.ts` | Sözlüğün çevrimdışı İngilizce-Türkçe listesi ve onu okuyan kod; aynı dosya FreeDictionaryAPI.com yanıtını da ayrıştırır |
 | `src/depo.ts` | Canlı kartların cihazda duran son yanıtları. Kasaya ve `data.json`'a girmez, kart kaldırılınca silinir |
 | `src/ayrikla.ts` | Hızlı ekle: gün, saat, tutar ayıklama (Türkçe ve İngilizce) |
 | `src/resim`, `src/satranc` | Resim ve 3D model. Motorla (npm `stockfish`) birlikte `main.js` içine gömülür |
-| `betik/` | Tatil, lig, Formula 1 ve namaz yeri verisini, zar resimlerini (`zar_resim.mjs`), `betik/manzara` fotoğrafları yeniden üretir (Poly Haven kaynakları ayrıca indirilir) |
+| `betik/` | Tatil, lig, Formula 1, namaz yeri ve İngilizce-Türkçe kelime (`ingilizce.py`) verisini, zar resimlerini (`zar_resim.mjs`), `betik/manzara` fotoğrafları yeniden üretir (Poly Haven kaynakları ayrıca indirilir) |
 
 ## Komutlar
 ```
@@ -74,6 +75,11 @@ Kodda ses üretilmez (osilatör, gürültü yok): sentez ses kullanıcıya çıt
 - Tekrar kaydı `D.kd[soru] = {b,d,t,s}`; anahtar notta yazdığı gibi ham sorudur. Wi-Fi alanları `data-qrf` ile dinlenir: `data-fm` yapılırsa parola `data.json`'a yazılır.
 - QR resmi tuvalden değil sayıdan üretilir (iOS tuval okumasına gürültü katabilir).
 - Sözlük: arama küçük harf ister; bulunamayınca 200 koduyla `{"error"}` döner; `►` başka maddeye göndermedir. Ses kayıtlarını TDK dışarıya kapatmış, aşılmaz.
+- Sözlüğün İngilizcesi: Türkçe karşılıklar paketteki listeden hemen ve bağlantısız çıkar; yalnız tanımlar, söyleyiş ve eş anlamlılar FreeDictionaryAPI.com'dan gelir (bilinmeyen sözcükte 200 ve boş `entries`; büyük harfi ayırır, bu yüzden listedeki yazılışla sorulur). Kaynağı sayfada adıyla ve Wiktionary bağlantısıyla göstermek kullanım şartıdır, kaldırılmaz. Liste derlemede sıkıştırılır (`kelimeler` modülü, yaklaşık 870 KB), ilk aramada açılır; ana ekran kartı açtırmaz.
+- Liste `betik/ingilizce.py` ile üretilir (girdileri başında yazar). İngilizceden Türkçeye sıra kaynağın sırasıdır; ters yönün puanı eklenmez, seyrek sözcük (ulu, avrat) wordfreq sıklığıyla geriler. Türü kaynakta yanlış olanı (`work` altında çalışmak, yalnız fiil yazılan `phone`) `turler` düzeltir. TDK'de de wordfreq'te de olmayan karşılık, bilineni varken atılır. Kaynaktaki düşük puanlı çiftler çoğunlukla yanlıştır, atılır.
+- Yanlış bir karşılık görülürse `RET`, sırası kötüyse `ONCE`, kümesi kötüyse `TUR_ONCE`, kaba sözler `KABA`: dosya elle düzeltilmez, betik yeniden koşulur. Kaynakta olmayan çift eklenmez (large için büyük kaynakta yoktur). Betik değişince en sık 3000 İngilizce ve 1700 Türkçe sözcüğün ilk karşılığı gözle okunur.
+- Büyük harf ayrı maddedir: Turkey ile turkey ayrı açılır, ayrı sorulur, ayrı saklanır. Listede olmayan sözcük yazıldığı gibi, yoksa küçük harfle sorulur. Şapkasız yazılış (dükkan) şapkalısını da bulur.
+- `D.szs` geçmişi iki dilde ortaktır: İngilizce kaydın üçüncü alanı `'en'`, dördüncüsü türüdür; iki alanlı eski kayıt Türkçedir. `D.szd` son seçilen dildir.
 - Çevirici eğrisi `N.kartOku` ile `doviz/USD-TRY` adıyla günde bir kez alınır; ters yön aynı kaydı kullanır.
 - Alışkanlık ve harcama geçmişi `kopru.eskiIste()` ile ilk çizimde okunur; tarihi değişmeyen not yeniden açılmaz.
 - Listede silinen satır `kopru.listeGeri` ile eski sırasına döner.
@@ -102,8 +108,8 @@ Kaynak metin Türkçedir ve anahtarın kendisidir: `_t('{0} kart var', n)`. İng
 ## Açık işler
 - Son yayın 0.7.2. Topluluk dizininde yayında: community.obsidian.md/plugins/pocket-home. BRAT artık gerekmez.
 - iPhone'da doğrulanan: akort cihazı (keman), satranç botu, maçların gelmesi. Doğrulanacak: yeni sesler (kayıtlar kulakla dinlenmedi, ölçümle seçildi), haber görselleri, takım logoları, yüz renkleri, dosya listesi kısayolu, uyumlu tema, Album Gallery vitrinindeki düğmenin mağaza sayfasını açması.
-- Telefonda doğrulanacak: hareketli arka planın akıcılığı ve ısınma, kaydırarak silme, skorda yukarı aşağı kaydırma, tekrar kartında yana kaydırma, QR paylaşma, eğride parmakla gezinme, işaretlemede titreşim, sözlükte serif yazı.
-- `main.js` yaklaşık 13,5 MB (resim, model, motor). Açılış yavaşsa önce resimler küçültülür.
+- Telefonda doğrulanacak: hareketli arka planın akıcılığı ve ısınma, kaydırarak silme, skorda yukarı aşağı kaydırma, tekrar kartında yana kaydırma, QR paylaşma, eğride parmakla gezinme, işaretlemede titreşim, sözlükte serif yazı, İngilizce listenin ilk aramada açılma süresi.
+- `main.js` yaklaşık 14,7 MB (resim, model, motor, kelime listesi). Açılış yavaşsa önce resimler küçültülür.
 
 ## Canlı bilgi kartları
 İsteğe bağlıdır; araç eklenmeden, yer isteyen kartta yer seçilmeden hiçbir istek gitmez. Yeni kart: `src/canli/<ad>.{js,css,en.ts}`, `src/veri/<ad>.ts`, `test/<ad>.test.ts`, `test/veri/<ad>.js`, `test/tarayici/<ad>.cjs`; `index.js` ve `en.ts`'e bir satır, README'deki "What it sends" tablosuna kaynağı.

@@ -14,7 +14,7 @@ const T=()=>({
 analiz:[_t('Satranç'),_t('Analiz, bot, 3B masa ve satranç saati'),'satranc',0,'oyun'],
 liste:[_t('Listeler'),_t('Alışveriş, film, ne istersen'),'liste',0,'gun'],
 doviz:[_t('Çevirici'),_t('Para, uzunluk, ağırlık, sıcaklık'),'doviz',0,'hesap'],
-sozluk:[_t('Sözlük'),_t('Türkçe kelime anlamları'),'sozluk',0,'hesap'],
+sozluk:[_t('Sözlük'),_t('Türkçe ve İngilizce kelimeler'),'sozluk',0,'hesap'],
 kart:[_t('Tekrar kartları'),_t('Notlarındaki soru :: cevap satırları'),'kart',0,'gun'],
 skor:[_t('Skor'),_t('Oyuncu ekle, dokunarak say'),'skor',0,'oyun'],
 akort:[_t('Akort'),_t('Bağlama, gitar, ukulele, keman'),'akort',0,'hesap'],

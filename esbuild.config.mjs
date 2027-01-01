@@ -15,6 +15,9 @@ export const resimler = { name: 'resimler', setup(b) {
 	/* ad -> [sıkıştırılmış mı, base64]. Satranç motoru npm paketinden olduğu gibi alınır (stockfish, GPL-3.0). */
 	const MO = new URL('./node_modules/stockfish/bin/', import.meta.url), motor = ['stockfish-19-lite-single.js', 'stockfish-19-lite-single.wasm'];
 	b.onLoad({ filter: /.*/, namespace: 'satranc' }, () => ({ loader: 'json', contents: JSON.stringify(Object.fromEntries([...readdirSync(S).map((f) => [f, S]), ...motor.map((f) => [f, MO])].map(([f, k]) => { const d = readFileSync(new URL(f, k)), g = !/\.(webp|mp3)$/.test(f); return [f, [g ? 1 : 0, (g ? gzipSync(d, { level: 9 }) : d).toString('base64')]]; }))) }));
+	/* İngilizce-Türkçe kelime listesi: sıkıştırılmış, base64. İlk aramada açılır (hizmet.ts kelimeler) */
+	b.onResolve({ filter: /^kelimeler$/ }, () => ({ path: 'kelimeler', namespace: 'kelime' }));
+	b.onLoad({ filter: /.*/, namespace: 'kelime' }, () => ({ loader: 'json', contents: JSON.stringify(gzipSync(readFileSync(new URL('./src/veri/ingilizce.txt', import.meta.url)), { level: 9 }).toString('base64')) }));
 	b.onLoad({ filter: /.*/, namespace: 'resim' }, () => ({ loader: 'json', contents: JSON.stringify(Object.fromEntries(readdirSync(D).filter((f) => f.endsWith('.webp')).map((f) => [f.slice(0, -5), readFileSync(new URL(f, D)).toString('base64')]))) }));
 } };
 if (process.argv[1] === new URL(import.meta.url).pathname) {

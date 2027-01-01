@@ -260,6 +260,10 @@ export class Kopru {
 	sozluk(k: string): ReturnType<Hizmet['sozluk']> { return this.s.hizmet.sozluk(k); }
 	sozlukVar(k: string): ReturnType<Hizmet['sozlukVar']> { return this.s.hizmet.sozlukVar(k); }
 	sozlukYakin(k: string): ReturnType<Hizmet['sozlukYakin']> { return this.s.hizmet.sozlukYakin(k); }
+	kelimeler(): ReturnType<Hizmet['kelimeler']> { return this.s.hizmet.kelimeler(); }
+	kelimelerVar(): ReturnType<Hizmet['kelimelerVar']> { return this.s.hizmet.kelimelerVar(); }
+	ingilizce(k: string): ReturnType<Hizmet['ingilizce']> { return this.s.hizmet.ingilizce(k); }
+	ingilizceVar(k: string): ReturnType<Hizmet['ingilizceVar']> { return this.s.hizmet.ingilizceVar(k); }
 	sozlukGun(iste: boolean): ReturnType<Hizmet['sozlukGun']> { return this.s.hizmet.sozlukGun(iste); }
 	yerlesim(l: Ayar['yerlesim']): void { this.s.ayar.yerlesim = l.map((x) => [x[0], x[1]]); this.s.kaydet(this); }
 	araclar(l: string[]): void { for (const k of this.s.ayar.araclar) if (!l.includes(k)) this.s.hizmet.unut(k + '/'); this.s.ayar.araclar = [...l]; this.s.kaydet(this); void this.topla(); }

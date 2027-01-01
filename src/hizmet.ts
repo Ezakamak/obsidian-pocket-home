@@ -1,6 +1,8 @@
 import { requestUrl } from 'obsidian';
+import kelimeler from 'kelimeler';
 import { _t } from './dil.ts';
 import * as ag from './veri/ag.ts';
+import * as ing from './veri/ingilizce.ts';
 import type { Ayar } from './ayar.ts';
 import type { Depo } from './depo.ts';
 
@@ -91,27 +93,47 @@ export class Hizmet {
 	}
 	maclar(lig: string, canli: boolean): Sonuc<ag.Mac[]> { return this.oku(`mac/${lig}/${new Date().toDateString()}`, canli ? 30000 : 15 * DK, 24 * 60 * DK, () => ag.ligMaclari((u) => this.al(u), lig)); }
 	dunyaMaclari(): Sonuc<ag.Mac[]> { return this.oku(`mac/all/${new Date().toDateString()}`, 60000, 60 * DK, () => ag.dunyaMaclari((u) => this.al(u))); }
-	/* sözlük: bakılan son maddeler cihazda durur (sozluk/son); geri dönünce ve bağlantı yokken yeniden sorulmaz */
-	private szSon(): [ad: string, l: ag.Madde[], zaman: number][] {
-		let e = this.k.get('sozluk/son');
-		if (!e) { const d = this.depo?.oku<unknown>('sozluk/son', 1)?.deger; e = { zaman: 0, deger: Array.isArray(d) ? d : [], hata: 0, is: null, son: 0, neden: '' }; this.k.set('sozluk/son', e); }
-		return e.deger as [string, ag.Madde[], number][];
+	/* sözlük: bakılan son maddeler cihazda durur (sozluk/son Türkçe, sozluk/en İngilizce); geri dönünce ve bağlantı yokken yeniden sorulmaz */
+	private szSon<T>(ad: 'sozluk/son' | 'sozluk/en'): [ad: string, d: T, zaman: number][] {
+		let e = this.k.get(ad);
+		if (!e) { const d = this.depo?.oku<unknown>(ad, 1)?.deger, mi = ad === 'sozluk/en' ? ing.ingilizceMi : ag.sozlukMu; e = { zaman: 0, deger: Array.isArray(d) ? d.filter((q) => Array.isArray(q) && typeof q[0] === 'string' && mi(q[1])) : [], hata: 0, is: null, son: 0, neden: '' }; this.k.set(ad, e); }
+		return e.deger as [string, T, number][];
 	}
-	sozlukVar(k: string): ag.Madde[] | null { const a = ag.sozlukAnahtar(k); return this.szSon().find((q) => q[0] === a)?.[1] ?? null; }
-	/** null: sözlükte yok. */
-	async sozluk(k: string): Promise<ag.Madde[] | null | 'hata'> {
-		const a = ag.sozlukAnahtar(k), l = this.szSon(), v = l.find((q) => q[0] === a);
+	/** Saklananı verir, yoksa ya da bir aydan eskiyse sorar. sor: undefined → ulaşılamadı, null → sözlükte yok. */
+	private async szSor<T>(ad: 'sozluk/son' | 'sozluk/en', a: string, sor: () => Promise<T | null | undefined>): Promise<T | null | 'hata'> {
+		const l = this.szSon<T>(ad), v = l.find((q) => q[0] === a);
 		if (v && Date.now() - v[2] < 30 * 24 * 60 * DK) return v[1];
-		let r: ag.Madde[] | null = null;
-		try { r = ag.sozlukOku(await this.al(ag.sozlukUrl(k))); } catch { /* bağlantı yok: eldeki gösterilir */ }
-		if (!r) return v?.[1] ?? 'hata';
-		if (!r.length) return null;
-		if (v) l.splice(l.indexOf(v), 1);
+		const r = await sor().catch(() => undefined); /* bağlantı yok: eldeki gösterilir */
+		if (r === undefined) return v?.[1] ?? 'hata';
+		if (r === null) return null;
+		const o = l.findIndex((q) => q[0] === a);
+		if (o >= 0) l.splice(o, 1);
 		l.unshift([a, r, Date.now()]);
 		let t = 0;
 		l.splice(0, l.length, ...l.filter((q, i) => !i || (i < 20 && (t += JSON.stringify(q).length) < 150000)));
-		this.depo?.yaz('sozluk/son', 1, Date.now(), 90 * 24 * 60 * DK, l);
+		this.depo?.yaz(ad, 1, Date.now(), 90 * 24 * 60 * DK, l);
 		return r;
+	}
+	sozlukVar(k: string): ag.Madde[] | null { const a = ag.sozlukAnahtar(k); return this.szSon<ag.Madde[]>('sozluk/son').find((q) => q[0] === a)?.[1] ?? null; }
+	/** null: sözlükte yok. */
+	sozluk(k: string): Promise<ag.Madde[] | null | 'hata'> { return this.szSor('sozluk/son', ag.sozlukAnahtar(k), async () => { const r = ag.sozlukOku(await this.al(ag.sozlukUrl(k))); return r ? (r.length ? r : null) : undefined; }); }
+	/* İngilizce-Türkçe liste eklentinin içindedir: istek gitmez, ilk gerektiğinde açılır */
+	private kel: ing.Kelimeler | null = null;
+	private kelIs: Promise<ing.Kelimeler | null> | null = null;
+	kelimelerVar(): ing.Kelimeler | null { return this.kel; }
+	/** null: cihaz açamadı; sonraki çağrıda yeniden denenir. */
+	kelimeler(): Promise<ing.Kelimeler | null> {
+		return (this.kelIs ??= (async () => {
+			try { this.kel = new ing.Kelimeler(await new Response(new Blob([Uint8Array.from(atob(kelimeler), (c) => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).text()); } catch (e) { console.error('Pocket Home', e); this.kelIs = null; }
+			return this.kel;
+		})());
+	}
+	ingilizceVar(k: string): ing.Ingilizce | null { const a = ing.ingYazim(k); return this.szSon<ing.Ingilizce>('sozluk/en').find((q) => q[0] === a)?.[1] ?? null; }
+	/** İngilizce tanımlar. Kaynak büyük harfi ayırır (Turkey, turkey): önce verildiği gibi sorulur, yoksa küçük harflisi. null: sözlükte yok. */
+	async ingilizce(k: string): Promise<ing.Ingilizce | null | 'hata'> {
+		const sor = (a: string): Promise<ing.Ingilizce | null | 'hata'> => this.szSor('sozluk/en', a, async () => { const r = ing.ingilizceOku(await this.al(ing.ingilizceUrl(a))); return r ? (r.bolum.length || r.kok.length || r.yazim.length ? r : null) : undefined; });
+		const a = ing.ingYazim(k), b = ing.ingKucuk(k), r = await sor(a);
+		return a !== b && (r === null || (r === 'hata' && this.ingilizceVar(b))) ? sor(b) : r;
 	}
 	/** Bulunamayan yazılışa yakın biçimlerden sözlükte gerçekten olanlar. En çok 5 istek; yalnız kullanıcının araması boş dönünce. */
 	async sozlukYakin(k: string): Promise<ag.Madde[]> { return (await Promise.all(ag.sozlukAdaylari(k).map((q) => this.al(ag.sozlukUrl(q)).then((m) => ag.sozlukOku(m)?.[0]).catch(() => undefined)))).filter((m) => m !== undefined).slice(0, 3); }
