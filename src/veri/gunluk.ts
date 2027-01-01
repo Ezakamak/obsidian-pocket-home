@@ -15,12 +15,15 @@ export function uygun(metin: string, b: Basliklar): Basliklar {
 	return s;
 }
 
-export interface Gorev { satir: number; ham: string; bitti: boolean; saat: string; metin: string }
 export interface Harcama { satir: number; ham: string; ad: string; tutar: number }
 export interface Aliskanlik { satir: number; ham: string; bitti: boolean; ad: string }
-export interface Gun { gorevler: Gorev[]; harcamalar: Harcama[]; aliskanliklar: Aliskanlik[] }
+/** kutular: bütün onay kutuları, işareti ne olursa olsun; planda bunlar çözülür (gorev.ts). tarihli: alışkanlık ya da harcama başlığında, görevse ancak kendi tarihinde görünür. */
+export interface Gun { kutular: { satir: number; ham: string; tarihli?: true }[]; harcamalar: Harcama[]; aliskanliklar: Aliskanlik[] }
 
-const GOREV = /^(\s*[-*+] \[)(.)(\] )(?:(\d{1,2}:\d{2})\s+)?(.+?)\s*$/;
+const ALISKANLIK = /^\s*[-*+] \[(.)\] (.+?)\s*$/;
+const KUTU = /^[\s>]*(?:[-*+]|\d+[.)])\s+\[.\]\s+\S/u;
+/** İçinde tarih olabilecek satır. */
+export const GUNLU = /\d{4}-\d{2}-\d{2}/;
 const HARCAMA = /^\s*[-*+] (.+?):\s*(\d[\d.,]*)\s*(?:TL|₺|[A-Z]{3}|[$€£])?\s*$/;
 
 /** "1.250,50", "1250.5" ve "1,250.50" aynı sayıya çıkar. */
@@ -56,20 +59,19 @@ export function* gez(metin: string): Generator<{ i: number; s: string; baslik: s
 }
 
 export function oku(metin: string, b: Basliklar): Gun {
-	const gun: Gun = { gorevler: [], harcamalar: [], aliskanliklar: [] };
+	const gun: Gun = { kutular: [], harcamalar: [], aliskanliklar: [] };
 	for (const { i, s, baslik, duzey } of gez(metin)) {
 		if (duzey < 0) continue;
+		if ((baslik === b.harcama || baslik === b.aliskanlik) && GUNLU.test(s) && KUTU.test(s)) gun.kutular.push({ satir: i, ham: s, tarihli: true });
 		if (baslik === b.harcama) {
 			const m = HARCAMA.exec(s), t = m ? sayi(m[2]!) : NaN;
 			if (m && Number.isFinite(t)) gun.harcamalar.push({ satir: i, ham: s, ad: m[1]!, tutar: t });
 			continue;
 		}
-		const m = GOREV.exec(s);
-		if (!m) continue;
-		const bitti = m[2] === 'x' || m[2] === 'X';
-		if (baslik === b.aliskanlik) gun.aliskanliklar.push({ satir: i, ham: s, bitti, ad: (m[4] ? m[4] + ' ' : '') + m[5]! });
-		/* Başka başlıklardaki görevler de sayılır; iptal edilen [-] gibi özel işaretler sayılmaz. */
-		else if (bitti || m[2] === ' ') gun.gorevler.push({ satir: i, ham: s, bitti, saat: (m[4] ?? '').padStart(m[4] ? 5 : 0, '0'), metin: m[5]! });
+		/* Başka başlıklardaki görevler de sayılır. */
+		if (baslik !== b.aliskanlik) { if (KUTU.test(s)) gun.kutular.push({ satir: i, ham: s }); continue; }
+		const m = ALISKANLIK.exec(s);
+		if (m) gun.aliskanliklar.push({ satir: i, ham: s, bitti: m[1] === 'x' || m[1] === 'X', ad: m[2]!.replace(/^(\d{1,2}:\d{2})\s+/, '$1 ') });
 	}
 	return gun;
 }
@@ -100,7 +102,7 @@ export function ekle(metin: string, baslik: string, satir: string): string {
 }
 
 /** Satır arada değiştiyse aynı metni arar; bulamazsa null döner, yanlış satıra yazılmaz. */
-function bul(l: string[], satir: number, ham: string): number {
+export function bul(l: string[], satir: number, ham: string): number {
 	const ayni = (s?: string): boolean => (s ?? '').replace(/\r$/, '') === ham;
 	if (ayni(l[satir])) return satir;
 	const hepsi = l.map((s, i) => (ayni(s) ? i : -1)).filter((i) => i >= 0);

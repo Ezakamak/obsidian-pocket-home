@@ -9,6 +9,7 @@ Projeye yeni başlayan (insan ya da yapay zekâ) için kısa harita. Kullanıcı
 | `src/kopru.ts` | Arayüz ile Obsidian arasındaki tek kapı: okuma, yazma, ayar |
 | `src/kasa.ts`, `src/veri/*.ts` | Günlük not okuma/yazma ve ağ okuyucuları. `veri/` Obsidian'a bağlı değildir, `npm test` bunları sınar |
 | `src/komut.ts`, `src/templater.ts`, `src/veri/`: `gunluk_ayar`, `kartoku`, `dosya`, `kuyruk`, `komut` | Öbür eklentilerle uyum: kısayollar, şablon sırası, günlük not ayarı, tekrar kartları, dosya türü ve özeti (aşağıda "Öbür eklentiler") |
+| `src/dizin.ts`, `src/veri/gorev.ts`, `src/veri/gorev_not.ts` | Kasadaki tarihli görevlerin dizini; satır çözücü; TaskNotes ve Full Calendar notları. Öbür eklentilerin ayarına yalnız `dizin.ts` bakar |
 | `src/hizmet.ts` | İstekler: önbellek, sıra, bir kez hemen yeniden deneme, hata olunca seyrekleşme |
 | `src/ekran.js`, `src/stil.css` | Arayüzün kendisi |
 | `src/araclar.js` | Araç kataloğu ve bağlantılar: her araç `T` kaydı + `V` görünüm + `A` eylem |
@@ -38,6 +39,9 @@ node test/tarayici/sozluk.cjs   # araç ekranları: sozluk, kart, ritim, hesap, 
 node test/tarayici/otobus.cjs   # otobüs: üç şehirde durak, hat, canlı liste, kart, kopuk bağlantı
 node test/tarayici/komut.cjs    # kısayollar: seçme, çalıştırma, sıralama, geri alma, kapalı eklenti
 node test/tarayici/uyum_not.cjs # Periodic Notes, Templater yazma sırası, Spaced Repetition, son notlarda çizim/pano/tuval/tablo
+node test/tarayici/gorev.cjs    # kasadaki görevler: plan, ay, geciken, işaretleme, öbür eklentilerin taklitleri
+node test/tarayici/gorev_zor.cjs # aynısının zor hâlleri: çift dokunma, geri alma, tekrarlanan iş, beklenmedik Tasks yanıtı
+node test/tarayici/gorev_hiz.cjs # 5000 not, 20.000 görev: açılış, dizin, en uzun iş
 node test/tarayici/kartlar.cjs  # altı kartın ana ekrandaki yazıları beş genişlikte: üst üste binme, taşma, kırpılma. Kart biçimi değişince koşulur
 node test/tarayici/goz.cjs 21 0 ana arac:analiz yatay:arac:skor   # gözle bakmak için resim çizer: test/cikti/g0.png…
 ```
@@ -108,6 +112,25 @@ Hiçbiri gerekli değildir. Nesneleri `app.plugins.plugins[id]` ile alınır (`e
 - Eklenti masaüstünde ayrı pencerede açılabilir: `.js` dosyalarında `document` yazılmaz, `c.ownerDocument` kullanılır (`activeDocument` o an başka pencere olabilir). Görünüm pencere değiştirince `yerles()` ekranı baştan kurar.
 - Ayar satırları `AyarSekmesi.satirlar()` içinde bir kez yazılır: Obsidian 1.13 ve sonrası `getSettingDefinitions()` ile kendisi çizer ve aramada gösterir, eskisinde `display()` çizer. Yenilemek için `tazele()` çağrılır. 1.13 çizimi gerçek uygulamada görülmedi, yalnız taklitte denendi.
 
+## Kasadaki görevler
+Plan, ay noktaları ve ana kart tek listeyi kullanır: `Kopru.islerKur()`. Liste okunan günlük notlardan (`Gun.kutular`) ve `Dizin`den gelir; okunan günlük notun satırları dizinden ayrıca alınmaz. Yalnız ekranda görünebilecek günler (bu hafta, açık ay) ve gecikenler çıkarılır.
+- Dizin Tasks eklentisinin yolunu izler: `metadataCache` onay kutusu var demedikçe not okunmaz, satırın yeri de oradan alınır (kod bloğu orada yoktur). Tarama ilk çizimden sonra, onar onar. `changed` olayı metni de verir, okuma gerekmez. Yazdıktan sonra önbellek eskidir: o not yazılan metinden çözülür.
+- Gün: planlanan, son gün ve hatırlatma ayrı ayrı; başlangıç yalnız tek başınaysa. Günlük nottaki satırın kendi tarihi varsa notun gününde değil o gündedir. Kanban'ın tarihi son gün sayılır. Geciken, son güne (yoksa planlanan güne) bakar; yalnız hatırlatması geçen görev geciken değildir.
+- Tarih metin olarak taşınır, `Date`'e çevrilip geri yazılmaz: saat dilimiyle kayar. Olmayan gün (31 Şubat) tarih sayılmaz, işareti metinde kalır.
+- "3.50 TL" saat değildir: noktalı saat yalnız aralıkta (9.30-10.15) sayılır. Aralığın arkasında birim varsa ("3.50-4.20 TL", `MIKTAR`) ya da iki ucu da gün.ay okunuyorsa ("12.05-14.05 izin") yazı olduğu gibi kalır.
+- Yazıdan yalnız işaret olduğu kesin olan silinir: 🆔 ⛔ 🏁 ve öncelik emojisi satırın sonundaysa (Tasks da yalnız orada okur), kimlik ayrıca Tasks açıksa ya da satırda başka görev işareti varsa. Vurgu işaretleri yalnız sözcük kenarında.
+- Alışkanlık ve harcama başlığındaki onay kutusu ancak tarihi varsa görevdir (`Gun.kutular`, `tarihli`); günlük not okunsa da dizinden gelse de aynı.
+- İşaretleme: Tasks açıksa `apiV1.executeToggleTaskDoneCommand`. Dönen metin iki satır ya da boş olabilir. Ara durumu olan düzende istenen hâle gelene kadar yeniden çağrılır. Yineleme varsa ve dönen metinde ikinci satır yoksa yazılmaz, not açılır: sonraki tarih kaybolur; `🏁 delete` taşıyanda ise Tasks yalnız sonraki satırı döndürür, o yazılır. Tasks yalnız tanıdığı satırda çağrılır (`tasksGorur`): imden sonra sekme olan satıra ikinci bir kutu ekliyor. Dönen satırlardan birinin yazısı görevinkinden başkaysa ya da `🏁 delete` yokken boş metin gelirse yanıt alınmaz, olağan işaret konur. Aynı nedenle Reminder'ın ayraç içindeki 🔁 işareti, TaskNotes'un yinelenen notu ve genel süzgece uymayan yinelenen satır da yalnız açılır.
+- Tasks ayarını dışarı vermez; `loadData()` ile kendi dosyasından okunur, en çok on saniyede bir ve her işaretlemeden önce. Ayar okunamazsa son bilinen kalır. Genel süzgeç günlük notlarda aranmaz.
+- Full Calendar yalnız kendi klasörlerindeki notları gösterir, biz de öyle (`calendarSources`, türü `local`): yoksa `date` alanı olan her not etkinlik sanılır. Tam günlük etkinlikte `endDate`, yinelenende `endRecur` bitişten sonraki gündür. RRULE'un sık kullanılan bölümü çözülür, ötekilerde yalnız başlangıç günü gösterilir.
+- Aynı iş bir kez (`tekle`, kopru.ts): TaskNotes notunun içindeki satır ya da yalnız o nota giden `[[bağlantı]]`, yazısı notun başlığı ya da adıyla aynıysa notun göründüğü gün yazılmaz. Bağlantı dosya adıyla değil çözülen yolla karşılaştırılır. Başka yazılı satır ayrı iştir, etkinlik notundaki satır hep gösterilir, not bittiyse açık satır saklanmaz: iki kez görünmek, hiç görünmemekten iyidir.
+- İşareti geri almak bu oturumda önceki hâli bire bir getirir ([/], `in-progress`; `geriSatir`, `geriNot`). Yeniden koymak ancak bir dakika içinde: sonradan bitirilen iş bugünün tarihini alır.
+- Yazılan iş liste yenilenene kadar ikinci dokunuşu almaz (`Kopru.yazilan`). Ayrıca yerindeki satırın yalnız işareti değişmişse `degistir` eş metinli başka satıra gitmez.
+- Geciken listesi elli elli açılır: 2400 satır bir kerede çizilince yavaş işlemcide 3 saniye donuyordu.
+- Düğmenin numarası (`data-done`) işin kendisine bağlıdır, sırasına değil: liste arkada yenilenince ekrandaki düğme başka işi işaretlemez.
+- Eklentilerin biçimi kaynak kodlarından okundu (Tasks 8.8, TaskNotes 5.3, Kanban 2.0, Reminder 1.11, Full Calendar), gerçek eklentilerle birlikte denenmedi.
+- Ölçüm (`gorev_hiz.cjs`, işlemci 4 kat yavaş): 5000 not ve 20.000 görevde açılış değişmedi, dizin 5 saniyede kuruldu, ekranı en çok 0,1 saniye bekletti; geciken listesini açmak 0,16 saniye.
+
 ## Otobüs
 Ayrıştırma `src/veri/otobus.ts`; şehre göre adresler ve okuyucular `KAYNAK` tablosunda, yeni şehir oraya eklenir. Ayar `otobus.sehir` (`ankara`, `izmir`, `istanbul`); alan yoksa Ankara'dır. Durak ekranındaki şehir düğmesi yalnız numaranın nerede aranacağını seçer, kayıtlı şehir, durak ve hatlar durak bulununca birlikte değişir. Yazılan numara şehriyle birlikte yalnız oturumda durur, `data.json`'a girmez. Gönderilen aramayı "Bitti" durdurmaz, şehir değiştirmek durdurur; ekranda ve ayarlarda yalnız son arama geçerlidir (`hizmet.durakAra`). Yanıt gelirken kutuya yazılıyorsa yalnız altındaki bölüm yenilenir (`durakCiz`).
 - Ankara (EGO) ve İstanbul (İETT'nin kendi sitesi, iett.istanbul) belgesizdir, yazılı izin de yasak da yok; biçim haber verilmeden değişebilir. İzmir belediyenin belgeli açık veri servisidir, CC BY 4.0: atıf satırı ve lisans bağlantısı kaldırılmaz.
@@ -132,9 +155,9 @@ Dizinin denetimi `eslint-plugin-obsidianmd` ile yapılır, her yeni sürüm yeni
 Kaynak metin Türkçedir ve anahtarın kendisidir: `_t('{0} kart var', n)`. İngilizcesi `src/en.ts`'de, kurallar `src/dil.ts` başında. `test/dil.test.ts` eksik çeviriyi, `tasma.cjs` İngilizce ekranda kalan Türkçeyi yakalar. Modül düzeyinde `_t` çağrılmaz, dil o sırada seçilmemiştir.
 
 ## Açık işler
-- Son yayın 0.8.1. Topluluk dizininde yayında: community.obsidian.md/plugins/pocket-home. BRAT artık gerekmez.
+- Son yayın 0.9.0. Topluluk dizininde yayında: community.obsidian.md/plugins/pocket-home. BRAT artık gerekmez.
 - iPhone'da doğrulanan: akort cihazı (keman), satranç botu, maçların gelmesi. Doğrulanacak: yeni sesler (kayıtlar kulakla dinlenmedi, ölçümle seçildi), haber görselleri, takım logoları, yüz renkleri, dosya listesi kısayolu, uyumlu tema, Album Gallery vitrinindeki düğmenin mağaza sayfasını açması.
-- Telefonda doğrulanacak: İzmir ve İstanbul otobüsü (canlı yanıtlar bilgisayardan doğrulandı), İngilizce listenin ilk aramada açılma süresi, hareketli arka planın akıcılığı ve ısınma, kaydırarak silme, skorda yukarı aşağı kaydırma, tekrar kartında yana kaydırma, QR paylaşma, eğride parmakla gezinme, işaretlemede titreşim, sözlükte serif yazı.
+- Telefonda doğrulanacak: gerçek Tasks, Kanban, TaskNotes, Templater ve Excalidraw ile uyum (yalnız taklitlerle denendi), İzmir ve İstanbul otobüsü (canlı yanıtlar bilgisayardan doğrulandı), İngilizce listenin ilk aramada açılma süresi, hareketli arka planın akıcılığı ve ısınma, kaydırarak silme, skorda yukarı aşağı kaydırma, tekrar kartında yana kaydırma, QR paylaşma, eğride parmakla gezinme, işaretlemede titreşim, sözlükte serif yazı.
 - Gerçek eklentilerle denenmedi, yalnız taklitleriyle: Templater yazma sırası, Periodic Notes 1.0 denemesi, Spaced Repetition ayraçları, Excalidraw'ın ve Kanban'ın son sürümlerinin dosya biçimi, kısayoldan açılan pencerelerin telefonda öne gelmesi.
 - `main.js` yaklaşık 14,8 MB (resim, model, motor, kelime listesi). Açılış yavaşsa önce resimler küçültülür.
 

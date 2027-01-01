@@ -6,9 +6,9 @@ import { type GunlukAyar, gunlukAyar } from './veri/gunluk_ayar.ts';
 import { alan } from './veri/json.ts';
 import { AYRAC, type Ayrac, type SoruCevap, ayracOku, kartlar } from './veri/kartoku.ts';
 
-interface An { format(f: string): string; add(n: number, b: string): An }
-const moment = m_ as unknown as (d?: Date) => An;
-const BOS: Gun = { gorevler: [], harcamalar: [], aliskanliklar: [] };
+interface An { format(f: string): string; add(n: number, b: string): An; isValid(): boolean; toDate(): Date }
+const moment = m_ as unknown as (d?: Date | string, f?: string, kesin?: boolean) => An;
+const BOS: Gun = { kutular: [], harcamalar: [], aliskanliklar: [] };
 const nefes = (): Promise<void> => new Promise((ok) => { window.setTimeout(ok, 0); });
 /** Kasaya dokunan tek yer. Günlük notun yeri Periodic Notes'un, o yoksa Obsidian'ın kendi "Günlük notlar" ayarından alınır (veri/gunluk_ayar.ts). */
 export class Kasa {
@@ -28,6 +28,15 @@ export class Kasa {
 		const a = this.ayar(), ad = moment(gun).format(a.bicim);
 		return normalizePath(`${a.klasor ? a.klasor + '/' : ''}${/\.md$/i.test(ad) ? ad : ad + '.md'}`);
 	}
+	/** Günlük notların tarih biçimi. */
+	bicim(): string { return this.ayar().bicim; }
+	/** Yol bir günlük notunsa günü (YYYY-MM-DD), değilse ''. */
+	gunu(yol: string): string {
+		const { klasor, bicim } = this.ayar(), k = klasor ? normalizePath(klasor) + '/' : '', m = yol.startsWith(k) && yol.endsWith('.md') ? moment(yol.slice(k.length, /\.md$/i.test(bicim) ? undefined : -3), bicim, true) : null;
+		return m?.isValid() && this.yol(m.toDate()) === yol ? m.format('YYYY-MM-DD') : '';
+	}
+	/** Günlük not şablonunun yolu, yoksa ''. */
+	sablon(): string { const s = this.ayar().sablon; return s ? normalizePath(s.endsWith('.md') ? s : s + '.md') : ''; }
 	/** Metni değişmeyen not yeniden çözülmez, aynı nesne döner. eski: geçmiş günler için; tarihi değişmeyen dosya hiç açılmaz. */
 	async gun(gun: Date, eski = false): Promise<Gun> {
 		const f = this.app.vault.getFileByPath(this.yol(gun));
@@ -58,12 +67,12 @@ export class Kasa {
 	private async olustur(gun: Date, yol: string): Promise<TFile> {
 		await this.klasor(yol);
 		const a = this.ayar(), s = a.sablon, t = s ? (this.app.vault.getFileByPath(normalizePath(s.endsWith('.md') ? s : s + '.md')) ?? this.app.metadataCache.getFirstLinkpathDest(s, '')) : null;
-		const metin = t ? this.sablon(await this.app.vault.cachedRead(t), gun, yol, a) : '', f = await this.app.vault.create(yol, metin);
+		const metin = t ? this.sablonYaz(await this.app.vault.cachedRead(t), gun, yol, a) : '', f = await this.app.vault.create(yol, metin);
 		await this.templater.yeni(f, metin, !!t);
 		return f;
 	}
 	/** Çekirdek şablon değişkenleri: date, time, title; Periodic Notes'un ekledikleri: yesterday, tomorrow ve {{date+1d:YYYY}} gibi kaydırma. */
-	private sablon(m: string, gun: Date, yol: string, a: GunlukAyar): string {
+	private sablonYaz(m: string, gun: Date, yol: string, a: GunlukAyar): string {
 		const n = new Date(), an = new Date(gun.getFullYear(), gun.getMonth(), gun.getDate(), n.getHours(), n.getMinutes(), n.getSeconds());
 		return m.replace(/{{\s*(date|time|title|yesterday|tomorrow)\s*(?:([+-]\d+)([yqmwdhs]))?\s*(?::([^}]+))?}}/gi, (_, k: string, s?: string, b?: string, f?: string) => {
 			k = k.toLowerCase();
@@ -112,6 +121,8 @@ export class Kasa {
 		this.aliSira = p.catch(() => {});
 		return p;
 	}
+	/** Notun özelliklerini değiştirir; yalnız is'in dokunduğu alanlar yazılır. */
+	async ozellik(yol: string, is: (f: Record<string, unknown>) => void): Promise<void> { const f = this.app.vault.getFileByPath(yol); if (f) await this.app.fileManager.processFrontMatter(f, is); }
 	async ruhHali(gun: Date, n: number): Promise<void> {
 		await this.app.fileManager.processFrontMatter(await this.dosya(gun), (f: Record<string, unknown>) => { f.mood = n; });
 	}

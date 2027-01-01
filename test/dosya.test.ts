@@ -1,6 +1,7 @@
 import test from 'node:test';
 import eq from 'node:assert/strict';
 import { dosyaOzeti, gorunur, onizlemeler, sutunlar, temizAd, turu } from '../src/veri/dosya.ts';
+import { gorevCoz } from '../src/veri/gorev.ts';
 import { TR, ekle, isaretle, listeOku, listeyeEkle, oku } from '../src/veri/gunluk.ts';
 
 const CIZIM = '---\n\nexcalidraw-plugin: parsed\ntags: [excalidraw]\n\n---\n==⚠  Switch to EXCALIDRAW VIEW in the MORE OPTIONS menu of this document. ⚠== You can decompress Drawing data\n\n# Excalidraw Data\n\n## Text Elements\nBahçe ^tKXq7dLb\n\nSalon ^abcdefgh\n\n## Element Links\nx: [[y]]\n\n%%\n## Drawing\n```compressed-json\nN4KAkARALgngDgUwgLg\n```\n%%';
@@ -49,7 +50,7 @@ test('yazma: satır çizimin ve pano ayarının önüne girer, onların metni de
 });
 test('okuma: görev, harcama ve liste çizim verisine, ayara ve arşive bakmaz', () => {
 	const c = CIZIM.replace('Salon ^', '- [ ] sahte\n## Harcama\n- Sahte: 50 TL\nSalon ^').replace('\n# Excalidraw Data', '- [ ] gerçek\n\n# Excalidraw Data'), g = oku(c, TR);
-	eq.deepEqual(g.gorevler.map((x) => x.metin), ['gerçek']); eq.equal(g.harcamalar.length, 0);
+	eq.deepEqual(g.kutular.map((x) => gorevCoz(x.ham)!.metin), ['gerçek']); eq.equal(g.harcamalar.length, 0);
 	eq.deepEqual(listeOku(PANO).map((q) => q.t), ['Ana sayfa', 'alt iş', 'Logo', 'Sunucu']);
 	const q = listeOku(PANO)[0]!; eq.equal(isaretle(PANO, q, true), PANO.replace('- [ ] Ana sayfa', '- [x] Ana sayfa'));
 });

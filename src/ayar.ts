@@ -11,6 +11,8 @@ export interface Ayar {
 	gelenKutusu: string; dersNotlari: string; hataKlasoru: string; listeKlasoru: string; albumKoku: string; butce: number;
 	/** Takvimde öne çıkan ülkeler; null: henüz seçilmedi, cihazın bölgesi kullanılır. */
 	ulkeler: string[] | null; uluslararasi: boolean; cubukGizle: boolean; hareketli: boolean;
+	/** Planda kasanın tarihli görevleri, gecikenler ve virgülle ayrılmış atlanacak klasörler. */
+	gorevKasa: boolean; gorevGec: boolean; gorevAtla: string;
 	/** Tekrar kutuları: kart sorusu -> { kutu, sonraki gün }. */
 	kartlar: Record<string, { k: number; g: string }>;
 	/** Kısayollar: ana ekrandan çalışan komutlar, kullanıcının sırasıyla. */
@@ -21,6 +23,7 @@ export interface Ayar {
 export const VARSAYILAN: Ayar = {
 	surum: 2, dil: 'oto', acilista: false, konum: null, birim: 'TL', aliskanliklar: [], araclar: ['liste', 'zaman', 'zar'], yerlesim: [['hava', 'w'], ['is', 'w'], ['liste', 's'], ['zaman', 's'], ['kls', 'w'], ['haber', 'w'], ['not', 's'], ['yb', 's']],
 	otobus: { sehir: 'ankara', durak: '', hatlar: [], yurume: 5 }, ligler: [], haber: [], gelenKutusu: '', dersNotlari: '', hataKlasoru: '', listeKlasoru: 'Listeler', albumKoku: 'Albümler', butce: 0, ulkeler: null, uluslararasi: true, cubukGizle: false, hareketli: true, kartlar: {}, komutlar: [], veri: {},
+	gorevKasa: true, gorevGec: true, gorevAtla: '',
 };
 const ESKI: Record<string, string[]> = { birim: ['doviz'], abone: ['liste'], fiyat: ['liste'], dinle: ['liste'], tally: ['skor'], satranc: ['analiz'], krono: ['zaman'], say: ['zaman'], pomo: ['zaman'], sinav: [], ders: [], hata: [], nefes: [], cark: [], ortak: [] };
 const nesne = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -46,6 +49,8 @@ export function ayarOku(ham: unknown): Ayar {
 	o.cubukGizle = h.cubukGizle === true;
 	o.uluslararasi = h.uluslararasi !== false;
 	o.hareketli = h.hareketli !== false;
+	o.gorevKasa = h.gorevKasa !== false; o.gorevGec = h.gorevGec !== false;
+	if (typeof h.gorevAtla === 'string') o.gorevAtla = h.gorevAtla;
 	if (Array.isArray(h.ulkeler)) o.ulkeler = [...new Set(m(h.ulkeler))].filter((x) => /^[A-Z]{2}$/.test(x));
 	if (typeof h.butce === 'number' && h.butce >= 0) o.butce = h.butce;
 	const k = h.konum;

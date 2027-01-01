@@ -6,6 +6,7 @@ import { EN_NAMAZ } from './canli/namaz.en.ts';
 import { EN_SINEMA } from './canli/sinema.en.ts';
 import { EN_YAKIT } from './canli/yakit.en.ts';
 import { EN_A_GOK } from './arac/gok.en.ts';
+import { EN_A_GOREV } from './arac/gorev.en.ts';
 import { EN_A_GUNLUK } from './arac/gunluk.en.ts';
 import { EN_A_HESAP } from './arac/hesap.en.ts';
 import { EN_A_KART } from './arac/kart.en.ts';
@@ -14,7 +15,7 @@ import { EN_A_LISTE } from './arac/liste.en.ts';
 import { EN_A_RITIM } from './arac/ritim.en.ts';
 import { EN_A_SOZLUK } from './arac/sozluk.en.ts';
 export const EN: Record<string, string> = {
-	...EN_A_GOK, ...EN_A_GUNLUK, ...EN_A_HESAP, ...EN_A_KART, ...EN_A_KOMUT, ...EN_A_LISTE, ...EN_A_RITIM, ...EN_A_SOZLUK, ...EN_ECZANE, ...EN_EPIC, ...EN_F1, ...EN_NAMAZ, ...EN_SINEMA, ...EN_YAKIT,
+	...EN_A_GOK, ...EN_A_GOREV, ...EN_A_GUNLUK, ...EN_A_HESAP, ...EN_A_KART, ...EN_A_KOMUT, ...EN_A_LISTE, ...EN_A_RITIM, ...EN_A_SOZLUK, ...EN_ECZANE, ...EN_EPIC, ...EN_F1, ...EN_NAMAZ, ...EN_SINEMA, ...EN_YAKIT,
 	/* canlı bilgi kartlarının ortak metinleri (canli/ortak.js) */
 	'Kendiliğinden yeniden denenir': 'It will be tried again by itself', 'Canlı bilgi': 'Live info', '{0} kaldı': '{0} left', 'Konum alınamadı': 'Could not get your location', 'Şu an gösterilemiyor': 'Can\'t be shown right now', '{0} gün': '{0} day{0||s}', '{0} gün {1} sa': '{0} d {1} h', 'Yeniden dene': 'Try again', 'Bilgi şu an alınamıyor': 'No data right now', 'Bağlantı gelince kendiliğinden yenilenir': 'Updates by itself when you are back online', 'Kaynak: {0}': 'Source: {0}', 'Şu an yenilenemiyor, bilgi {0} alındı': 'Can\'t refresh right now, data from {0}', '{0} yenilendi': 'Updated {0}', '{0} m': '{0} m', '{0} km': '{0} km',
 	/* hava */

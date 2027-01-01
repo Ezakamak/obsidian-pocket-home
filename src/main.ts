@@ -2,6 +2,7 @@ import { ItemView, Notice, Plugin, PluginSettingTab, Setting, View, type App, ty
 import { type Ayar, type Dil, ayarOku, veriBirles } from './ayar.ts';
 import { type Ekran, ekran } from './ekran.js';
 import { Depo } from './depo.ts';
+import { Dizin } from './dizin.ts';
 import { Hizmet } from './hizmet.ts';
 import { Kasa } from './kasa.ts';
 import { Kopru, ulkeAdi, ulkelerim } from './kopru.ts';
@@ -40,6 +41,7 @@ class PocketHomeView extends ItemView {
 		this.e = ekran(this.kutu, this.kopru, this.p.resim());
 		this.saat = window.setInterval(() => this.yerles(), 700);
 		this.p.tabanEkle();
+		this.p.dizin.basla();
 	}
 	private kutu: HTMLElement | null = null;
 	private belge: Document | null = null;
@@ -79,6 +81,7 @@ class PocketHomeView extends ItemView {
 export default class PocketHomePlugin extends Plugin {
 	ayar!: Ayar;
 	kasa!: Kasa;
+	dizin!: Dizin;
 	hizmet!: Hizmet;
 	private adresler: Record<string, string> | null = null;
 	async onload(): Promise<void> {
@@ -89,6 +92,7 @@ export default class PocketHomePlugin extends Plugin {
 		/* ilk kurulumda klasör adları ve para birimi de dile uyar */
 		if (!ham && ingilizce()) Object.assign(this.ayar, { listeKlasoru: 'Lists', albumKoku: 'Albums', birim: 'USD' });
 		this.kasa = new Kasa(this.app, () => (ingilizce() ? EN : TR));
+		this.dizin = new Dizin(this.app, () => this.ayar, this.kasa, debounce(() => this.her((v) => v.kopru.islerDegisti()), 120));
 		this.hizmet = new Hizmet(() => this.ayar, debounce(() => this.her((v) => v.yenile()), 150), this.depo());
 		this.registerView(GORUNUM, (leaf) => new PocketHomeView(leaf, this));
 		this.addRibbonIcon('house', 'Pocket Home', () => void this.ac());
@@ -107,6 +111,7 @@ export default class PocketHomePlugin extends Plugin {
 			this.registerEvent(this.app.metadataCache.on('changed', topla));
 			/* kısayoldan açılan not öne gelince gizlediğimiz çubuk ve kaplar hemen eski hâline döner */
 			this.registerEvent(this.app.workspace.on('layout-change', () => this.her((v) => v.yerles())));
+			for (const o of this.dizin.olaylar()) this.registerEvent(o);
 			if (this.ayar.acilista) void this.ac();
 		});
 		const uyan = (): void => { this.hizmet.uyan(); this.her((v) => v.uyan()); };
@@ -123,7 +128,7 @@ export default class PocketHomePlugin extends Plugin {
 		const a = this.app as unknown as { loadLocalStorage?(k: string): unknown; saveLocalStorage?(k: string, v: string | null): void };
 		return a.loadLocalStorage && a.saveLocalStorage ? new Depo({ al: (k) => a.loadLocalStorage!(k), yaz: (k, v) => a.saveLocalStorage!(k, v) }) : null;
 	}
-	onunload(): void { for (const u of Object.values(this.adresler ?? {})) URL.revokeObjectURL(u); }
+	onunload(): void { this.dizin.dur(); for (const u of Object.values(this.adresler ?? {})) URL.revokeObjectURL(u); }
 	/** Gömülü resimler ilk açılışta bir kez açılır; her çizimde uzun metin taşınmaz. */
 	resim(): Record<string, string> {
 		return (this.adresler ??= Object.fromEntries(Object.entries(resimVeri).map(([k, b]) => [k, URL.createObjectURL(new Blob([Uint8Array.from(atob(b), (x) => x.charCodeAt(0))], { type: 'image/webp' }))])));
@@ -163,6 +168,7 @@ export default class PocketHomePlugin extends Plugin {
 		Object.assign(a, yeni, { veri: a.veri });
 		for (const k of giden) this.hizmet.unut(k + '/');
 		this.dilKur();
+		void this.dizin.yenile();
 		this.her((v) => { if (a.otobus.sehir + a.otobus.durak !== durak) v.kopru.durakDegisti(); v.tazele(); void v.kopru.topla(true); });
 	}
 	/** kim: değişikliği yapan görünüm; öbür açık görünümler ayarı yeniden okur. */
@@ -198,6 +204,8 @@ class AyarSekmesi extends PluginSettingTab {
 	private bitti = debounce(() => this.p.ayarDegisti(), 600, true);
 	private satirlar(): (Satir | Bolum)[] {
 		const { p, bitti } = this, a = p.ayar, simdi = (): void => { p.ayarDegisti(); this.tazele(); };
+		/* görev ayarı ağa çıkmaz, yalnız dizini yeniler */
+		const gorev = (): void => { p.kaydet(); void p.dizin.yenile(); }, atla = debounce(gorev, 600, true);
 		const metin = (name: string, desc: string, al: () => string, yaz: (v: string) => void, yer = ''): Satir => ({ name, desc, render: (s) => { s.addText((t) => t.setPlaceholder(yer).setValue(al()).onChange((v) => { yaz(v.trim()); bitti(); })); } });
 		const sec = ulkelerim(a);
 		/* numaranın aranacağı şehir; kayıtlı şehir durak bulununca değişir */
@@ -238,7 +246,10 @@ class AyarSekmesi extends PluginSettingTab {
 				metin(_t('Gelen kutusu klasörü'), _t('Yeni notlar buraya açılır. Boşsa kasanın köküne.'), () => a.gelenKutusu, (v) => { a.gelenKutusu = v; }, _t('Gelen kutusu')),
 			] },
 
-			{ type: 'group', heading: _t('Takvim'), items: [
+			{ type: 'group', heading: _t('Takvim ve görevler'), items: [
+				{ name: _t('Kasadaki görevleri göster'), desc: _t('Tarihi olan görev, hangi notta yazılı olursa olsun o günde görünür.'), render: (s) => { s.addToggle((t) => t.setValue(a.gorevKasa).onChange((v) => { a.gorevKasa = v; gorev(); })); } },
+				{ name: _t('Geciken görevleri göster'), desc: _t('Günü geçmiş, bitmemiş görevler bugünün altında toplanır.'), render: (s) => { s.addToggle((t) => t.setValue(a.gorevGec).onChange((v) => { a.gorevGec = v; gorev(); })); } },
+				{ name: _t('Atlanacak klasörler'), desc: _t('Virgülle ayır. Bu klasörlerdeki görevler gösterilmez. Şablon klasörleri zaten atlanır.'), render: (s) => { s.addText((t) => t.setPlaceholder(_t('Arşiv, Eski')).setValue(a.gorevAtla).onChange((v) => { a.gorevAtla = v.trim(); atla(); })); } },
 				{ name: _t('Ülkeler'), desc: _t('Bu ülkelerin tatilleri takvimde işaretlenir. Diğer ülkeler günün altında listelenir.'), render: (s) => {
 					s.addDropdown((d) => { d.addOption('', _t('Ülke ekle')); for (const [k, ad] of ULKELER.map((k) => [k, ulkeAdi(k)] as const).sort((x, y) => x[1].localeCompare(y[1], bolge()))) if (!sec.includes(k)) d.addOption(k, ad); d.onChange((k) => { if (k) { a.ulkeler = [...sec, k]; simdi(); } }); });
 				} },
