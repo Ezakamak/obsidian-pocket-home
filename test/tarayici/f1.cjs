@@ -21,11 +21,11 @@ require('./ortak.cjs')(async ({ ac, iyi }) => {
 	iyi('kaynak bağlantıları dokunulacak boyda', await p.evaluate(() => [...document.querySelectorAll('.cn-k a')].map((e) => e.getBoundingClientRect().height >= 39.5)), [true, true]);
 	await p.bas('[data-a2="sek,puan"]');
 	y = await p.yazi();
-	iyi('puan durumu', /2026 şampiyonu Robin Marlowen Northwind Racing 9 galibiyet 437 puan/.test(y) && /22 Zielonka/.test(y), true);
+	iyi('puan durumu', /2026 şampiyonu Robin Marlowen Northwind Racing 9 galibiyet 437 puan/.test(y) && /22 ZIE Zielonka/.test(y), true);
 	/* tablonun takım listesinde son öge başka; geçerli olan son yarıştaki takımdır */
-	iyi('takım son yarıştan', /2 Vossberg Northwind Racing/.test(y), true);
+	iyi('takım son yarıştan', /2 VOS Vossberg Northwind Racing/.test(y), true);
 	await p.bas('[data-a2="pn,takim"]');
-	iyi('takımlar, küsurat', /3 Apex Orbit 3 galibiyet 312,5 -423,5/.test(await p.yazi()), true);
+	iyi('takımlar, küsurat', /3 APE Apex Orbit 3 galibiyet 312,5 -423,5/.test(await p.yazi()), true);
 	await p.bas('[data-a2="sek,takvim"]');
 	iyi('takvim 2027', [await p.var_('.f1-t'), await p.var_('.f1-t.x'), /Republic of Exampleland and the Islands GP 4-6 Haziran · kesinleşmedi/.test(await p.yazi())], [8, 1, true]);
 	await p.bas('[data-a2="yil,2026"]');
@@ -139,6 +139,17 @@ require('./ortak.cjs')(async ({ ac, iyi }) => {
 	iyi('bozuk yanıt', /Sonuç şu an alınamıyor/.test(await p.yazi()), true);
 	await p.bas('[data-a2="ot,fp2"]'); await p.ilerlet(4000);
 	iyi('OpenF1 kapalı', /Kaynak, oturum sürerken kapalı/.test(await p.yazi()), true);
+	await p.close();
+
+	/* gerçek pilot kimlikleriyle: portre, amblem, harfe düşme ve fotoğraf kaynağı. Puanlar uydurmadır. */
+	const PILOT = [['antonelli', 'Antonelli', 'ANT', 'mercedes'], ['russell', 'Russell', 'RUS', 'mercedes'], ['norris', 'Norris', 'NOR', 'mclaren'], ['yeni_pilot', 'Yenipilot', 'YEN', 'ferrari'], ['hadjar', 'Hadjar', 'HAD', 'red_bull']];
+	const cevap = `(u) => { const m = /(driver|constructor)standings/i.exec(u), P = ${JSON.stringify(PILOT)}; if (!m || !/2026/.test(u)) return; const C = (k) => ({ constructorId: k, name: k }); return { MRData: { StandingsTable: { season: '2026', round: '23', StandingsLists: [{ season: '2026', round: '23', ...(m[1].toLowerCase() === 'driver' ? { DriverStandings: P.map(([driverId, familyName, code, t], i) => ({ position: String(i + 1), points: String(400 - i * 50), wins: String(5 - i), Driver: { driverId, familyName, code, givenName: 'Ad' }, Constructors: [C(t)] })) } : { ConstructorStandings: ['mercedes', 'mclaren', 'ferrari', 'red_bull'].map((t, i) => ({ position: String(i + 1), points: String(700 - i * 90), wins: '1', Constructor: C(t) })) }) }] } } }; }`;
+	p = await kart('2026-12-31T20:10:00+03:00', { cevap }); await p.git('arac:f1'); await p.ilerlet(1500); await p.bas('[data-a2="sek,puan"]'); await p.ilerlet(800);
+	const yz = () => p.evaluate(() => [...document.querySelectorAll('.f1-q .f1-yz')].map((e) => { const i = e.querySelector('img'); return i ? (i.naturalWidth > 0 ? 'resim' : 'bozuk') : e.textContent; }));
+	iyi('portreler, fotoğrafı olmayan harfle', await yz(), ['resim', 'resim', 'YEN', 'resim']);
+	iyi('şampiyonun portresi', await p.evaluate(() => document.querySelectorAll('.f1-by img').length), 1); iyi('portreli ekran düzgün', await p.duzgun(), []);
+	await p.bas('[data-a2="pn,takim"]'); await p.ilerlet(300); iyi('amblemler, serbest olmayan harfle', await yz(), ['resim', 'SF', 'RBR']); iyi('takımın iki pilotu', await p.evaluate(() => document.querySelectorAll('.f1-by img').length), 2);
+	iyi('fotoğraf kaynağı kapalı', /Yu Chu Chin/.test(await p.yazi()), false); await p.bas('.f1-fd'); iyi('fotoğraf kaynağı', /Wikimedia Commons fotoğrafları.*Antonelli: Yu Chu Chin, CC BY-SA 4\.0/.test(await p.yazi()), true); iyi('kaynak düzgün', await p.duzgun(), []);
 	await p.close();
 
 	/* ekran boyları */

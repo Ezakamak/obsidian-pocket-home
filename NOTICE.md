@@ -30,3 +30,19 @@ Pocket Home is licensed under the GNU General Public License v3.0 (see `LICENSE`
 | World Magnetic Model 2025 coefficients (WMM2025), produced by NOAA/NCEI and the British Geological Survey. This file contains U.S. Government material that is not subject to copyright protection | `src/veri/namaz_sapma.ts` | US public domain | https://www.ncei.noaa.gov/products/world-magnetic-model |
 | Game covers, names and descriptions from the Epic Games Store and images from Epic's Fab announcements, fetched at run time | not included | belong to their owners; shown under Epic's Fan Content Policy. Portions of the materials used are trademarks and/or copyrighted works of Epic Games, Inc. All rights reserved by Epic. This material is not official and is not endorsed by Epic. | https://legal.epicgames.com/epicgames/fan-art-policy |
 | Regular prices of games for which the store gives none, fetched at run time | not included | free to use with a visible link | https://www.gamerpower.com/api-read |
+
+## Formula 1 driver photographs
+
+Embedded in `main.js` from `src/resim/y_*.webp`. Changes: background removed, cropped, turned monochrome. The changed versions stay under the licence of their source.
+
+| Driver | Author | Licence | Source file on Wikimedia Commons |
+| --- | --- | --- | --- |
+| Antonelli | Yu Chu Chin | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Kimi Antonelli at the Melbourne Walk during the 2026 Australian Grand Prix (028A7923) cropped.jpg](https://commons.wikimedia.org/wiki/File:Kimi_Antonelli_at_the_Melbourne_Walk_during_the_2026_Australian_Grand_Prix_%28028A7923%29_cropped.jpg) |
+| Russell | Doris J | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [George Russell at the 2026 Mexico City Grand Prix - 2.jpg](https://commons.wikimedia.org/wiki/File:George_Russell_at_the_2026_Mexico_City_Grand_Prix_-_2.jpg) |
+| Norris | Asalover2004 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Token2049 LandoNorris 07102026.jpg](https://commons.wikimedia.org/wiki/File:Token2049_LandoNorris_07102026.jpg) |
+| Leclerc | Gabriel Hutchinson (attribution line: Gabriel Hutchinson / WikiPortraits) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Charles Leclerc at the 2026 Cannes Film Festival (cropped).jpg](https://commons.wikimedia.org/wiki/File:Charles_Leclerc_at_the_2026_Cannes_Film_Festival_%28cropped%29.jpg) |
+| Hadjar | Yu Chu Chin | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Isack Hadjar at the Melbourne Walk during the 2026 Australian Grand Prix (028A8753) cropped.jpg](https://commons.wikimedia.org/wiki/File:Isack_Hadjar_at_the_Melbourne_Walk_during_the_2026_Australian_Grand_Prix_%28028A8753%29_cropped.jpg) |
+| Lindblad | Yu Chu Chin | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Arvid Lindblad at the Red Bull Fan Zone – Crown Riverwalk, Melbourne (028A7869) (cropped).jpg](https://commons.wikimedia.org/wiki/File:Arvid_Lindblad_at_the_Red_Bull_Fan_Zone_%E2%80%93_Crown_Riverwalk%2C_Melbourne_%28028A7869%29_%28cropped%29.jpg) |
+| Colapinto | Yu Chu Chin | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Franco Colapinto at the Melbourne Walk during the 2026 Australian Grand Prix (028A8698) cropped.jpg](https://commons.wikimedia.org/wiki/File:Franco_Colapinto_at_the_Melbourne_Walk_during_the_2026_Australian_Grand_Prix_%28028A8698%29_cropped.jpg) |
+
+Team emblems in `src/resim/l_*.webp` (Mercedes, McLaren, Audi, Alpine, Haas, Cadillac) are cut from files that Wikimedia Commons lists as public domain text logos. They are trademarks of their owners and only name the team. Pocket Home is not connected with Formula 1 or any team.

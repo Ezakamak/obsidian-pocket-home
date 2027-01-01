@@ -5,6 +5,7 @@
  */
 import { _t } from '../dil.ts';
 import { KALIR, anahtarOku, gomulu, idmanOku, kazanan, kazananOku, kesin, pistBul, pistYolu, puanOku, simdi, siralamaOku, sonPuan, sonucOku, takim, takimlar, takvimOku, tazelik } from '../veri/f1.ts';
+import foto from '../veri/f1_foto.json';
 const DK = 6e4, SA = 36e5, GUN = 864e5;
 const DEPO = 'https://raw.githubusercontent.com/sportstimes/f1/main/_db/f1/', DEPO2 = 'https://cdn.jsdelivr.net/gh/sportstimes/f1@main/_db/f1/', JOL = 'https://api.jolpi.ca/ergast/f1/', OF = 'https://api.openf1.org/v1/';
 /* Jolpica kendini tanıtan istemci ister */
@@ -14,6 +15,10 @@ const OT = () => ({ fp1: [_t('Antrenman 1'), _t('Ant. 1')], fp2: [_t('Antrenman 
 const GP = () => ({ 'bahrain-grand-prix': _t('Bahreyn GP'), 'saudi-arabia-grand-prix': _t('Suudi Arabistan GP'), 'australian-grand-prix': _t('Avustralya GP'), 'japanese-grand-prix': _t('Japonya GP'), 'chinese-grand-prix': _t('Çin GP'), 'miami-grand-prix': _t('Miami GP'), 'canadian-grand-prix': _t('Kanada GP'), 'monaco-grand-prix': _t('Monako GP'), 'portuguese-grand-prix': _t('Portekiz GP'), 'british-grand-prix': _t('Britanya GP'), 'austrian-grand-prix': _t('Avusturya GP'), 'belgian-grand-prix': _t('Belçika GP'), 'hungarian-grand-prix': _t('Macaristan GP'), 'italian-grand-prix': _t('İtalya GP'), 'spanish-grand-prix': _t('İspanya GP'), 'azerbaijan-grand-prix': _t('Azerbaycan GP'), 'turkish-grand-prix': _t('Türkiye GP'), 'singapore-grand-prix': _t('Singapur GP'), 'us-grand-prix': _t('ABD GP'), 'mexican-grand-prix': _t('Meksika GP'), 'brazilian-grand-prix': _t('Brezilya GP'), 'las-vegas-grand-prix': _t('Las Vegas GP'), 'qatar-grand-prix': _t('Katar GP'), 'abu-dhabi-grand-prix': _t('Abu Dabi GP'), 'dutch-grand-prix': _t('Hollanda GP'), 'barcelona-catalunya-grand-prix': _t('Barselona-Katalonya GP'), 'emilia-romagna-grand-prix': _t('Emilia-Romagna GP'), 'bahrain-malaysia-grand-prix': _t('Bahreyn GP (Malezya)') });
 /* Türkçesi başka yazılan şehirler */
 const SEHIR = () => ({ Jeddah: _t('Cidde'), Shanghai: _t('Şanghay'), Baku: _t('Bakü'), Istanbul: _t('İstanbul|şehir'), Singapore: _t('Singapur'), Budapest: _t('Budapeşte'), Barcelona: _t('Barselona'), 'Mexico City': _t('Meksiko'), 'Sao Paulo': 'São Paulo', Portimao: 'Portimão', 'Spa-Francorchamps': 'Spa' });
+/* Serbest amblemi olmayan takımlar harfle yazılır */
+const KISA = { ferrari: 'SF', red_bull: 'RBR', rb: 'RB', aston_martin: 'AMR', williams: 'W' };
+/* antrenman sonucunda yalnız üç harfli kod gelir */
+const KOD = new Map(Object.entries(foto).map(([id, f]) => [f.k, id]));
 const OK = '<svg class="i f1-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>';
 
 export const f1 = {
@@ -91,9 +96,15 @@ export const f1 = {
 		const pistYer = (h) => { const a = pistBul(h.en, h.boy)?.ad ?? ''; return a && h.yer && a.includes(h.yer) ? a : [a, sehir(h)].filter(Boolean).join(', '); };
 
 		/* ---- parçalar ---- */
+		/** Pilotun gömülü portresi (src/resim/y_*.webp): tek ton, zemini saydam. Yoksa boş. */
+		const portre = (x) => y.R['y_' + (x.id || KOD.get(x.kod))] ?? '';
+		/** Takım renginde yuvarlak: içinde portre, fotoğrafı olmayan pilotta üç harfi. */
+		const yuz = (x) => { const u = portre(x); return `<i class="f1-yz">${u ? `<img src="${u}" alt="">` : esc(x.kod || x.soyad.slice(0, 3).toUpperCase())}</i>`; };
+		/** Takımın amblemi (src/resim/l_*.webp); serbest lisanslısı yoksa harfi. */
+		const amblem = (x, cls = 'f1-yz') => { const u = y.R['l_' + x.tk]; return `<i class="${cls} f1-am">${u ? `<img src="${u}" alt="">` : KISA[x.tk] ?? esc(takim(x).ad.slice(0, 3).toUpperCase())}</i>`; };
 		const KURSU = [1, 0, 2];
 		/** Kürsü: takım rengi, sıra, ad. */
-		const kursu = (l, z) => `<div class="f1-k ${z}">${KURSU.map((i) => { const x = l[i], t = takim(x); return `<div style="--r:${t.renk}" class="s${i + 1}"><b class="${z === 'b' ? (x.soyad.length > 13 ? 'u' : x.soyad.length > 9 ? 'o' : '') : ''}">${z === 'b' ? esc(x.soyad) : esc(x.kod)}</b>${z === 'b' ? `<small>${bitis(x)}</small>` : ''}<i>${i + 1}</i></div>`; }).join('')}</div>`;
+		const kursu = (l, z) => `<div class="f1-k ${z} ${z !== 's' && l.slice(0, 3).some(portre) ? 'f1-kf' : ''}">${KURSU.map((i) => { const x = l[i], t = takim(x); return `<div style="--r:${t.renk}" class="s${i + 1}"><b class="${z === 'b' ? (x.soyad.length > 13 ? 'u' : x.soyad.length > 9 ? 'o' : '') : ''}">${z === 'b' ? esc(x.soyad) : esc(x.kod)}</b>${z === 'b' ? `<small>${bitis(x)}</small>` : ''}${z !== 's' && portre(x) ? `<img src="${portre(x)}" alt="">` : ''}<i>${i + 1}</i></div>`; }).join('')}</div>`;
 		/** Hafta sonunun oturumları yan yana, günlere ayrılmış. */
 		const serit = (h, D) => { const g = new Map(); for (const s of h.o) { const k = y.gunKod(s.t); g.set(k, [...(g.get(k) ?? []), s]); } return `<div class="f1-g" style="grid-template-columns:${[...g.values()].map((l) => `${l.length}fr`).join(' ')}">${[...g.values()].map((l) => `<div><small>${kisaGun(l[0].t)}</small><p>${l.map((s) => `<span class="${D.n >= s.b ? 'z' : s === D.seans ? (D.asama === 'oturum' ? 'v' : 'n') : ''}"><b>${y.saat(s.t)}</b><em>${OT()[s.k][1]}</em></span>`).join('')}</p></div>`).join('')}</div>`; };
 
@@ -116,6 +127,8 @@ export const f1 = {
 
 		/* ---- ekran ---- */
 		const kaynak = (s, l) => y.kaynak(l.map((k) => ({ t: y.bag('https://f1calendar.com', 'f1calendar.com', 'f1-bg'), j: `${y.bag('https://github.com/jolpica/jolpica-f1', 'Jolpica F1', 'f1-bg')} (CC BY-NC-SA 4.0)`, o: `${y.bag('https://openf1.org', 'OpenF1', 'f1-bg')} (CC BY-NC-SA 4.0)` })[k]).join(', '), s, `${_t('Saatler telefonunun saat dilimine göredir.')} ${_t('Resmî Formula 1 uygulaması değildir.')}`);
+		/** Fotoğrafların çekenleri ve lisansları: CC BY ve CC BY-SA şartı, kaldırılmaz. */
+		const fotoKaynak = () => `<button class="f1-fd" data-t2="f1.@" data-a2="fk,${T.fk ? '' : '1'}" aria-expanded="${!!T.fk}">${_t('Fotoğrafların kaynağı')}</button>${T.fk ? `<p class="cn-k">${_t('Wikimedia Commons fotoğrafları. Arka planı silindi, kırpıldı, tek tona çevrildi; değişmiş hâlleri de aynı lisanstadır.')} ${Object.values(foto).map((f) => `${y.bag('https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(f.d), esc(f.a))}: ${esc(f.y)}, ${y.bag(f.u, esc(f.l))}`).join('. ')}. ${_t('Takım amblemleri sahiplerinin markasıdır.')}</p>` : ''}`;
 		const sayacli = (t) => `<div class="f1-c">${[...(t - Date.now() < GUN ? [] : [['G', _t('gün|sayaç')]]), ['S', _t('sa|sayaç')], ['D', _t('dk|sayaç')], ['N', _t('sn|sayaç')]].map(([b, a]) => `<div>${y.geri(t, b)}<small>${a}</small></div>`).join('')}</div>`;
 		const rozet = (h) => `<span class="f1-r">${h.iptal ? _t('İptal') : _t('{0}. yarış', h.tur)}${h.o.some((s) => s.k === 'sprint') ? ` · ${_t('Sprint')}` : ''}${h.tbc ? ` · ${_t('kesinleşmedi')}` : ''}</span>`;
 		/** Afişin üstü: solda ad ve yer, sağda pist. */
@@ -135,7 +148,7 @@ export const f1 = {
 		const zirve = (D) => {
 			const a = suruculer(D), b = puan('takim', D), x = a.deger?.l[0], t = b.deger?.l[0];
 			if (!x || !t) return '';
-			const kutu = (p, ust, ad, alt, git) => `<button class="f1-z" style="--r:${takim(p).renk}" ${y.ey('puan', git)}><small>${ust}</small><b>${esc(ad)}</b><small>${alt}</small></button>`;
+			const kutu = (p, ust, ad, alt, git) => `<button class="f1-z" style="--r:${takim(p).renk}" ${y.ey('puan', git)}>${git === 'takim' ? (y.R['l_' + p.tk] ? amblem(p, 'f1-zr') : '') : portre(p) ? `<img class="f1-zr" src="${portre(p)}" alt="">` : ''}<small>${ust}</small><b>${esc(ad)}</b><small>${alt}</small></button>`;
 			return `<h3>${a.bitti ? _t('{0} şampiyonları', a.yil) : _t('Şampiyona liderleri')}</h3><div class="f1-i">${kutu(x, _t('Sürücü|şampiyon'), x.soyad, _t('{0} puan', puanYaz(x.p)), 'surucu')}${kutu(t, _t('Takım|şampiyon'), takim(t).ad, _t('{0} puan', puanYaz(t.p)), 'takim')}</div>`;
 		};
 		const sekmeYaris = (D) => {
@@ -148,17 +161,19 @@ export const f1 = {
 			if (!yillar.length) return ['', y.hal(D.s, _t('Takvim şu an alınamıyor')), ['t']];
 			if (!yillar.map(String).includes(T.yil)) T.yil = String(D.hafta?.yil ?? yillar[0]);
 			const yil = +T.yil, l = D.l.some((h) => h.yil === yil) ? D.l.filter((h) => h.yil === yil) : gomulu(yil), kz = kazananlar(yil, D).deger;
-			const satir = (h) => { const k = kazanan(kz, h), sira = h === (D.asama === 'sonuc' ? D.sonraki : D.hafta), z = h.gp.b <= D.n; return `<button class="f1-t ${sira ? 'f1-sr' : ''} ${h.iptal ? 'x' : ''}" ${y.ey('ac', `${h.yil}/${h.slug}`)}><u>${h.iptal ? '' : h.tur}</u>${pist(h, 'm') || '<i></i>'}<span><b>${gpAd(h)}</b><small>${tarihler(h)}${h.tbc ? ` · ${_t('kesinleşmedi')}` : ''}</small></span>${h.iptal ? `<em>${_t('İptal')}</em>` : k ? `<em class="k" style="--r:${takim(k).renk}">${esc(k.kod)}</em>` : z ? OK : h.o.some((s) => s.k === 'sprint') ? `<em class="s">${_t('Sprint')}</em>` : ''}</button>`; };
+			const satir = (h) => { const k = kazanan(kz, h), sira = h === (D.asama === 'sonuc' ? D.sonraki : D.hafta), z = h.gp.b <= D.n; return `<button class="f1-t ${sira ? 'f1-sr' : ''} ${h.iptal ? 'x' : ''}" ${y.ey('ac', `${h.yil}/${h.slug}`)}><u>${h.iptal ? '' : h.tur}</u>${pist(h, 'm') || '<i></i>'}<span><b>${gpAd(h)}</b><small>${tarihler(h)}${h.tbc ? ` · ${_t('kesinleşmedi')}` : ''}</small></span>${h.iptal ? `<em>${_t('İptal')}</em>` : k ? `<em class="k" style="--r:${takim(k).renk}">${yuz(k)}${portre(k) ? esc(k.kod) : ''}</em>` : z ? OK : h.o.some((s) => s.k === 'sprint') ? `<em class="s">${_t('Sprint')}</em>` : ''}</button>`; };
 			return [D.hafta ? `<div class="f1-yt">${afis(D.hafta, D)}</div>` : '', `${yillar.length > 1 ? y.cipler('yil', yillar.map((q) => [String(q), String(q)])) : ''}<div class="f1-tl">${l.map(satir).join('')}</div>`, ['t', 'j']];
 		};
 		const sekmePuan = (D) => {
 			const tk = T.pn === 'takim', s = tk ? puan('takim', D) : suruculer(D), l = s.deger?.l ?? [], b = l[0], cip = `<div class="ch f1-cp">${[['surucu', _t('Sürücüler')], ['takim', _t('Takımlar')]].map((q) => `<button data-t2="f1.@" data-a2="pn,${q[0]}" aria-pressed="${(T.pn ?? 'surucu') === q[0]}">${q[1]}</button>`).join('')}</div>`;
 			if (!b) return ['', cip + (s.deger ? `<p class="f1-bos">${_t('Puan durumu henüz yok')}</p>` : y.hal(s, _t('Puan durumu şu an alınamıyor'))), ['j'], s];
-			const ad = (x) => (tk ? `<b>${esc(takim(x).ad)}</b>` : `<b>${esc(x.soyad)}</b><small>${esc(takim(x).ad)}</small>`);
-			const af = `<div class="f1-h f1-bir" style="--r:${takim(b).renk}">${tk ? '' : `<i>${esc(b.kod)}</i>`}<span class="f1-r">${s.bitti ? _t('{0} şampiyonu', s.yil) : _t('Lider, {0}. yarış sonrası', s.deger.tur)}</span><h2>${tk ? esc(takim(b).ad) : `<small>${esc(b.ad)}</small>${esc(b.soyad)}`}</h2><p>${tk ? '' : `${esc(takim(b).ad)}<br>`}${_t('{0} galibiyet', b.g)}</p><div class="f1-pp"><b>${puanYaz(b.p)}</b><small>${_t('puan|birim')}</small></div></div>`;
-			return [af, `${cip}<div class="f1-pl">${l.slice(1).map((x) => `<div class="f1-q" style="--r:${takim(x).renk};--w:${b.p ? Math.round(x.p / b.p * 100) : 0}%"><u>${x.s || ''}</u><span>${ad(x)}</span><em>${x.g ? _t('{0} galibiyet', x.g) : ''}</em><p><b>${puanYaz(x.p)}</b><small>${b.p > x.p ? `-${puanYaz(b.p - x.p)}` : ''}</small></p></div>`).join('')}</div>`, ['j'], s];
+			const ad = (x) => { const g = x.g ? _t('{0} galibiyet', x.g) : '', t = esc(takim(x).ad); return tk ? `<b>${t}</b>${g ? `<small>${g}</small>` : ''}` : `<b>${esc(x.soyad)}</b><small>${[t, g].filter(Boolean).join(' · ')}</small>`; };
+			/* takımın afişinde iki pilotu; kaynak takım sırasında pilot vermez, sürücü puanından bulunur */
+			const kim = (tk ? (suruculer(D).deger?.l ?? []).filter((x) => x.tk === b.tk).slice(0, 2) : [b]).filter(portre);
+			const af = `<div class="f1-h f1-bir ${kim.length ? 'f' : ''}" style="--r:${takim(b).renk}">${tk ? '' : `<i>${esc(b.kod)}</i>`}${kim.length ? `<p class="f1-by n${kim.length}">${kim.map((x) => `<img src="${portre(x)}" alt="">`).join('')}</p>` : ''}<span class="f1-r">${s.bitti ? _t('{0} şampiyonu', s.yil) : _t('Lider, {0}. yarış sonrası', s.deger.tur)}</span><h2>${tk ? `${amblem(b, 'f1-ab')}${esc(takim(b).ad)}` : `<small>${esc(b.ad)}</small>${esc(b.soyad)}`}</h2><p>${tk ? '' : `${esc(takim(b).ad)}<br>`}${_t('{0} galibiyet', b.g)}</p><div class="f1-pp"><b>${puanYaz(b.p)}</b><small>${_t('puan|birim')}</small></div></div>`;
+			return [af, `${cip}<div class="f1-pl">${l.slice(1).map((x) => `<div class="f1-q" style="--r:${takim(x).renk};--w:${b.p ? Math.round(x.p / b.p * 100) : 0}%"><u>${x.s || ''}</u>${tk ? amblem(x) : yuz(x)}<span>${ad(x)}</span><p><b>${puanYaz(x.p)}</b><small>${b.p > x.p ? `-${puanYaz(b.p - x.p)}` : ''}</small></p></div>`).join('')}</div>`, ['j'], s];
 		};
-		const duzen = ([sol, sag, k, s], D, ust = '') => `<div class="f1-sol">${ust}${sol}</div><div class="f1-sag">${sag}${kaynak(s ?? D.s, k)}</div>`;
+		const duzen = ([sol, sag, k, s], D, ust = '') => `<div class="f1-sol">${ust}${sol}</div><div class="f1-sag">${sag}${kaynak(s ?? D.s, k)}${fotoKaynak()}</div>`;
 		const ekran = () => { const D = durum(), ust = y.sekme('sek', [['yaris', _t('Yarış')], ['takvim', _t('Takvim')], ['puan', _t('Puan')]]); return duzen((T.sek === 'takvim' ? sekmeTakvim : T.sek === 'puan' ? sekmePuan : sekmeYaris)(D), D, ust); };
 
 		/* ---- bir yarış hafta sonu ---- */
@@ -166,7 +181,7 @@ export const f1 = {
 		const satirlar = (l, k) => {
 			const bolum = (x) => (!x.q ? 0 : x.q[2] ? 3 : x.q[1] ? 2 : 1), ad = k === 'sprintQualifying' ? 'SQ' : 'Q';
 			let once = 0;
-			return l.map((x) => { const t = takim(x), b = bolum(x), bas = x.q && b !== once && once ? `<h4>${_t('{0} sonunda elendi', ad + b)}</h4>` : ''; if (x.q) once = b; return `${bas}<div class="f1-q f1-y ${x.d === 'sira' ? '' : 'x'}" style="--r:${t.renk}"><u>${x.d === 'sira' && x.s ? x.s : ''}</u><span><b>${esc(x.soyad)}</b><small>${esc(t.ad)}</small></span><p><b>${x.d === 'sira' ? bitis(x) : k === 'gp' || k === 'sprint' ? bitis(x) : _t('Süre yok')}</b><small>${x.p ? _t('{0} puan', puanYaz(x.p)) : x.n ? _t('{0} tur', x.n) : x.q && b ? ad + b : ''}</small></p></div>`; }).join('');
+			return l.map((x) => { const t = takim(x), b = bolum(x), bas = x.q && b !== once && once ? `<h4>${_t('{0} sonunda elendi', ad + b)}</h4>` : ''; if (x.q) once = b; return `${bas}<div class="f1-q f1-y ${x.d === 'sira' ? '' : 'x'}" style="--r:${t.renk}"><u>${x.d === 'sira' && x.s ? x.s : ''}</u>${yuz(x)}<span><b>${esc(x.soyad)}</b><small>${esc(t.ad)}</small></span><p><b>${x.d === 'sira' ? bitis(x) : k === 'gp' || k === 'sprint' ? bitis(x) : _t('Süre yok')}</b><small>${x.p ? _t('{0} puan', puanYaz(x.p)) : x.n ? _t('{0} tur', x.n) : x.q && b ? ad + b : ''}</small></p></div>`; }).join('');
 		};
 		const ayrinti = () => {
 			const D = durum(), h = bul(D);
