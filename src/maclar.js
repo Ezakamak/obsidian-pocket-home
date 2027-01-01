@@ -14,7 +14,9 @@ const zemin = (k) => { let r = say(k); const sat = Math.max(...r) - Math.min(...
 export const renkler = (m) => { let a = zemin(m[3]), b = zemin(m[6]); if (uzak(a, b) < 70 && m[18]) b = zemin(m[18]); if (uzak(a, b) < 40) b = b.map((x) => x * 0.55); return `--a:${yaz(a)};--b:${yaz(b)}`; };
 export function maclar({ S, esc, crest, lig, LIG }) {
 	const canli = (m) => m[9] === 'canli', bitti = (m) => m[9] === 'bitti', once = (m) => !canli(m) && !bitti(m);
-	const logo = (m, i) => `<span class="mck-l">${m[12 + i] ? `<img src="${esc(m[12 + i])}" alt="" loading="lazy" data-sil>` : ''}${crest(m, i * 3)}</span>`;
+	/* uzun sözcük ortasından bölünmesin diye küçülür */
+	const ad = (s) => `<span class="mck-ad${/[^\s-]{12}/.test(s.replace(/&[^;]+;/g, "'")) ? ' uz' : ''}">${s}</span>`;
+	const logo = (m, i) => `<span class="mck-l">${m[12 + i] ? `<img src="${esc(m[12 + i])}" alt="" loading="lazy" data-sil>` : ''}${crest(m, i * 3 + 1)}</span>`;
 	/* skor değişince kart yirmi saniye parlar */
 	const eski = new Map(), gol = new Map();
 	const izle = (l) => { for (const m of l) { const k = `${m[7]}-${m[8]}`, e = eski.get(m[16]); if (e !== undefined && e !== k && canli(m)) gol.set(m[16], Date.now()); eski.set(m[16], k); } };
@@ -41,5 +43,5 @@ export function maclar({ S, esc, crest, lig, LIG }) {
 		const o = bas(l), g = l.filter((m) => m !== o), ligler = [...new Set(g.map((m) => m[0]))].sort((a, b) => onem([a]) - onem([b]));
 		return kart(o, true) + ligler.map((k) => `<div class="lgh"><span>${lig(k)[0]}</span><span>${lig(k)[1]}</span></div>${g.filter((m) => m[0] === k).map((m) => kart(m)).join('')}`).join('');
 	};
-	return { liste, kart, logo, renkler, izle };
+	return { liste, kart, logo, ad, renkler, izle };
 }

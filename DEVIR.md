@@ -41,6 +41,7 @@ node test/tarayici/komut.cjs    # kısayollar: seçme, çalıştırma, sıralama
 node test/tarayici/uyum_not.cjs # Periodic Notes, Templater yazma sırası, Spaced Repetition, son notlarda çizim/pano/tuval/tablo
 node test/tarayici/gorev.cjs    # kasadaki görevler: plan, ay, geciken, işaretleme, öbür eklentilerin taklitleri
 node test/tarayici/gorev_zor.cjs # aynısının zor hâlleri: çift dokunma, geri alma, tekrarlanan iş, beklenmedik Tasks yanıtı
+node test/tarayici/cubuk.cjs    # Obsidian'ın alt çubuğu birden çok Pocket Home sekmesiyle, ayar anahtarı, maç kartında adlar
 node test/tarayici/gorev_hiz.cjs # 5000 not, 20.000 görev: açılış, dizin, en uzun iş
 node test/tarayici/kartlar.cjs  # altı kartın ana ekrandaki yazıları beş genişlikte: üst üste binme, taşma, kırpılma. Kart biçimi değişince koşulur
 node test/tarayici/goz.cjs 21 0 ana arac:analiz yatay:arac:skor   # gözle bakmak için resim çizer: test/cikti/g0.png…
@@ -109,6 +110,7 @@ Hiçbiri gerekli değildir. Nesneleri `app.plugins.plugins[id]` ile alınır (`e
 - Kısayollar (`ayar.komutlar`, `{id, ad}`): `app.commands` belgelenmemiştir. Yalnız açık yazıda çalışanlar (`editorCallback`) listelenmez; `checkCallback(true)` şu an "hayır" diyen komut listede "Ana ekrandayken çalışmaz" notuyla durur. Komut çalışmadan önce bizim sayfamız kapanır ki açılan pencere ya da not öne gelsin. Simgenin svg'si metin olarak alınır ve temizleyiciden geçer. Komut hiçbir zaman dokunulmadan çalışmaz.
 
 ## Ayrı pencere ve ayar sekmesi
+- `ph-cubuksuz` (body) ve `ph-tam` (kaplar) bütün sekmelerin ortağıdır: aynı anda birkaç Pocket Home sekmesi açık olabilir, arkadaki onlara dokunmaz (`birak`). Çubuğu gizleme anahtarı hem ayarlarda hem Düzenle ekranında durur, ayarlardakini kaldırma.
 - Eklenti masaüstünde ayrı pencerede açılabilir: `.js` dosyalarında `document` yazılmaz, `c.ownerDocument` kullanılır (`activeDocument` o an başka pencere olabilir). Görünüm pencere değiştirince `yerles()` ekranı baştan kurar.
 - Ayar satırları `AyarSekmesi.satirlar()` içinde bir kez yazılır: Obsidian 1.13 ve sonrası `getSettingDefinitions()` ile kendisi çizer ve aramada gösterir, eskisinde `display()` çizer. Yenilemek için `tazele()` çağrılır. 1.13 çizimi gerçek uygulamada görülmedi, yalnız taklitte denendi.
 

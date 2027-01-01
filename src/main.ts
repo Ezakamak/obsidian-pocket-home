@@ -47,7 +47,16 @@ class PocketHomeView extends ItemView {
 	private belge: Document | null = null;
 	private saat = 0;
 	private acilan: HTMLElement[] = [];
-	private birak(): void { for (const e of this.acilan) e.classList.remove('ph-tam'); this.acilan = []; this.contentEl.ownerDocument.body.classList.remove('ph-cubuksuz'); }
+	/** Kaplar ve çubuk bütün sekmelerin ortağıdır. Onları açmamış sekme geri de almaz: arkadaki Pocket Home, öndekinin gizlediği çubuğu geri getirirdi. */
+	private birak(): void {
+		const l = this.acilan;
+		if (!l.length) return;
+		this.acilan = [];
+		for (const e of l) e.classList.remove('ph-tam');
+		this.contentEl.ownerDocument.body.classList.remove('ph-cubuksuz');
+		/* öne başka bir Pocket Home geçtiyse kendi düzenini hemen kurar */
+		this.p.yerles();
+	}
 	/** Telefonda üstteki boşluğu kapatır, alttaki çubuğun kapladığı yeri ölçüp düğmeleri üstüne alır.
 	 *  Obsidian sürümleri bu ölçüleri farklı yerde tuttuğu için sabit sayı yerine ekrandan ölçülür. */
 	yerles(): void {
@@ -59,18 +68,22 @@ class PocketHomeView extends ItemView {
 		if (!b.classList.contains('is-phone') || !r.width || r.right <= 0 || r.left >= window.innerWidth) { this.birak(); return; }
 		const yatay = window.innerWidth > window.innerHeight * 1.15, gizli = this.p.ayar.cubukGizle || yatay;
 		b.classList.toggle('ph-cubuksuz', gizli);
-		if (!this.acilan.length) for (let e: HTMLElement | null = this.contentEl; e && e !== b; e = e.parentElement) { e.classList.add('ph-tam'); this.acilan.push(e); }
+		const kap: HTMLElement[] = [];
+		for (let e: HTMLElement | null = this.contentEl; e && e !== b; e = e.parentElement) kap.push(e);
+		for (const e of this.acilan) if (!kap.includes(e)) e.classList.remove('ph-tam');
+		for (const e of kap) e.classList.add('ph-tam');
+		this.acilan = kap;
 		yaz('--ust', r.top > 0 && r.top < 200 ? `${-Math.round(r.top)}px` : '0px');
 		yaz('--sol', yatay && r.left > 0 && r.left < 120 ? `${-Math.round(r.left)}px` : '0px');
 		yaz('--sag', yatay && window.innerWidth - r.right > 0 && window.innerWidth - r.right < 120 ? `${-Math.round(window.innerWidth - r.right)}px` : '0px');
-		const guvenli = this.olc('env(safe-area-inset-bottom, 0px)'), n = b.querySelector('.mobile-navbar')?.getBoundingClientRect(), dom = !gizli && n && n.height > 0 && n.top < r.bottom ? r.bottom - n.top : 0;
+		const guvenli = this.olc('env(safe-area-inset-bottom, 0px)'), n = b.querySelector('.mobile-navbar')?.getBoundingClientRect(), dom = n && n.height > 0 && n.top < r.bottom ? r.bottom - n.top : 0;
 		const yerel = b.classList.contains('has-native-chrome') ? Math.max(this.olc('var(--native-toolbar-clearance, 76px)'), this.olc('var(--view-bottom-spacing, 0px)')) : 0;
 		/* Çubuk varken düğmeler ona yakın durur; yoksa yalnız ekranın yuvarlak kenarı kadar boşluk kalır. */
 		yaz('--ab', `${Math.round(Math.max(guvenli, dom ? dom - 12 : 0, yerel ? yerel - 12 : 0))}px`);
 	}
 	private olc(v: string): number { const e = this.contentEl.createDiv(); e.style.cssText = `position:absolute;visibility:hidden;width:0;height:${v}`; const h = e.offsetHeight; e.remove(); return h; }
 	onResize(): void { this.yerles(); this.e?.yenile(); }
-	async onClose(): Promise<void> { window.clearInterval(this.saat); this.birak(); this.e?.kapat(); this.e = null; this.kutu = null; }
+	async onClose(): Promise<void> { window.clearInterval(this.saat); this.kutu = null; this.birak(); this.e?.kapat(); this.e = null; }
 	yenile(): void { this.e?.yenile(); }
 	tazele(): void { this.e?.tazele(); }
 	uyan(): void { this.e?.uyan(); }
@@ -110,7 +123,7 @@ export default class PocketHomePlugin extends Plugin {
 			for (const o of ['create', 'delete', 'rename'] as const) this.registerEvent(this.app.vault.on(o as 'create', hepsi));
 			this.registerEvent(this.app.metadataCache.on('changed', topla));
 			/* kısayoldan açılan not öne gelince gizlediğimiz çubuk ve kaplar hemen eski hâline döner */
-			this.registerEvent(this.app.workspace.on('layout-change', () => this.her((v) => v.yerles())));
+			this.registerEvent(this.app.workspace.on('layout-change', () => this.yerles()));
 			for (const o of this.dizin.olaylar()) this.registerEvent(o);
 			if (this.ayar.acilista) void this.ac();
 		});
@@ -175,6 +188,9 @@ export default class PocketHomePlugin extends Plugin {
 	kaydet(kim?: Kopru): void { this.taban = kopya(this.ayar.veri); if (kim) this.her((v) => { if (v.kopru !== kim) v.tazele(); }); void this.saveData(this.ayar).catch(() => new Notice(_t('Pocket Home ayarları kaydedilemedi.'))); }
 	/** Yalnız görünüşü değiştiren ayar: önbellek boşalmaz, ağa çıkılmaz. */
 	yenile(): void { this.her((v) => v.yenile()); }
+	yerles(): void { this.her((v) => v.yerles()); }
+	/** Telefonda alttaki Obsidian çubuğu; yalnız Pocket Home öndeyken gizlenir. */
+	cubuk(gizle: boolean): void { this.ayar.cubukGizle = gizle; this.kaydet(); this.yerles(); this.yenile(); }
 	ayarAc(): void { const s = (this.app as unknown as { setting?: { open(): void; openTabById(id: string): void } }).setting; s?.open(); s?.openTabById(this.manifest.id); }
 	ayarDegisti(): void { this.kaydet(); this.hizmet.temizle(); this.her((v) => { v.kopru.durakDegisti(); void v.kopru.topla(true); }); }
 }
@@ -213,6 +229,7 @@ class AyarSekmesi extends PluginSettingTab {
 		return [
 			{ name: _t('Dil'), render: (s) => { s.addDropdown((d) => d.addOption('oto', _t('Obsidian ile aynı')).addOption('tr', 'Türkçe').addOption('en', 'English').setValue(a.dil).onChange((v) => { a.dil = v as Dil; p.dilKur(); simdi(); })); } },
 			{ name: _t('Obsidian açılınca göster'), desc: _t('Uygulama açıldığında ilk gördüğün ekran burası olur.'), render: (s) => { s.addToggle((t) => t.setValue(a.acilista).onChange((v) => { a.acilista = v; p.kaydet(); })); } },
+			{ name: _t('Obsidian çubuğunu gizle'), desc: _t('Telefonda, yalnız Pocket Home açıkken alttaki çubuk gizlenir. Geri dönmek için sol üstte menü düğmesi çıkar.'), render: (s) => { s.addToggle((t) => t.setValue(a.cubukGizle).onChange((v) => p.cubuk(v))); } },
 			{ name: _t('Hareketli arka plan'), desc: _t('Bulutlar yavaşça akar, yıldızlar titreşir. Pil kullanımını biraz artırır.'), render: (s) => { s.addToggle((t) => t.setValue(a.hareketli).onChange((v) => { a.hareketli = v; p.kaydet(); p.yenile(); })); } },
 			{ name: _t('Uyumlu tema'), desc: _t('Notlar, dosya listesi ve ayarlar da ana ekranın renklerini ve köşelerini alır.'), render: (s) => {
 				void temaDurum(this.app).then((d) => {

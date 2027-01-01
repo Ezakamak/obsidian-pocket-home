@@ -46,7 +46,7 @@ function bolge(): string { const l = navigator.language || ''; return Intl.DateT
 export const ulkelerim = (a: Ayar): string[] => a.ulkeler ?? [bolge()];
 export const ulkeAdi = (k: string): string => { try { return new Intl.DisplayNames([yer()], { type: 'region' }).of(k) ?? k; } catch { return k; } };
 const yapildi = (g: Gun | undefined, ad: string): boolean => !!g?.aliskanliklar.some((x) => x.ad === ad && x.bitti);
-interface Sahip { app: App; ayar: Ayar; kasa: Kasa; dizin: Dizin; hizmet: Hizmet; kaydet(kim?: Kopru): void; ayarAc(): void; ayarDegisti(): void }
+interface Sahip { app: App; ayar: Ayar; kasa: Kasa; dizin: Dizin; hizmet: Hizmet; kaydet(kim?: Kopru): void; ayarAc(): void; cubuk(gizle: boolean): void; ayarDegisti(): void }
 
 /** Ekranın veri kapısı. al() her çizimde çağrılır ve hiç beklemez; kasa değişince topla() önbelleği tazeler. */
 export class Kopru {
@@ -259,7 +259,7 @@ export class Kopru {
 			bus: var_('bus') && ayar.otobus.durak ? ayar.otobus.hatlar.map((kod) => { const r = hizmet.hat(kod), p = r?.deger; return { kod, ad: p?.ad || (this.hatAd.get(kod) ?? ''), varis: p?.araclar.map((a) => a.varis) ?? [], tarife: p?.tarife ?? '', hal: p ? '' : r?.hata ? 'hata' : 'bekle', tam: KAYNAK[ayar.otobus.sehir].tam }; }) : [],
 			mac: this.satir(mac.filter(bugunMu), e), bekliyor: bekle.length > 0 && bekle.every(Boolean), macHata: bozuk.length > 0 && bozuk.every(Boolean),
 			sonra: this.satir(mac.filter((m) => m.durum === 'once' && m.zaman > Date.now() && !bugunMu(m)).sort((a, b) => a.zaman - b.zaman).slice(0, 40), e),
-			ozelBugun: ulkede(g0, u)[0]?.ad ?? '', tatil: siradaki(g0, u), gizli: ayar.cubukGizle, mobil: Platform.isMobile,
+			ozelBugun: ulkede(g0, u)[0]?.ad ?? '', tatil: siradaki(g0, u), gizli: ayar.cubukGizle && Platform.isPhone, mobil: Platform.isPhone,
 			haberVar: ayar.haber.length > 0, haber: ayar.haber.length ? (hizmet.haberler().deger ?? []).map((x) => [x.kaynak, x.baslik, x.link, x.zaman / 1000, x.resim ?? '']) : [],
 			kart: this.kart, kartHazir: this.kartHazir, liste: this.liste, hata: this.hata, foto: { ...this.foto, durum: this.galeri() }, kur: var_('doviz') ? hizmet.kur().deger : null,
 		};
@@ -269,7 +269,7 @@ export class Kopru {
 		const sira = { canli: 0, once: 1, bitti: 2 };
 		return l.sort((a, b) => sira[a.durum] - sira[b.durum] || a.zaman - b.zaman).map((m) => [m.lig, e(m.ev.ad), e(m.ev.kisa), m.ev.renk, e(m.dep.ad), e(m.dep.kisa), m.dep.renk, e(m.ev.gol), e(m.dep.gol), m.durum === 'once' ? new Date(m.zaman).toLocaleTimeString(yer(), { hour: '2-digit', minute: '2-digit' }) : m.durum, e(m.dakika), iso(new Date(m.zaman)), m.ev.logo, m.dep.logo, m.olaylar, m.saha, m.id, m.zaman, m.dep.renk2]);
 	}
-	cubuk(): void { this.s.ayar.cubukGizle = !this.s.ayar.cubukGizle; this.s.ayarDegisti(); }
+	cubuk(): void { this.s.cubuk(!this.s.ayar.cubukGizle); }
 	ligAdlari(): Record<string, string> { return LIGLER; }
 	/** Dünya sekmesi açılınca sorulur. null: yükleniyor ya da ulaşılamadı. */
 	macNeden = '';

@@ -36,7 +36,7 @@ export const app: any = { vault: new Vault(), loadLocalStorage: (k: string) => (
 /* KAP2, ICERIK2: ikinci görünümün kapları (ortak.cjs ikinci()) */
 export class View {}
 export class ItemView extends View { containerEl = ((globalThis as any).KAP2 ?? document.querySelector('#yaprak')) as HTMLElement; contentEl = ((globalThis as any).ICERIK2 ?? document.querySelector('#icerik')) as HTMLElement; app = app; constructor(public leaf: any) { super(); } }
-export const Platform = { isMobile: true };
+export const Platform = { isMobile: true, isPhone: true };
 export class Notice { constructor(m: string) { ((globalThis as any).BILDIRIM ??= []).push(m); } }
 export class Plugin { app = app; manifest = { id: 'pocket-home' }; async loadData() { return (globalThis as any).VERI; } async saveData(d: any) { ((globalThis as any).KAYITLAR ??= []).push(Date.now()); (globalThis as any).VERI = JSON.parse(JSON.stringify(d)); } registerView(t: string, f: any) { ((globalThis as any).KAYIT ??= {})[t] = f; } addRibbonIcon() {} registerExtensions(l: string[], t: string) { for (const u of l) ((globalThis as any).UZANTI ??= {})[u] = t; } addCommand() {} addSettingTab(s: any) { (globalThis as any).SEKME = s; } registerEvent() {} registerInterval() {} registerDomEvent(e: any, n: string, f: any) { e.addEventListener(n, f); } }
 /* AYAR113: 1.13 ve sonrası; ayarları tanımlardan Obsidian çizer */
