@@ -9,6 +9,8 @@ const cevap = `(url) => {
 	if (url.includes('freeGamesPromotions')) return F === 'yeni' ? L([o('Tin Orchard', B, C)]) : F === 'bos' ? L([]) : F === 'iki' ? L([o('Lantern Harbor', A, B), o('Paper Kite', A, B, { keyImages: [] }), o('Mystery Game Day 4', B, C, { productSlug: '[]' })]) : F === 'dikey' ? L([o('Lantern Harbor', A, B, { keyImages: [{ type: 'OfferImageTall', url: 'https://cdn1.epicgames.com/ornek/Tall.png' }] })]) : F === 'kotu' ? L([o('<img src=x onerror=globalThis.KOTU=1>', A, B, { description: '<b onclick=1>Lantern Harbor is a long quiet game</b>' })]) : L([o('Lantern Harbor', A, B, { price: { totalPrice: { originalPrice: 0, currencyCode: 'TRY' } } })]);
 	if (url.includes('gamerpower')) return [{ title: 'Lantern Harbor (Epic Games) Giveaway', worth: '$29.99' }];
 	if (F === 'fabyok' && url.includes('/t/2738884/')) return { id: 2738884, closed: true, post_stream: { posts: [] } };
+	/* iki gün önce bitmiş liste, yenisi duyurulmamış */
+	if (F === 'fabbitti' && url.includes('/t/2738884/')) { const t = (g) => new Date(Date.now() - g * 864e5).toISOString().slice(0, 19) + 'Z', e = (k, g) => '<span class="discourse-local-date" data-range="' + k + '">' + t(g) + '</span>'; return { id: 2738884, closed: true, post_stream: { posts: [{ post_number: 14, created_at: t(16), cooked: e('from', 16) + e('to', 2) + '<a href="https://www.fab.com/listings/00000000-0000-4000-8000-000000000001">Örnek</a>' }] } }; }
 	return undefined;
 }`;
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFElEQVR4nGPk4+NjYGBgYoABGAsABQwAMk2dJb0AAAAASUVORK5CYII=', 'base64');
@@ -66,7 +68,7 @@ require('./ortak.cjs')(async ({ ac, iyi }) => {
 	await p.git('arac:epic');
 	iyi('iki oyun ve sürpriz', [await p.var_('.epic-o'), await p.yazi('.epic-n'), await p.var_('.epic-t')], [2, 'Sürpriz oyun 7 Ocak Per 19:00', 0]);
 	await p.close();
-	for (const [f, en, boy] of [['tek', 320, 568], ['iki', 393, 852], ['dikey', 852, 393], ['bos', 820, 1180], ['fabyok', 1280, 800], ['hata', 393, 852], ['kotu', 393, 852]]) {
+	for (const [f, en, boy] of [['tek', 320, 568], ['iki', 393, 852], ['dikey', 852, 393], ['bos', 820, 1180], ['fabyok', 1280, 800], ['fabbitti', 393, 852], ['hata', 393, 852], ['kotu', 393, 852]]) {
 		p = await ac({ cevap: cevap.replace("?? 'tek'", `?? '${f}'`), araclar: ['epic', 'zar'], en, boy, yerlesim: en > 400 ? [['epic', 's'], ['zar', 's']] : [['epic', 'w']] });
 		await p.ilerlet(2500); const kart = await p.yazi('[data-k=epic]'), d0 = await p.duzgun();
 		await p.git('arac:epic'); await p.ilerlet(f === 'hata' ? 4000 : 0); const e = await p.yazi();
@@ -74,6 +76,7 @@ require('./ortak.cjs')(async ({ ac, iyi }) => {
 		if (f === 'iki') { const ac = () => p.evaluate(() => [...document.querySelectorAll('.epic-a')].map((x) => x.ariaExpanded)); await p.bas('button.epic-a'); await p.ilerlet(21000); iyi('açıklama açık kalır', await ac(), ['true', 'false']); }
 		if (f === 'bos') iyi('boş liste', [kart.includes('Şu an ücretsiz oyun yok'), e.includes('Şu an ücretsiz oyun yok'), e.includes('Mağazada bak')], [true, true, true]);
 		if (f === 'fabyok') iyi('Fab listesi yok', [e.includes('Güncel liste yayımlanmadı'), await p.evaluate(() => document.querySelector('.epic-yok .epic-x').href)], [true, 'https://www.fab.com/limited-time-free']);
+		if (f === 'fabbitti') iyi('biten Fab listesi tarihiyle', /Son liste bitti: \d+ \S+ Epic yenisini forumda henüz duyurmadı/.test(e), true);
 		if (f === 'hata') iyi('hata', [kart.includes('Bağlantı gelince yenilenir'), e.includes('Yeniden dene'), e.includes('Fab listesi şu an okunamıyor')], [true, true, true]);
 		if (f === 'kotu') iyi('dış metin kaçırılır', [await p.evaluate(() => globalThis.KOTU ?? 0), (await p.yazi('.epic-o h2')).startsWith('<img'), await p.var_('.epic-a b')], [0, true, 0]);
 		await p.bas('.epic-ay'); iyi(`${f} ayar düzgün`, await p.duzgun(), []);

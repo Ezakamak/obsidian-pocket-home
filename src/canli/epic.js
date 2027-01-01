@@ -54,9 +54,9 @@ export const epic = {
 			return o.yol ? y.bag(magaza(o.yol, dil()), ic + SAG, 'epic-n') : `<div class="epic-n">${ic}</div>`;
 		};
 		const fabBol = (s, ikisi) => {
-			const f = fabDonem(s.deger), dugme = y.bag(FAB, `${_t('Fab\'da bak')}${DIS}`, 'epic-x');
+			const f = fabDonem(s.deger), son = Math.max(0, ...(s.deger?.donem ?? []).map((d) => d.bit)), dugme = y.bag(FAB, `${_t('Fab\'da bak')}${DIS}`, 'epic-x');
 			return `<section class="epic-fb"><h3>Fab</h3>${f ? `<p class="epic-l">${f.bas > Date.now() ? `<span>${_t('Başlangıç: {0}', gunSaat(f.bas))}</span>` : `${halka(f)}<span>${kadar(f.bit)}<small>${kaldi(f.bit)}</small></span>`}</p><div class="kay epic-ks" data-kay="epic-fab">${f.l.map((o) => y.bag(`https://www.fab.com/listings/${o.id}`, `<i class="epic-s">${y.resim(o.resim, 'epic-r')}</i><span><b>${esc(o.ad)}</b><small>${esc(o.satici)}</small></span>`, 'epic-kr')).join('')}</div>`
-				: s.deger || s.hata ? `<div class="kt epic-yok"><div><b>${s.deger ? _t('Güncel liste yayımlanmadı') : _t('Fab listesi şu an okunamıyor')}</b><small>${_t('Oyun yapımı için iki haftada bir değişen ücretsiz içerikler.')} ${s.deger ? _t('Epic duyurunca burada görünür.') : _t('Bağlantı gelince yenilenir')}</small>${dugme}</div></div>` : ikisi ? '' : y.hal(s)}</section>`;
+				: s.deger || s.hata ? `<div class="kt epic-yok"><div><b>${son ? _t('Son liste bitti: {0}', y.tarih(son)) : s.deger ? _t('Güncel liste yayımlanmadı') : _t('Fab listesi şu an okunamıyor')}</b><small>${son ? _t('Epic yenisini forumda henüz duyurmadı. Fab sayfasında çıkmış olabilir.') : `${_t('Oyun yapımı için iki haftada bir değişen ücretsiz içerikler.')} ${s.deger ? _t('Epic duyurunca burada görünür.') : _t('Bağlantı gelince yenilenir')}`}</small>${dugme}</div></div>` : ikisi ? '' : y.hal(s)}</section>`;
 		};
 		const ekran = () => {
 			const s = oyunlar(), F = fabVar() ? fab() : null, { simdi, sirada } = s.deger ? ayir(s.deger) : { simdi: [], sirada: [] }, dl = dolar(simdi), gp = simdi.some((o) => !o.fiyat && dl[o.ad]);
