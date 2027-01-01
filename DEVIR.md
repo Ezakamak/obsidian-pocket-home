@@ -157,7 +157,7 @@ Dizinin denetimi `eslint-plugin-obsidianmd` ile yapılır, her yeni sürüm yeni
 Kaynak metin Türkçedir ve anahtarın kendisidir: `_t('{0} kart var', n)`. İngilizcesi `src/en.ts`'de, kurallar `src/dil.ts` başında. `test/dil.test.ts` eksik çeviriyi, `tasma.cjs` İngilizce ekranda kalan Türkçeyi yakalar. Modül düzeyinde `_t` çağrılmaz, dil o sırada seçilmemiştir.
 
 ## Açık işler
-- Son yayın 0.9.0. Topluluk dizininde yayında: community.obsidian.md/plugins/pocket-home. BRAT artık gerekmez.
+- Son yayın 0.9.1. Topluluk dizininde yayında: community.obsidian.md/plugins/pocket-home. BRAT artık gerekmez.
 - iPhone'da doğrulanan: akort cihazı (keman), satranç botu, maçların gelmesi. Doğrulanacak: yeni sesler (kayıtlar kulakla dinlenmedi, ölçümle seçildi), haber görselleri, takım logoları, yüz renkleri, dosya listesi kısayolu, uyumlu tema, Album Gallery vitrinindeki düğmenin mağaza sayfasını açması.
 - Telefonda doğrulanacak: gerçek Tasks, Kanban, TaskNotes, Templater ve Excalidraw ile uyum (yalnız taklitlerle denendi), İzmir ve İstanbul otobüsü (canlı yanıtlar bilgisayardan doğrulandı), İngilizce listenin ilk aramada açılma süresi, hareketli arka planın akıcılığı ve ısınma, kaydırarak silme, skorda yukarı aşağı kaydırma, tekrar kartında yana kaydırma, QR paylaşma, eğride parmakla gezinme, işaretlemede titreşim, sözlükte serif yazı.
 - Gerçek eklentilerle denenmedi, yalnız taklitleriyle: Templater yazma sırası, Periodic Notes 1.0 denemesi, Spaced Repetition ayraçları, Excalidraw'ın ve Kanban'ın son sürümlerinin dosya biçimi, kısayoldan açılan pencerelerin telefonda öne gelmesi.
