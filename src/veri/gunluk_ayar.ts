@@ -20,9 +20,9 @@ function deger(x: unknown): unknown {
 export function gunlukAyar(periyodik: unknown, oz: unknown): GunlukAyar {
 	try {
 		const a = deger(alan(periyodik, 'settings')), set = dizi(alan(a, 'calendarSets')), et = alan(a, 'activeCalendarSet');
-		/* 0.0.17: settings.daily. 1.0 denemesi: seçili takvim kümesinin "day" bölümü */
-		const g = [alan(a, 'daily'), alan(set.find((s) => alan(s, 'id') === et) ?? set[0], 'day')].find((x) => !!alan(x, 'enabled'));
-		if (g) return { klasor: yazi(alan(g, 'folder')), bicim: yazi(alan(g, 'format')) || 'YYYY-MM-DD', sablon: yazi(alan(g, 'template')) || yazi(alan(g, 'templatePath')), pn: true };
+		/* 0.0.17: settings.daily. 1.0 denemesi: seçili takvim kümesinin "day" bölümü; eski "daily" orada da durur ama artık geçersizdir */
+		const g = set.length ? alan(set.find((s) => alan(s, 'id') === et) ?? set[0], 'day') : alan(a, 'daily');
+		if (alan(g, 'enabled')) return { klasor: yazi(alan(g, 'folder')), bicim: yazi(alan(g, 'format')) || 'YYYY-MM-DD', sablon: yazi(alan(g, 'template')) || yazi(alan(g, 'templatePath')), pn: true };
 	} catch (e) { console.error('Pocket Home, Periodic Notes', e); }
 	return { klasor: yazi(alan(oz, 'folder')), bicim: yazi(alan(oz, 'format')) || 'YYYY-MM-DD', sablon: yazi(alan(oz, 'template')), pn: false };
 }

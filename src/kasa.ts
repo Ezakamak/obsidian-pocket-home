@@ -3,6 +3,7 @@ import { Templater } from './templater.ts';
 import { type Tur, gorunur, turu } from './veri/dosya.ts';
 import { type Basliklar, type Gun, ekle, isaretle, listeOku, oku, sil, uygun } from './veri/gunluk.ts';
 import { type GunlukAyar, gunlukAyar } from './veri/gunluk_ayar.ts';
+import { alan } from './veri/json.ts';
 import { AYRAC, type Ayrac, type SoruCevap, ayracOku, kartlar } from './veri/kartoku.ts';
 
 interface An { format(f: string): string; add(n: number, b: string): An }
@@ -90,13 +91,23 @@ export class Kasa {
 	sil(gun: Date, g: { satir: number; ham: string }): Promise<boolean> { return this.duzenle(gun, (m) => sil(m, g)); }
 
 	/** Alışkanlık günün notunda yoksa ilk dokunuşta yazılır; boş güne kendiliğinden not açılmaz.
-	 *  Art arda dokunuşlar sırayla yazılır: aynı alışkanlık için iki satır açılmaz. false: not arada değişti, yazılmadı. */
+	 *  Satır, not açılıp şablon işlendikten sonra, yazılan metnin içinde aranır: şablon alışkanlığı zaten yazmışsa o işaretlenir, ikincisi eklenmez.
+	 *  Art arda dokunuşlar sırayla yazılır. false: yazılmadı. */
 	aliskanlik(gun: Date, ad: string, bitti: boolean): Promise<boolean> {
 		const p = this.aliSira.then(async () => {
-			const l = (await this.gun(gun)).aliskanliklar.filter((a) => a.ad === ad), v = l.find((a) => a.bitti !== bitti);
-			if (v) return this.isaretle(gun, v, bitti);
-			if (bitti && !l.length) await this.satirEkle(gun, 'aliskanlik', `- [x] ${ad}`);
-			return true;
+			if (!bitti && !this.app.vault.getFileByPath(this.yol(gun))) return true;
+			const f = await this.dosya(gun), yaz = async (): Promise<boolean> => {
+				let oldu = true;
+				await this.app.vault.process(f, (m) => {
+					const b = uygun(m, this.baslik()), l = oku(m, b).aliskanliklar.filter((a) => a.ad === ad), v = l.find((a) => a.bitti !== bitti), y = v ? isaretle(m, v, bitti) : bitti && !l.length ? ekle(m, b.aliskanlik, `- [x] ${ad}`) : m;
+					oldu = y !== null;
+					return y ?? m;
+				});
+				this.cozulen.delete(f);
+				return oldu;
+			}, oldu = await yaz();
+			this.templater.sonra(f, async () => { await yaz(); });
+			return oldu;
 		});
 		this.aliSira = p.catch(() => {});
 		return p;
@@ -145,8 +156,12 @@ export class Kasa {
 		return o;
 	}
 	notlar(yol: string): TFile[] { return (this.app.vault.getFolderByPath(yol)?.children ?? []).filter((c): c is TFile => c instanceof TFile && gorunur(c.extension)).sort((a, b) => b.stat.mtime - a.stat.mtime).slice(0, 100); }
-	/** Spaced Repetition açıksa onun ayraçları. */
-	private ayrac(): Ayrac { try { const e = this.eklenti('obsidian-spaced-repetition') as { data?: { settings?: unknown }; settings?: unknown } | null; return e ? ayracOku(e.data?.settings ?? e.settings) : AYRAC; } catch { return AYRAC; } }
+	/** Spaced Repetition açıksa onun ayraçları ve kart etiketleri. Ayarın yeri: 1.15.4'te ve sonrasında dataManager.data.settings (eklenti hazır değilken hata verir), 1.14'te data.settings. */
+	private ayrac(): Ayrac {
+		const e = this.eklenti('obsidian-spaced-repetition');
+		if (e) for (const y of [['dataManager', 'data', 'settings'], ['data', 'settings'], ['settings']]) try { const a = alan(e, ...y); if (a && typeof a === 'object') return ayracOku(a); } catch { /* öbür yere bakılır */ }
+		return AYRAC;
+	}
 	private kartBellek = new WeakMap<TFile, { t: number; a: string; l: SoruCevap[] }>();
 	/** Kendi yazdığımız not aynı anda yeniden okunabilsin. */
 	kartUnut(f: TFile): void { this.kartBellek.delete(f); }

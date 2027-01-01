@@ -51,8 +51,9 @@ None of these plugins is needed; each one is used only when it is there. Their o
 
 - **Any plugin with commands:** the *Shortcuts* tool puts commands on the home screen, for example a new Excalidraw drawing, QuickAdd, an Omnisearch search or a Git sync. A command runs only when you tap it.
 - **Periodic Notes:** daily notes are found and created with its folder, format (subfolders such as `YYYY/MM/YYYY-MM-DD` included) and template.
-- **Templater:** `<% %>` commands in your daily note template run before Pocket Home adds its line.
-- **Spaced Repetition:** `question::answer`, `question:::answer` (both directions) and cards with a `?` or `??` line become flashcards, with your own separators if you changed them. Its review comments stay as they are; progress in Pocket Home is kept separately. Dataview fields such as `due:: 2027-01-05` are not taken for cards.
+- **Templater:** `<% %>` commands in your daily note template, and its folder templates, run before Pocket Home adds its line.
+- **Spaced Repetition:** `question::answer`, `question:::answer` (both directions) and cards with a `?` or `??` line become flashcards, with your own separators if you changed them. This happens only in the notes that plugin reads: those with its flashcard tag (`#flashcards` or your own) or its review comments, and every note if you turned folders into decks. Its comments stay as they are; progress in Pocket Home is kept separately.
+- **Dataview:** fields such as `sleep:: 7` or `due:: 2027-01-05` are not taken for flashcards.
 - **Excalidraw:** drawings appear among the recent notes with their name and, if the plugin exports an image next to the drawing, that image.
 - **Kanban:** boards appear with their lanes and card counts. A board in the lists folder works as a list; new items go to its first lane.
 - **Canvas and Bases** files appear among the recent notes and in folders, and open in their own view.
