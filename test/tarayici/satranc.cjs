@@ -27,9 +27,10 @@ const G=async()=>{const p=await ac();await p.evaluate(()=>{globalThis.KAYIT=[];c
  iyi('hamle sesi renge göre değişmiyor',await p.evaluate(()=>{const l=[...new Set(KAYIT)];return KAYIT.map(k=>l.indexOf(k))}),[0,0,0,0,1,1])};
 /* değerlendirme çubuğu hamlede ortaya sıçramaz, önceki değerinden yürür; gezinirken bilinen konum hemen gelir, yazı "Motor açılıyor"a dönmez */
 const H=async()=>{const p=await ac('no-preference');await p.J('[data-t2=sq]');await p.evaluate(()=>{globalThis.YER=[];globalThis.BOS=0;const k=()=>{const i=document.querySelector('[data-evb] i'),y=document.querySelector('[data-evt]')?.textContent;if(i)YER.push(100*i.getBoundingClientRect().height/i.parentNode.getBoundingClientRect().height);if(/\d/.test(y))globalThis.VAR=1;else if(globalThis.VAR)BOS++;requestAnimationFrame(k)};k()});
- const derin=()=>p.waitForFunction(()=>/derinlik (1[0-9]),/.test(document.querySelector('[data-evt]').textContent));
- for(const m of[['e2','e4'],['e7','e5'],['g1','f3'],['f7','f6'],['d1','e2'],['d8','g5'],['f3','g5'],['f6','g5']]){await p.sq(...m);await p.waitForTimeout(450)}await derin();await p.waitForTimeout(900);
- const son=await p.evaluate(()=>YER.at(-1));await p.J('[data-t2=nav][data-a2="-"]');await p.waitForTimeout(500);await p.J('[data-t2=nav][data-a2="+"]');await p.waitForTimeout(900);
+ /* yazı yeni sonuç gelene dek önceki konumunkidir; ok ise yalnız bu konumun sonucu gelince çizilir. Çubuk da durmuş olmalı */
+ const derin=()=>p.waitForFunction(()=>document.querySelector('.bd2 .ar2 path')&&/derinlik 1[4-9],/.test(document.querySelector('[data-evt]').textContent)&&YER.length>30&&Math.abs(YER.at(-1)-YER.at(-30))<.05,null,{timeout:30000});
+ for(const m of[['e2','e4'],['e7','e5'],['g1','f3'],['d8','g5'],['f3','g5'],['a7','a6']]){await p.sq(...m);await p.waitForTimeout(450)}await derin();
+ const son=await p.evaluate(()=>YER.at(-1));await p.J('[data-t2=nav][data-a2="-"]');await p.waitForTimeout(500);await p.J('[data-t2=nav][data-a2="+"]');await p.waitForTimeout(300);await derin();
  const r=await p.evaluate(()=>{let e=0;YER.forEach((v,i)=>{if(i)e=Math.max(e,Math.abs(v-YER[i-1]))});return {e,a:Math.max(...YER)-Math.min(...YER),s:YER.at(-1),BOS}});
- iyi('çubuk sıçramadan yürüyor',[r.a>15,r.e<r.a*.5,Math.abs(r.s-son)<.5,r.BOS],[true,true,true,0])};
+ iyi('hamleler oynandı',await p.evaluate(()=>document.querySelectorAll('.mvs button').length),6);iyi('çubuk sıçramadan yürüyor',[r.a>30,r.e<r.a*.5,Math.abs(r.s-son)<.5,r.BOS],[true,true,true,0])};
 await Promise.all([A,B,C,D,F,G,H].map(f=>f().catch(e=>hata.push(e.message.split('\n').slice(0,2).join(' | ')))));console.log('hatalar',hata);process.exit(0)});
