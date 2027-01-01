@@ -15,7 +15,7 @@ test('kelime listesi: her başlık bulunur, biçimi düzgün, boyu sınırda', (
 	}
 });
 test('İngilizceden Türkçeye: ilk karşılık', () => {
-	for (const [k, ...v] of [['book', 'isim kitap'], ['run', 'fiil koşmak', 'isim koşu'], ['water', 'isim su', 'fiil sulamak'], ['light', 'isim ışık', 'sıfat hafif', 'fiil yakmak'], ['time', 'isim zaman'], ['forget', 'fiil unutmak'], ['environment', 'isim çevre'], ['school', 'isim okul'], ['appointment', 'isim randevu'], ['deadline', 'isim mühlet'], ['from', 'edat -dan'], ['both', 'sıfat her ikisi de']] as const) for (const q of v) assert.ok(tr(k).includes(q), `${k}: ${tr(k)}`);
+	for (const [k, ...v] of [['book', 'isim kitap'], ['run', 'fiil koşmak', 'isim koşu'], ['water', 'isim su', 'fiil sulamak'], ['light', 'isim ışık', 'sıfat hafif', 'fiil yakmak'], ['time', 'isim zaman'], ['forget', 'fiil unutmak'], ['environment', 'isim çevre'], ['school', 'isim okul'], ['appointment', 'isim randevu'], ['deadline', 'isim mühlet'], ['from', 'edat -dan'], ['both', 'sıfat her ikisi de'], ['large', 'sıfat büyük'], ['store', 'isim mağaza'], ['any', 'sıfat herhangi bir'], ['expect', 'fiil beklemek'], ['afford', 'fiil parası yetmek'], ['balance', 'isim denge'], ['extremely', 'zarf son derece']] as const) for (const q of v) assert.ok(tr(k).includes(q), `${k}: ${tr(k)}`);
 	assert.deepEqual([tr('BOOK')[0], tr(' Book ')[0]], ['isim kitap', 'isim kitap']);
 	/* büyük ve küçük harfli başlık ayrıdır: yazıldığı gibi olan önce */
 	for (const [k, v] of [['turkey', 'turkey Turkey'], ['Turkey', 'Turkey turkey'], ['TURKEY', 'turkey Turkey'], ['May', 'May may'], ['China', 'China china'], ['March', 'March march'], ['polish', 'polish Polish']] as const) assert.equal(L.ingilizce(k).map((b) => b.k).join(' '), v);

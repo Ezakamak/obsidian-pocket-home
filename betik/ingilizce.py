@@ -36,9 +36,9 @@ TUR = {
 ATLA = {'Suffix', 'Prefix', 'Symbol', 'Son_ek'}
 EN_COK, BOY = 6, 34
 IYI, YETER = 10, 2.5
-# Kaynakta düşük puanla duran, elle bakılıp doğru bulunan çiftler. Kaynakta olmayan çift eklenmez.
+# Kaynakta düşük puanla duran, elle bakılıp doğru bulunan çiftler. Kaynakta hiç olmayanlar ingilizce_ek.txt dosyasındadır.
 ONAY = {
-    'attract': ['çekmek'], 'away': ['uzak'], 'downstairs': ['aşağı'], 'indeed': ['gerçekten', 'elbette'], 'lovely': ['şahane'], 'may': ['belki'],
+    'attract': ['çekmek'], 'away': ['uzak'], 'downstairs': ['aşağı'], 'indeed': ['gerçekten', 'elbette'], 'lovely': ['şahane'],
     'suppose': ['varsaymak'], 'thorough': ['titiz'], 'upstairs': ['yukarıda'],
 }
 # Kaynağın açık yanlışları: atılır. İngilizcesi: Türkçeleri.
@@ -49,6 +49,14 @@ RET = {(e, t) for e, l in {
     'intransitive': 'lazım', 'perfekt': 'ayna', 'holy': 'ay', 'saint': 'ay', 'oops': 'ay', 'scoundrel': 'köpek', 'margin': 'kar', 'oesophagus': 'yemak', 'irresponsible': 'olmayan', 'suitable': 'olacak', 'archieving': 'arşivleme', 'alfabetical order': 'alfabe sırası',
     'astract number': 'soyut sayı', 'award digresio': 'ara söz', 'natural science naturvetenskap': 'tabii bilim', 'multiphasic pilul': 'multifazik hap', 'be consummed': 'tüketilmek', 'written examation': 'yazılı sınav',
 }.items() for t in l.split('|')}
+EK = []
+for _s in (Path(__file__).resolve().parent / 'ingilizce_ek.txt').read_text(encoding='utf-8').splitlines():
+    if _s and _s[0] != '#':
+        _e, _k, _l = _s.split('\t')
+        if _e[0] == '-':
+            RET |= {(_e[1:], t) for t in _l.split('|')}
+        else:
+            EK.append((_e, _k, _l.split('|')))
 # Her iki yönde başa alınacaklar: kaynakta puanı yakın ya da geride, günlük kullanımda önde.
 ONCE = {
     ('date', 'tarih'), ('appointment', 'randevu'), ('language', 'dil'), ('film', 'film'), ('record', 'kayıt'), ('black', 'siyah'), ('policy', 'politika'), ('charge', 'ücret'), ('kid', 'çocuk'), ('credit', 'kredi'), ('rock', 'kaya'),
@@ -362,6 +370,29 @@ def main(entr, tren, tdk):
     return yaz(en, 'en', E.onem), yaz(tr, 'tr', T.onem)
 
 
+def ekle(en, tr):
+    """ingilizce_ek.txt: elle yazılan karşılıklar kümesinin başına geçer, ilk ikisinin Türkçe maddesine İngilizcesi de yazılır."""
+    E, T = {x[1]: x for x in en}, {x[1]: x for x in tr}
+
+    def koy(D, b, k, l, yer, basa, y, dil):
+        x = D.setdefault(b, (duz(b) if dil == 'tr' else b.lower(), b, y, []))[3]
+        i = next((i for i, g in enumerate(x) if g[0] == k), None)
+        eski = x.pop(i)[1] if i is not None else []
+        eski = [q for q in eski if q not in l]
+        x.insert(0 if basa or i is None and not x else len(x) if i is None else i, (k, [*eski[:yer], *l, *eski[yer:]][:EN_COK]))
+
+    for s in EK:
+        e, k, l = s
+        koy(E, e, k[-1], l, 0, k[0] == '!', 5, 'en')
+        for t in l[:2]:
+            if t[0] != '-' and e.islower():
+                k2 = 'v' if mastar(t) else k[-1]
+                var = next((g[1] for g in T[t][3] if g[0] == k2), []) if t in T else []
+                if e not in var:
+                    koy(T, t, k2, [e], 2 if t == l[0] else 4, False, 0, 'tr')
+    return sorted(E.values(), key=lambda x: x[:2]), sorted(T.values(), key=lambda x: x[:2])
+
+
 def sec(l, yay):
     """Ansiklopedik özel adlar ve seyrek uzun söz öbekleri yer tutar, sözlükte aranmaz."""
     o = []
@@ -374,7 +405,7 @@ def sec(l, yay):
 
 
 if __name__ == '__main__':
-    a, b = main(*sys.argv[1:4])
+    a, b = ekle(*main(*sys.argv[1:4]))
     a, b = sec(a, True), sec(b, False)
     hedef = Path(__file__).resolve().parent.parent / 'src' / 'veri' / 'ingilizce.txt'
     hedef.write_text('\n'.join([*a, '=', *b]) + '\n', encoding='utf-8')

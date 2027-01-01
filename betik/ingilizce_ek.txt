@@ -1,0 +1,484 @@
+# Elle yazılan karşılıklar: kaynakta hiç olmayan (afford) ya da en bilinen karşılığı eksik (large, büyük) günlük sözcükler.
+# İngilizce <TAB> tür harfi <TAB> karşılıklar, iyisi önce. Harfin önündeki "!" kümeyi başa alır, "-" ile başlayan satır kaynaktaki çifti atar.
+any	a	herhangi bir|hiç|hiçbir
+large	a	büyük|geniş|iri
+store	!n	mağaza|dükkân|depo
+store	v	depolamak|saklamak
+-may	v	belki
+may	!v	-abilmek|-ebilmek
+might	!v	-abilmek|-ebilmek
+could	v	-abilirdi|-ebilirdi
+would	v	-erdi|-ardı
+shall	v	-ecek|-acak|-meli
+-will	v	istek
+will	!v	-ecek|-acak
+will	n	irade|vasiyet
+out	!d	dışarı|dışarıda
+her	p	onu|ona
+let	v	izin vermek|bırakmak
+another	a	başka bir|başka
+own	!a	kendi
+guy	n	adam|herif|ahbap
+done	a	bitmiş|yapılmış|hazır
+few	a	az|birkaç
+however	d	ancak|bununla birlikte|yine de
+though	b	her ne kadar|-e rağmen|gerçi
+though	d	yine de
+-least	d	en azca
+least	d	en az
+able	a	-ebilen|yapabilen|muktedir
+-book	v	yer ayırma
+book	v	yer ayırtmak|rezervasyon yapmak
+single	a	tek|bekâr
+mind	v	önemsemek|aldırış etmek
+low	a	düşük|alçak
+-else	a	daha
+else	!d	başka
+matter	n	mesele|konu|madde
+matter	v	önemli olmak
+pretty	d	oldukça|epeyce
+due	!a	vadesi gelmiş|beklenen
+either	a	her iki|ikisinden biri
+deal	n	anlaşma|iş
+rather	d	oldukça|daha ziyade
+whether	b	olup olmadığı|eğer
+-further	d	üste
+further	a	daha fazla|ek
+further	d	daha uzağa|ayrıca
+act	!v	davranmak|hareket etmek|rol yapmak
+act	n	eylem|perde|yasa
+major	a	büyük|önemli|başlıca
+quite	d	oldukça|tamamen
+final	!a	son|nihai
+former	!a	önceki|eski
+front	n	ön|cephe
+-list	v	arzu etmek
+-list	v	istemek
+-list	v	dilemek
+list	v	listelemek
+study	v	ders çalışmak|okumak|incelemek
+clear	v	temizlemek|açıklığa kavuşturmak
+outside	!d	dışarıda|dışarı
+outside	e	dışında
+cost	n	maliyet|masraf|bedel
+fine	!a	iyi|güzel|ince
+issue	n	sorun|konu|sayı
+issue	v	yayımlamak|düzenlemek
+-points	n	makas
+rest	n	dinlenme|geri kalan
+term	n	terim|dönem|vade
+-shot	v	aşınmak
+shot	n	atış|çekim|şut
+-above	e	daha
+above	e	üstünde|yukarısında
+above	d	yukarıda
+lead	!v	yol göstermek|yönetmek|önde olmak
+-likely	a	muhtemelen
+likely	a	muhtemel|olası
+likely	d	muhtemelen
+-perfect	a	öğrenilen geçmiş zaman
+security	n	güvenlik|emniyet
+private	!a	özel|kişisel
+-hold	n	durak
+boy	n	oğlan|erkek çocuk
+-added	a	ekleme|artımlı
+-giving	a	verme
+save	v	kurtarmak|kaydetmek|tasarruf etmek
+stand	n	stant|duruş
+chief	n	şef|başkan
+chief	a	başlıca
+hate	n	nefret
+amazing	a	inanılmaz|şaşırtıcı|harika
+born	a	doğmuş
+enjoy	v	keyfini çıkarmak|eğlenmek|zevk almak
+release	v	serbest bırakmak|yayımlamak
+release	n	sürüm|yayın|serbest bırakma
+crazy	!a	deli|çılgın
+figure	n	şekil|rakam|figür
+popular	a	popüler|sevilen|gözde
+toward	e	-e doğru|-a doğru
+towards	e	-e doğru|-a doğru
+access	v	erişmek
+recent	a	son|yeni
+specific	a	belirli|özel
+-effect	v	sonuç
+via	e	aracılığıyla|yoluyla|üzerinden
+ahead	d	ileride|önde
+capital	n	başkent|sermaye|büyük harf
+expect	v	beklemek|ummak
+treatment	n	tedavi|muamele
+particular	a	belirli|özel
+consider	v	düşünmek|göz önünde bulundurmak|saymak
+contact	n	temas|iletişim
+contact	v	iletişim kurmak
+fair	a	adil|makul|açık
+throughout	!e	boyunca
+absolutely	!d	kesinlikle
+extra	!a	ek|ekstra|fazladan
+-numbers	o	Çölde Sayim
+-studies	n	yükseköğrenim
+unless	b	-medikçe|-madıkça
+favorite	a	en sevilen|gözde|favori
+anymore	d	artık
+finished	a	bitmiş|tamamlanmış
+hurt	v	incitmek|acıtmak|acımak
+stock	n	stok|hisse senedi
+latest	a	en son|en yeni
+-address	v	kendini hazırlamak
+address	v	hitap etmek|ele almak
+literally	d	kelimenin tam anlamıyla|harfiyen
+overall	a	genel|toplam
+overall	d	genel olarak
+basic	a	temel|basit
+effective	a	etkili|etkin
+highly	d	son derece|oldukça
+plant	n	bitki|fabrika
+award	v	ödüllendirmek
+challenge	n	zorluk|meydan okuma
+catch	v	yakalamak|tutmak
+executive	n	yönetici
+-truly	d	hakikat
+truly	d	gerçekten
+heat	v	ısıtmak
+exchange	n	değişim|takas|borsa
+exchange	v	değiş tokuş etmek
+serve	v	hizmet etmek|servis yapmak
+partner	n	ortak|eş
+previously	d	daha önce|önceden
+score	n	skor|puan
+score	v	gol atmak|puan almak
+totally	d	tamamen|büsbütün
+seat	n	koltuk|oturacak yer
+obviously	d	açıkça|belli ki
+-cast	n	voli
+cast	n	oyuncu kadrosu|alçı
+cast	v	atmak|fırlatmak
+extremely	d	son derece|aşırı derecede
+improve	v	geliştirmek|iyileştirmek
+host	v	ağırlamak|ev sahipliği yapmak
+labor	n	emek|iş gücü|işçilik
+-setting	n	koyma
+setting	n	ayar|ortam
+tough	a	zor|çetin|dayanıklı
+ad	!n	reklam|ilan
+balance	n	denge|bakiye|terazi
+balance	v	dengelemek
+fellow	n	adam|arkadaş
+-roll	n	çarpmalı
+roll	n	rulo
+treat	v	davranmak|tedavi etmek
+variety	n	çeşitlilik|çeşit|tür
+injury	n	yaralanma|sakatlık|yara
+lovely	a	hoş|sevimli|güzel
+solid	a	katı|sağlam
+guard	n	koruma|muhafız|bekçi
+guard	v	korumak
+presence	n	varlık|huzur
+entirely	d	tamamen|bütünüyle
+flat	a	düz|yassı
+flat	n	daire|apartman dairesi
+massive	a	devasa|kocaman|muazzam
+quarter	n	çeyrek|mahalle
+upper	a	üst|yukarı
+willing	a	istekli|gönüllü
+anywhere	d	herhangi bir yerde|hiçbir yerde
+afraid	a	korkmuş|korkan
+intelligence	n	zekâ|istihbarat|akıl
+appearance	n	görünüş|dış görünüş
+domestic	a	yurt içi|evcil|ev içi
+-honestly	d	asıl
+honestly	d	dürüstçe|açıkçası
+launch	v	başlatmak|fırlatmak|piyasaya sürmek
+perform	v	yapmak|gerçekleştirmek|sahnelemek
+sector	n	sektör|kesim
+maintain	v	sürdürmek|korumak
+largely	d	büyük ölçüde
+secure	!a	güvenli|sağlam
+secure	v	güvence altına almak
+basically	d	temelde|aslında
+-display	n	dürbün
+display	v	göstermek|sergilemek
+vision	n	görüş|vizyon|görme
+typically	d	genellikle|tipik olarak
+capable	a	yetenekli|yapabilen
+essential	a	gerekli|temel|zorunlu
+fail	v	başarısız olmak|sınıfta kalmak
+medium	!a	orta
+medium	n	araç|ortam
+unable	a	yapamayan|aciz
+upset	!a	üzgün|keyifsiz
+mainly	d	başlıca|çoğunlukla
+extreme	a	aşırı|uç
+switch	v	değiştirmek|geçmek
+aside	!d	kenara|bir yana
+instance	n	örnek|durum
+admit	v	itiraf etmek|kabul etmek
+recovery	n	iyileşme|toparlanma
+-understood	n	örtük
+accurate	a	doğru|kesin
+achieve	v	başarmak|elde etmek
+afford	v	parası yetmek|karşılayabilmek
+ashamed	a	utanmış|mahcup
+competitive	a	rekabetçi|rekabete açık
+item	n	öğe|madde|parça
+mess	n	karışıklık|dağınıklık
+personally	d	şahsen|bizzat
+scheme	n	plan|düzen|şema
+-storage	n	ayırma
+storage	n	depolama|saklama|ambar
+tend	v	eğiliminde olmak|bakmak
+unlike	e	-in aksine|-den farklı olarak
+yard	n	avlu|bahçe|yarda
+describe	v	tanımlamak|betimlemek|tarif etmek
+exclusive	a	özel|seçkin
+grace	n	zarafet|lütuf
+identify	v	belirlemek|tanımlamak|teşhis etmek
+latter	a	sonraki|ikinci
+manufacturing	n	imalat|üretim
+promote	v	terfi ettirmek|tanıtmak|desteklemek
+severe	a	şiddetli|ağır|ciddi
+ban	v	yasaklamak
+brilliant	!a	parlak|çok zeki|harika
+-crash	v	sabahlamak
+crash	v	çarpmak|çökmek
+crash	n	kaza|çarpışma|çöküş
+deliver	v	teslim etmek|dağıtmak
+relief	n	rahatlama|ferahlama|yardım
+retail	n	perakende
+expansion	n	genişleme|büyüme
+sight	n	görme|görüş|manzara
+significantly	d	önemli ölçüde
+widely	d	yaygın olarak|geniş çapta
+worldwide	d	dünya çapında
+broad	!a	geniş|engin
+closely	d	yakından
+hardly	d	neredeyse hiç|zar zor
+loud	a	yüksek sesli|gürültülü
+officially	d	resmen|resmî olarak
+ultimate	a	nihai|en son
+conduct	v	yürütmek|yönetmek|iletmek
+conduct	n	davranış
+-decade	n	onlu
+decade	n	on yıl
+immediate	a	acil|anlık|en yakın
+introduction	n	giriş|tanıtım|tanıştırma
+presidential	a	başkanlık
+regularly	d	düzenli olarak
+aim	v	amaçlamak|nişan almak
+defence	n	savunma
+recording	n	kayıt
+contain	v	içermek|kapsamak
+fairly	d	oldukça|adil bir şekilde
+neighborhood	n	mahalle|semt|komşuluk
+rid	v	kurtarmak
+effectively	d	etkili biçimde
+extensive	a	kapsamlı|geniş
+formation	n	oluşum|oluşma
+improvement	n	gelişme|iyileşme|ilerleme
+junior	a	kıdemsiz|küçük
+consistent	a	tutarlı|istikrarlı
+-meanwhile	d	boyunca
+meanwhile	d	bu arada|bu sırada
+necessarily	d	zorunlu olarak|ille de
+practical	a	pratik|kullanışlı
+primarily	d	öncelikle|başlıca
+regardless	d	ne olursa olsun|her şeye rağmen
+healthcare	n	sağlık hizmeti
+gap	n	boşluk|aralık|fark
+occur	v	meydana gelmek|olmak
+parking	n	park etme|otopark
+strongly	d	güçlü bir şekilde|kuvvetle
+extent	n	ölçü|derece|kapsam
+heavily	d	yoğun biçimde
+-loving	a	seven
+loving	a	sevgi dolu|şefkatli
+himself	p	kendisi|kendisini
+herself	p	kendisi|kendisini
+itself	p	kendisi|kendisini
+ourselves	p	kendimiz|kendimizi
+yourselves	p	kendiniz|kendinizi
+okay	u	tamam|peki
+okay	a	iyi|idare eder
+gonna	v	-ecek|-acak
+wanna	v	istemek
+gotta	v	-meli|zorunda olmak
+Mr	n	bay
+Mrs	n	bayan
+Dr	n	doktor
+etc	d	vesaire|ve benzeri
+vs	e	karşı
+versus	e	karşı
+according to	e	-e göre|-a göre
+considering	e	göz önüne alındığında
+worse	a	daha kötü
+respectively	d	sırasıyla
+successfully	d	başarıyla
+replacement	n	yedek|değiştirme|yerine geçen
+retired	a	emekli
+savings	n	birikim|tasarruf
+mini	a	mini|küçük
+alright	u	tamam|peki
+behalf	n	ad|nam
+whoever	p	kim olursa olsun|her kim
+boost	v	artırmak|güçlendirmek
+boost	n	artış|destek
+lately	d	son zamanlarda
+forgotten	a	unutulmuş
+forth	d	ileri
+newly	d	yeni|yakın zamanda
+equally	d	eşit olarak|aynı derecede
+potentially	d	potansiyel olarak
+incredibly	d	inanılmaz derecede
+rapid	a	hızlı|çabuk
+whilst	b	-ken|iken
+asleep	a	uykuda|uyuyan
+ought	v	-meli|-malı
+conservation	n	koruma|muhafaza
+greatly	d	büyük ölçüde|çok
+residential	a	konut|yerleşim
+teen	n	ergen|genç
+ongoing	a	devam eden|süren
+railroad	n	demir yolu
+unlikely	a	olası olmayan|beklenmedik
+equity	n	öz kaynak|hakkaniyet
+partly	d	kısmen
+eligible	a	uygun|hak sahibi
+rely	v	güvenmek|bel bağlamak
+consideration	n	düşünme|göz önüne alma
+prevention	n	önleme|engelleme
+stunning	a	göz alıcı|çarpıcı
+wherever	b	her nerede|nerede olursa
+fiscal	a	mali
+mainstream	a	ana akım|yaygın
+virtually	d	neredeyse|sanal olarak
+warehouse	n	depo|ambar
+venue	n	mekân|etkinlik yeri
+destination	n	varış yeri|hedef
+exclusively	d	yalnızca|sadece
+municipal	a	belediye|kentsel
+relate	v	ilişkilendirmek|anlatmak
+differently	d	farklı biçimde
+actively	d	etkin olarak
+outdoor	a	açık hava|dış mekân
+regulatory	a	düzenleyici
+affordable	a	uygun fiyatlı|hesaplı
+integrity	n	dürüstlük|bütünlük
+outfit	n	kıyafet|kılık
+safely	d	güvenle|güvenli biçimde
+backup	n	yedek|destek
+correctly	d	doğru biçimde
+criteria	n	ölçütler|kriterler
+operational	a	işlevsel|operasyonel
+repeatedly	d	tekrar tekrar|defalarca
+solely	d	yalnızca|sadece
+vulnerable	a	savunmasız|kırılgan
+demonstrate	v	göstermek|kanıtlamak
+practically	d	neredeyse|pratikte
+situated	a	konumlanmış|yerleşik
+chill	v	soğutmak|rahatlamak
+chill	n	soğukluk|ürperti
+consecutive	a	art arda|ardışık
+lease	n	kira sözleşmesi|kiralama
+lease	v	kiralamak
+strictly	d	kesinlikle|katı biçimde
+annually	d	her yıl|yıllık olarak
+quietly	d	sessizce
+violation	n	ihlal|çiğneme
+aboard	d	gemide|uçakta
+statistical	a	istatistiksel
+teenage	a	ergen|genç
+applicable	a	uygulanabilir|geçerli
+medication	n	ilaç|ilaç tedavisi
+availability	n	bulunabilirlik|uygunluk
+courtesy	n	nezaket|kibarlık
+mere	a	sadece|yalnızca
+protective	a	koruyucu
+reportedly	d	söylendiğine göre|iddiaya göre
+appreciation	n	takdir|minnettarlık
+occasional	a	ara sıra olan|seyrek
+dental	a	diş|dişle ilgili
+happily	d	mutlulukla|memnuniyetle
+locally	d	yerel olarak
+nowadays	d	bugünlerde|günümüzde
+facial	a	yüz|yüzle ilgili
+innovative	a	yenilikçi
+purely	d	tamamen|yalnızca
+rental	n	kiralama|kira
+seemingly	d	görünüşte|anlaşılan
+severely	d	ciddi biçimde|ağır şekilde
+disagree	v	aynı fikirde olmamak|katılmamak
+indoor	a	kapalı|iç mekân
+beneficial	a	yararlı|faydalı
+frustrated	a	hayal kırıklığına uğramış|sinirli
+frustrating	a	sinir bozucu
+freely	d	özgürce|serbestçe
+nomination	n	aday gösterme|adaylık
+notable	a	dikkate değer|önemli
+submission	n	sunma|boyun eğme
+tremendous	a	muazzam|kocaman
+adorable	a	sevimli|tatlı
+cemetery	n	mezarlık
+cheer	v	tezahürat yapmak|neşelendirmek
+grocery	n	bakkal|market alışverişi
+independently	d	bağımsız olarak
+presumably	d	muhtemelen|herhâlde
+traditionally	d	geleneksel olarak
+retire	v	emekli olmak
+static	a	durağan|sabit
+withdrawal	n	geri çekilme|para çekme
+emotionally	d	duygusal olarak
+nonetheless	d	yine de|buna rağmen
+meantime	n	bu arada
+reasonably	d	makul ölçüde|oldukça
+supplement	n	ek|takviye
+thereby	d	böylece|böylelikle
+differ	v	farklı olmak|ayrılmak
+machinery	n	makineler|mekanizma
+namely	d	yani|şöyle ki
+workout	n	antrenman|egzersiz
+delicate	a	narin|hassas|ince
+formally	d	resmen|biçimsel olarak
+precision	n	kesinlik|hassasiyet
+specially	d	özel olarak
+outlet	n	priz|çıkış|satış yeri
+accurately	d	doğru olarak|tam olarak
+outbreak	n	salgın|patlak verme
+skinny	a	çok zayıf|sıska
+desperately	d	umutsuzca|çaresizce
+financially	d	mali açıdan
+intact	a	sağlam|bozulmamış
+intake	n	alım|giriş
+mistaken	a	yanlış|yanılmış
+frontier	n	sınır|hudut
+handy	a	kullanışlı|el altında
+clearance	n	izin|boşluk|temizleme
+enforce	v	uygulamak|zorla yaptırmak
+explicitly	d	açıkça
+superb	a	muhteşem|mükemmel
+amid	e	ortasında|arasında
+dramatically	d	büyük ölçüde|çarpıcı biçimde
+internationally	d	uluslararası düzeyde
+oppose	v	karşı çıkmak|karşı koymak
+optimal	a	en uygun|ideal
+postal	a	posta
+costly	a	pahalı|masraflı
+prone	a	eğilimli|yatkın
+readily	d	kolayca|seve seve
+reunion	n	yeniden buluşma|kavuşma
+revival	n	canlanma|yeniden doğuş
+texture	n	doku
+impose	v	dayatmak|zorla kabul ettirmek
+leisure	n	boş zaman
+outline	n	ana hat|taslak
+terribly	d	korkunç derecede|çok
+accountable	a	sorumlu|hesap veren
+clarity	n	açıklık|netlik
+discretion	n	takdir yetkisi|ağzı sıkılık
+individually	d	tek tek|ayrı ayrı
+adverse	a	olumsuz|elverişsiz
+dislike	v	hoşlanmamak|sevmemek
+dislike	n	hoşlanmama
+landmark	n	simge yapı|dönüm noktası
+liable	a	sorumlu|yükümlü
+sharply	d	keskin biçimde|sertçe
+sincerely	d	içtenlikle|samimiyetle
